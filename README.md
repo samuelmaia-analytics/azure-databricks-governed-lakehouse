@@ -2,6 +2,14 @@
 
 Dados podem atravessar um pipeline sem critérios claros para chegar ao consumo, e joins ou métricas sem granularidade definida podem distorcer análises. Este projeto implementa um Lakehouse governado em PySpark e Delta Lake: qualidade e um Publication Gate controlam a Silver, enquanto um modelo dimensional Gold organiza produtos, itens, pedidos e comportamento por usuário. Na execução real local, seis datasets Silver e quatro tabelas Gold foram publicados e validados, com zero perdas ou multiplicações nas reconciliações Gold e **186 testes automatizados passando**.
 
+## Resumo técnico e evidências
+
+- **Engenharia de Dados e Engenharia Analítica:** PySpark, Apache Spark, Delta Lake, schemas explícitos, arquitetura Lakehouse e modelagem dimensional.
+- **Qualidade e Governança de Dados:** regras de linha, integridade referencial, unicidade, Quarantine, Publication Gate e reconciliação por granularidade.
+- **Validação histórica local:** 3.421.083 pedidos, 33.819.106 ocorrências de produtos em pedidos, seis datasets Silver e quatro tabelas Gold, sem perdas ou multiplicações nas reconciliações documentadas; 186 testes aprovados naquela etapa.
+- **Revisão de governança posterior:** 192 testes sintéticos aprovados, incluindo integração de quarentena e relatório de falha parcial, sem reexecução do dataset completo.
+- **Cloud e CI/CD:** Azure Databricks é a plataforma-alvo, com suporte a caminhos de armazenamento documentado; a implantação na nuvem não foi comprovada. GitHub Actions executa Ruff e pytest.
+
 ## O problema
 
 Ingerir um arquivo não garante que seus dados sejam confiáveis. Um pedido pode referenciar um produto inexistente, uma chave pode estar duplicada ou um campo pode conter um valor fora do intervalo esperado. Se essas situações seguirem automaticamente para o consumo, análises e decisões podem partir de informações inconsistentes.
