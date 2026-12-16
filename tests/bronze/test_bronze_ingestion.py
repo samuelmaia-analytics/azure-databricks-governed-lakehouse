@@ -29,11 +29,12 @@ def source_csv(tmp_path):
 def test_products_csv_double_quotes_and_literal_backslash(spark, tmp_path):
     source = tmp_path / "products.csv"
     source.write_text(
-        'product_id,product_name,aisle_id,department_id\n'
-        '1,Simple name,10,17\n'
+        "product_id,product_name,aisle_id,department_id\n"
+        "1,Simple name,10,17\n"
         '2,"Name, with comma",10,17\n'
         '3,"Name with ""quotes""",10,17\n'
-        + r'6816,"Scotch Kids 5\"" Scissors, Blunted, Red",87,17' + '\n',
+        + r'6816,"Scotch Kids 5\"" Scissors, Blunted, Red",87,17'
+        + "\n",
         encoding="utf-8",
     )
     original = source.read_bytes()
@@ -43,7 +44,7 @@ def test_products_csv_double_quotes_and_literal_backslash(spark, tmp_path):
         (1, "Simple name", 10, 17),
         (2, "Name, with comma", 10, 17),
         (3, 'Name with "quotes"', 10, 17),
-        (6816, r'Scotch Kids 5\" Scissors, Blunted, Red', 87, 17),
+        (6816, r"Scotch Kids 5\" Scissors, Blunted, Red", 87, 17),
     ]
     assert source.read_bytes() == original
 
@@ -74,7 +75,8 @@ def test_synthetic_csv_and_metadata(spark, source_csv):
     dataframe = read_csv(spark, source_csv, AISLES_SCHEMA)
     assert dataframe.schema == AISLES_SCHEMA
     assert [tuple(row) for row in dataframe.orderBy("aisle_id").collect()] == [
-        (1, "fruit"), (2, "bread"),
+        (1, "fruit"),
+        (2, "bread"),
     ]
     batch_id = str(uuid4())
     enriched = add_ingestion_metadata(dataframe, source_csv, batch_id)
@@ -107,7 +109,9 @@ def test_delta_round_trip_and_overwrite(spark, source_csv, tmp_path):
     ingest_dataset(spark, "aisles", source_csv.parent, tmp_path / "bronze", batch_id)
     replaced = spark.read.format("delta").load(to_spark_path(destination))
     assert replaced.count() == 2
-    assert [row._batch_id for row in replaced.select("_batch_id").distinct().collect()] == [batch_id]
+    assert [row._batch_id for row in replaced.select("_batch_id").distinct().collect()] == [
+        batch_id
+    ]
     assert source_csv.read_bytes() == original
 
 
@@ -139,7 +143,9 @@ def test_complete_synthetic_batch(spark, tmp_path):
         assert (destination / "_delta_log").is_dir()
         restored = spark.read.format("delta").load(to_spark_path(destination))
         assert restored.columns == dataset.schema.fieldNames() + [
-            "_ingested_at", "_source_file", "_batch_id",
+            "_ingested_at",
+            "_source_file",
+            "_batch_id",
         ]
         records = restored.collect()
         assert len(records) == 1

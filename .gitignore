@@ -25,3 +25,17 @@ data/gold/*
 
 data/quarantine/*
 !data/quarantine/.gitkeep
+.venv-databricks/
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+/serving/
+/indicators/
+/tests/playwright/screenshots/
+/.playwright_results.txt
+/playwright_results.txt
+*.bak
+*.bak.*
+*.backup

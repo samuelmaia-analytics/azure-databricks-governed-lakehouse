@@ -52,8 +52,9 @@ class RuntimeConfig:
                 raise ValueError("Set DATABRICKS_BASE_PATH, DATA_BASE_PATH or all layer paths")
         else:
             base = base or str(PROJECT_ROOT / "data")
-        paths = {layer: env.get(f"{layer.upper()}_PATH") or join_path(base, layer)
-                 for layer in LAYERS}
+        paths = {
+            layer: env.get(f"{layer.upper()}_PATH") or join_path(base, layer) for layer in LAYERS
+        }
         return cls(runtime=runtime, **paths)
 
     def dataset(self, layer: str, name: str) -> str:

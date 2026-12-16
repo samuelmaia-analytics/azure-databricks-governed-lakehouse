@@ -34,8 +34,14 @@ def apply_quality_rules(
     names = F.array(*[F.when(failed, F.lit(rule.name)) for rule, failed in failures])
 
     def count_failures(severity: Severity):
-        return sum((F.when(failed, 1).otherwise(0) for rule, failed in failures
-                    if rule.severity == severity), F.lit(0))
+        return sum(
+            (
+                F.when(failed, 1).otherwise(0)
+                for rule, failed in failures
+                if rule.severity == severity
+            ),
+            F.lit(0),
+        )
 
     return dataframe.select(
         "*",
@@ -48,8 +54,10 @@ def apply_quality_rules(
 
 def split_valid_invalid(checked_df: DataFrame) -> tuple[DataFrame, DataFrame]:
     """Split annotated rows by ERROR count, retaining all original and DQ columns."""
-    return (checked_df.filter(F.col("_dq_error_count") == 0),
-            checked_df.filter(F.col("_dq_error_count") > 0))
+    return (
+        checked_df.filter(F.col("_dq_error_count") == 0),
+        checked_df.filter(F.col("_dq_error_count") > 0),
+    )
 
 
 def build_quality_summary(checked_df: DataFrame, dataset: str) -> DataFrame:
@@ -66,7 +74,13 @@ def build_quality_summary(checked_df: DataFrame, dataset: str) -> DataFrame:
         F.coalesce(F.max("_dq_checked_at"), F.lit(datetime.now(timezone.utc))).alias("checked_at"),
     )
     return summary.select(
-        F.lit(dataset).alias("dataset"), "total_rows", "valid_rows", "invalid_rows",
+        F.lit(dataset).alias("dataset"),
+        "total_rows",
+        "valid_rows",
+        "invalid_rows",
         F.when(F.col("total_rows") > 0, F.col("invalid_rows") / F.col("total_rows"))
-        .otherwise(F.lit(0.0)).alias("error_rate"), "warning_rows", "checked_at",
+        .otherwise(F.lit(0.0))
+        .alias("error_rate"),
+        "warning_rows",
+        "checked_at",
     )

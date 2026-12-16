@@ -60,6 +60,6 @@ def require_separate_paths(paths: list[str | Path]) -> None:
             key = key.casefold()
         keys.append(key)
     for index, left in enumerate(keys):
-        for right in keys[index + 1:]:
+        for right in keys[index + 1 :]:
             if left == right or left.startswith(right + "/") or right.startswith(left + "/"):
                 raise ValueError("Layer paths must be separate and non-overlapping")

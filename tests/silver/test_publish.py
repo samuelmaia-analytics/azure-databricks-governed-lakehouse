@@ -19,9 +19,13 @@ def approved(spark):
             'synthetic.csv' _source_file, 'bronze-batch' _batch_id
         FROM VALUES (1, 10), (2, 20) AS t(id, amount)
     """)
-    checked = apply_quality_rules(source, "sample", [
-        QualityRule("positive", "sample", "Positive", "amount > 0"),
-    ])
+    checked = apply_quality_rules(
+        source,
+        "sample",
+        [
+            QualityRule("positive", "sample", "Positive", "amount > 0"),
+        ],
+    )
     gate = evaluate_publication_gate(build_quality_summary(checked, "sample").first().asDict())
     return split_valid_invalid(checked)[0], gate
 
@@ -38,7 +42,7 @@ def test_approved_delta_roundtrip_preserves_all_columns(spark, tmp_path, approve
     restored = spark.read.format("delta").load(to_spark_path(destination))
     assert restored.columns == frame.columns + list(SILVER_COLUMNS)
     assert restored.select(frame.columns).orderBy("id").collect() == frame.orderBy("id").collect()
-    assert [(f.name, f.dataType) for f in restored.schema][:len(frame.columns)] == [
+    assert [(f.name, f.dataType) for f in restored.schema][: len(frame.columns)] == [
         (f.name, f.dataType) for f in frame.schema
     ]
     assert isinstance(restored.schema["_published_at"].dataType, TimestampType)
@@ -73,7 +77,9 @@ def test_overwrite_empty_and_refused_preserve_existing(spark, tmp_path, approved
     empty = publish_silver(frame.limit(0), "sample", destination, gate)
     assert not empty.written and empty.row_count == 0 and "Empty" in empty.reason
     for status in (PublicationStatus.NEEDS_REVIEW, PublicationStatus.BLOCKED):
-        assert not publish_silver(frame, "sample", destination, replace(gate, status=status)).written
+        assert not publish_silver(
+            frame, "sample", destination, replace(gate, status=status)
+        ).written
     assert spark.read.format("delta").load(to_spark_path(destination)).collect() == restored
     assert sorted(p.name for p in (destination / "_delta_log").iterdir()) == log_before
 
@@ -93,10 +99,18 @@ def test_other_dataset_rejected(tmp_path, approved):
     assert not (tmp_path / "out").exists()
 
 
-@pytest.mark.parametrize("column", [
-    "_ingested_at", "_source_file", "_batch_id", "_dq_failed_rules",
-    "_dq_error_count", "_dq_warning_count", "_dq_checked_at",
-])
+@pytest.mark.parametrize(
+    "column",
+    [
+        "_ingested_at",
+        "_source_file",
+        "_batch_id",
+        "_dq_failed_rules",
+        "_dq_error_count",
+        "_dq_warning_count",
+        "_dq_checked_at",
+    ],
+)
 def test_missing_metadata_rejected(tmp_path, approved, column):
     frame, gate = approved
     with pytest.raises(ValueError, match="Missing metadata"):
@@ -108,7 +122,9 @@ def test_missing_metadata_rejected(tmp_path, approved, column):
 def test_reserved_columns_rejected(tmp_path, approved, column):
     frame, gate = approved
     with pytest.raises(ValueError, match="already contains"):
-        publish_silver(frame.withColumn(column, F.lit("existing")), "sample", tmp_path / "out", gate)
+        publish_silver(
+            frame.withColumn(column, F.lit("existing")), "sample", tmp_path / "out", gate
+        )
     assert not (tmp_path / "out").exists()
 
 

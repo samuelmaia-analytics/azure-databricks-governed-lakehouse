@@ -15,23 +15,43 @@ from src.bronze.schemas import (
 )
 
 
-@pytest.mark.parametrize("schema,expected", [
-    (ORDERS_SCHEMA, [
-        ("order_id", "int"), ("user_id", "int"), ("eval_set", "string"),
-        ("order_number", "int"), ("order_dow", "int"), ("order_hour_of_day", "int"),
-        ("days_since_prior_order", "double"),
-    ]),
-    (PRODUCTS_SCHEMA, [
-        ("product_id", "int"), ("product_name", "string"),
-        ("aisle_id", "int"), ("department_id", "int"),
-    ]),
-    (AISLES_SCHEMA, [("aisle_id", "int"), ("aisle", "string")]),
-    (DEPARTMENTS_SCHEMA, [("department_id", "int"), ("department", "string")]),
-    (ORDER_PRODUCTS_SCHEMA, [
-        ("order_id", "int"), ("product_id", "int"),
-        ("add_to_cart_order", "int"), ("reordered", "int"),
-    ]),
-])
+@pytest.mark.parametrize(
+    "schema,expected",
+    [
+        (
+            ORDERS_SCHEMA,
+            [
+                ("order_id", "int"),
+                ("user_id", "int"),
+                ("eval_set", "string"),
+                ("order_number", "int"),
+                ("order_dow", "int"),
+                ("order_hour_of_day", "int"),
+                ("days_since_prior_order", "double"),
+            ],
+        ),
+        (
+            PRODUCTS_SCHEMA,
+            [
+                ("product_id", "int"),
+                ("product_name", "string"),
+                ("aisle_id", "int"),
+                ("department_id", "int"),
+            ],
+        ),
+        (AISLES_SCHEMA, [("aisle_id", "int"), ("aisle", "string")]),
+        (DEPARTMENTS_SCHEMA, [("department_id", "int"), ("department", "string")]),
+        (
+            ORDER_PRODUCTS_SCHEMA,
+            [
+                ("order_id", "int"),
+                ("product_id", "int"),
+                ("add_to_cart_order", "int"),
+                ("reordered", "int"),
+            ],
+        ),
+    ],
+)
 def test_explicit_schema_contract(schema, expected):
     assert isinstance(schema, StructType)
     assert [(field.name, field.dataType.simpleString()) for field in schema] == expected

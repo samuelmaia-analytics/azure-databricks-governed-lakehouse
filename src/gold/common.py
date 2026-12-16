@@ -6,8 +6,13 @@ from operator import or_
 from pyspark.sql import Column, DataFrame, functions as F
 
 ORDER_COLUMNS = (
-    "order_id", "user_id", "eval_set", "order_number", "order_dow",
-    "order_hour_of_day", "days_since_prior_order",
+    "order_id",
+    "user_id",
+    "eval_set",
+    "order_number",
+    "order_dow",
+    "order_hour_of_day",
+    "days_since_prior_order",
 )
 ITEM_COLUMNS = ("order_id", "product_id", "add_to_cart_order", "reordered")
 
@@ -30,8 +35,10 @@ def reject_rows(invalid: DataFrame, message: str) -> None:
 
 def require_key(dataframe: DataFrame, keys: tuple[str, ...], label: str) -> None:
     """Fail explicitly on null or duplicate logical keys; never deduplicate."""
-    invalid = dataframe.groupBy(*keys).count().filter(
-        (F.col("count") > 1) | reduce(or_, (F.col(key).isNull() for key in keys))
+    invalid = (
+        dataframe.groupBy(*keys)
+        .count()
+        .filter((F.col("count") > 1) | reduce(or_, (F.col(key).isNull() for key in keys)))
     )
     reject_rows(invalid, f"{label}: null or duplicate key {keys}")
 
@@ -40,8 +47,11 @@ def prepare_orders(orders: DataFrame) -> DataFrame:
     orders = project(orders, ORDER_COLUMNS)
     require_key(orders, ("order_id",), "orders")
     reject_rows(
-        orders.filter(F.col("user_id").isNull() | F.col("eval_set").isNull()
-                      | ~F.col("eval_set").isin("prior", "train", "test")),
+        orders.filter(
+            F.col("user_id").isNull()
+            | F.col("eval_set").isNull()
+            | ~F.col("eval_set").isin("prior", "train", "test")
+        ),
         "orders: invalid user_id or eval_set",
     )
     return orders
