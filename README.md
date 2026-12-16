@@ -340,8 +340,18 @@ Execute as verificações:
 
 ```powershell
 .\.venv\Scripts\python.exe -m ruff check .
-.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest -q --ignore=tests/playwright
 ```
+
+Para testar Spark sem consultar o Maven, defina `LAKEHOUSE_TEST_DELTA_JARS`
+com os caminhos locais dos JARs Delta e suas dependências, separados por vírgula.
+Sem essa variável, a fixture usa a resolução de dependências padrão do Delta.
+
+O GitHub Actions executa o smoke test de Chromium em um job separado. Com
+`pytest-playwright`, Chromium e o Streamlit local na porta `8504` já disponíveis,
+o mesmo teste pode ser executado com
+`python -m pytest -q tests/playwright/test_pages_simple.py --browser chromium`.
+O teste usa a demo sintética e grava capturas em diretórios temporários.
 
 Para executar Bronze, a função existente `run_bronze_ingestion` lê Raw e substitui as tabelas Bronze:
 

@@ -1,0 +1,18 @@
+[browser]
+gatherUsageStats = false
+
+[client]
+showErrorDetails = false
+toolbarMode = "minimal"
+
+[logger]
+level = "error"
+
+[server]
+port = 8504
+enableXsrfProtection = true
+headless = true
+
+[general]
+email = ""
+analyticsPloptinOpt = "out"

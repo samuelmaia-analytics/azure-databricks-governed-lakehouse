@@ -33,3 +33,19 @@ de unicidade/integridade de dataset não enviam automaticamente toda a tabela
 à quarentena. Falha ao persistir evidência também interrompe a publicação.
 `GateRejected` inclui os caminhos e contagens de quarentena no relatório.
 A política de retenção dessas evidências ainda exige operação/configuração.
+
+## Consumo local da Serving
+
+O dashboard usa dados sintéticos por padrão. No modo real, cada agregado é
+publicado como `<nome>.<sha256>.parquet` e promovido pela substituição atômica
+de `<nome>.manifest.json`. O leitor exige `APPROVED` e confere o SHA-256
+dos bytes do Parquet antes de entregar os dados. O manifesto anterior continua
+válido se a publicação falhar antes da promoção. Para impedir alterações de
+manifestos por consumidores, mantenha permissões de escrita restritas ao
+processo de publicação.
+
+Os pares antigos `<nome>.json` e `<nome>.parquet` são preservados, mas precisam
+ser republicados pelo fluxo Gold → Serving para serem lidos no modo real.
+Cada agregado tem seu próprio manifesto: a versão dos três agregados pode
+divergir durante uma publicação parcial. A retenção dos Parquet de versões
+anteriores deve considerar leitores ainda ativos.
