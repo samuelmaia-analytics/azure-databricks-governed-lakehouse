@@ -34,6 +34,7 @@ COLORS_LIGHT: Dict[str, str] = {
     "text": "#0F172A",
     "text_muted": "#475569",
     "success": "#22C55E",
+    "success_text": "#166534",
     "warning": "#F59E0B",
     "danger": "#EF4444",
 }
@@ -49,6 +50,7 @@ COLORS_DARK: Dict[str, str] = {
     "text": "#F1F5F9",
     "text_muted": "#B8C8DC",
     "success": "#22C55E",
+    "success_text": "#22C55E",
     "warning": "#F59E0B",
     "danger": "#EF4444",
 }
@@ -84,7 +86,15 @@ def get_labels(lang: str) -> Dict[str, str]:
 
 
 def get_colors(theme: str) -> Dict[str, str]:
-    return COLORS_LIGHT if (theme or "dark") == "light" else COLORS_DARK
+    colors = COLORS_LIGHT if (theme or "dark") == "light" else COLORS_DARK
+    # Nomes usados pelos gráficos e textos das páginas.
+    return {
+        **colors,
+        "bg_primary": colors["card"],
+        "bg_secondary": colors["card"],
+        "text_primary": colors["text"],
+        "text_secondary": colors["text_muted"],
+    }
 
 
 def _h(value) -> str:
@@ -132,6 +142,7 @@ _GLOBAL_CSS = """
   --text: {text};
   --text-muted: {text_muted};
   --success: {success};
+  --success-text: {success_text};
   --warning: {warning};
   --danger: {danger};
 
@@ -171,7 +182,7 @@ a:hover {{ color: var(--text); }}
   overflow: hidden;
   border-radius: var(--radius-lg);
   border: 1px solid rgba(255,255,255,0.08);
-  background: linear-gradient(135deg, rgba(11,23,41,0.70) 0%, rgba(0,120,212,0.55) 55%, rgba(0,217,208,0.15) 100%);
+  background: linear-gradient(135deg, rgba(11,23,41,0.70) 0%, rgba(0,120,212,0.55) 55%, rgba(0,217,208,0.15) 100%), #081322;
   box-shadow: 0 14px 34px rgba(0,0,0,0.35);
   padding: 22px 22px 18px 22px;
   margin-bottom: 14px;
@@ -248,7 +259,7 @@ button[kind="secondary"]:hover {{
 @media (max-width: 720px)  {{ .ds-kpi-grid {{ grid-template-columns: 1fr; }} }}
 
 .ds-kpi {{
-  background: linear-gradient(180deg, rgba(16,32,49,0.92) 0%, rgba(11,23,41,0.82) 100%);
+  background: linear-gradient(180deg, rgba(16,32,49,0.92) 0%, rgba(11,23,41,0.82) 100%), #081322;
   border: 1px solid rgba(255,255,255,0.08);
   border-radius: var(--radius-md);
   padding: 16px 16px 14px;
@@ -272,19 +283,53 @@ button[kind="secondary"]:hover {{
 .ds-spark {{ width: 70px; height: 32px; opacity: 0.95; }}
 
 /* Elevated panels */
-.ds-panel {{ background: rgba(16,32,49,0.82); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius-md); padding: 16px; box-shadow: 0 10px 22px rgba(0,0,0,0.22); }}
+.ds-panel {{ background: #102031; color: var(--text); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius-md); padding: 16px; box-shadow: 0 10px 22px rgba(0,0,0,0.22); }}
 
 /* Dark tables */
-.ds-table {{ width:100%; border-collapse: separate; border-spacing: 0; overflow:hidden; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); }}
+.ds-table {{ background: #102031; width:100%; border-collapse: separate; border-spacing: 0; overflow:hidden; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); }}
 .ds-table thead th {{ background: rgba(22,40,61,0.95); color: var(--text); font-size: 12.5px; letter-spacing: 0.3px; text-transform: none; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }}
 .ds-table tbody td {{ padding: 10px 12px; color: rgba(241,245,249,0.90); font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.06); }}
 .ds-table tbody tr:hover td {{ background: rgba(0,120,212,0.08); }}
 
 /* Inputs */
-div[data-baseweb="select"] > div {{ background: rgba(22,40,61,0.75) !important; border: 1px solid rgba(255,255,255,0.10) !important; }}
+div[data-baseweb="select"] > div {{ background: var(--surface) !important; border: 1px solid var(--border) !important; color: var(--text) !important; }}
+div[data-baseweb="select"] svg {{ fill: var(--text) !important; }}
+[data-baseweb="tag"] {{ background: var(--blue) !important; color: #FFFFFF !important; }}
+[data-baseweb="tag"] svg {{ fill: #FFFFFF !important; }}
 
 /* Plotly container fix */
 .js-plotly-plot .plotly .modebar {{ background: rgba(8,19,34,0.45) !important; }}
+
+/* Superfícies escuras nos dois temas: o texto delas permanece claro */
+.ds-header, .ds-kpi, .ds-panel, .ds-table {{ --text: #F1F5F9; --text-muted: #B8C8DC; }}
+
+/* O Streamlit segue o tema do sistema; estas regras seguem o tema do app */
+.stApp {{ background: var(--bg) !important; color: var(--text); }}
+[data-testid="stHeader"] {{ background: transparent !important; }}
+.stApp h1, .stApp h2, .stApp h3, .stApp h4,
+.stApp [data-testid="stMarkdownContainer"],
+.stApp [data-testid="stWidgetLabel"],
+.stApp [data-testid="stMetricLabel"],
+.stApp [data-testid="stMetricValue"],
+.stApp [data-testid="stExpander"] summary,
+.stApp [data-testid="stMarkdownContainer"] th {{ color: var(--text) !important; }}
+.stApp [data-testid="stCaptionContainer"],
+.stApp [data-testid="stCaptionContainer"] * {{ color: var(--text-muted) !important; opacity: 1; }}
+.stApp [data-testid="stMetricDelta"], .stApp [data-testid="stMetricDelta"] * {{ color: var(--success-text) !important; }}
+.stApp [data-testid="stMarkdownContainer"] a {{ color: var(--text) !important; }}
+.stApp a.ds-nav-item {{ text-decoration: none !important; }}
+.stApp pre, .stApp code {{ background: var(--surface) !important; color: var(--text) !important; }}
+.stApp [data-testid="stExpander"] details, .stApp [data-testid="stExpander"] summary {{ background: transparent !important; }}
+
+/* O JSON usa cores do tema do sistema; o fundo precisa acompanhar */
+[data-testid="stJson"] {{ background: #FFFFFF; padding: 8px; border-radius: var(--radius-sm); }}
+@media (prefers-color-scheme: light) {{ [data-testid="stJson"] [style*="rgb(38, 139, 210)"] {{ color: #0B5CAD !important; }} }}
+@media (prefers-color-scheme: dark) {{ [data-testid="stJson"] {{ background: #0E1117; }} }}
+
+/* Eixos e legendas dos gráficos */
+.js-plotly-plot .xtick text, .js-plotly-plot .ytick text,
+.js-plotly-plot .xtitle, .js-plotly-plot .ytitle, .js-plotly-plot .gtitle,
+.js-plotly-plot .legendtext {{ fill: var(--text) !important; }}
 
 </style>
 """
@@ -406,23 +451,23 @@ def render_sidebar(active: str) -> None:
 .ds-sidebrand { padding: 8px 6px 16px 6px; }
 .ds-sidebrand-row { display:flex; gap: 10px; align-items:center; }
 .ds-sidebrand-title { color: var(--text); font-weight: 900; font-size: 16px; }
-.ds-sidebrand-sub { color: rgba(184,200,220,0.75); font-size: 11px; margin-top: 2px; }
+.ds-sidebrand-sub { color: var(--text-muted); font-size: 11px; margin-top: 2px; }
 
 .ds-nav { display:flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-.ds-nav-item { display:flex; align-items:center; gap: 10px; padding: 10px 10px; border-radius: 10px; border: 1px solid transparent; color: rgba(241,245,249,0.86); background: rgba(16,32,49,0.10); }
+.ds-nav-item { display:flex; align-items:center; gap: 10px; padding: 10px 10px; border-radius: 10px; border: 1px solid transparent; color: var(--text); background: rgba(16,32,49,0.10); }
 .ds-nav-item:hover { border-color: rgba(0,217,208,0.20); background: rgba(0,120,212,0.10); }
 .ds-nav-item.active { border-color: rgba(0,217,208,0.45); background: rgba(0,120,212,0.20); }
 .ds-nav-ic { width:18px; height:18px; display:flex; align-items:center; justify-content:center; color: var(--teal); }
 .ds-nav-txt { font-size: 13px; font-weight: 800; }
 
 .ds-nav-group { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
-.ds-nav-group-title { color: rgba(184,200,220,0.70); font-size: 11px; font-weight: 900; letter-spacing: 0.25px; margin: 0 0 10px 4px; text-transform: uppercase; }
+.ds-nav-group-title { color: var(--text-muted); font-size: 11px; font-weight: 900; letter-spacing: 0.25px; margin: 0 0 10px 4px; text-transform: uppercase; }
 
-.ds-nav-item.disabled { opacity: 0.45; cursor: not-allowed; }
+.ds-nav-item.disabled { opacity: 0.7; cursor: not-allowed; }
 .ds-nav-item.disabled:hover { border-color: transparent; background: rgba(16,32,49,0.10); }
 
-.ds-side-footer { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); color: rgba(184,200,220,0.65); font-size: 11px; }
-.ds-side-footer a { color: rgba(184,200,220,0.80); }
+.ds-side-footer { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); color: var(--text-muted); font-size: 11px; }
+.ds-side-footer a { color: var(--text-muted); }
 </style>
 """,
         unsafe_allow_html=True,
@@ -636,7 +681,8 @@ def status_badge(status: Literal["success", "warning", "danger"], text: str) -> 
     return (
         f"<span style='display:inline-flex;align-items:center;gap:8px;"
         f"padding:4px 10px;border-radius:999px;font-size:12px;font-weight:900;"
-        f"background:{colors[status]};color:{fg[status]};border:1px solid rgba(255,255,255,0.10)'>"
+        f"background:linear-gradient({colors[status]},{colors[status]}),#102031;"
+        f"color:{fg[status]};border:1px solid rgba(255,255,255,0.10)'>"
         f"{safe_text}</span>"
     )
 

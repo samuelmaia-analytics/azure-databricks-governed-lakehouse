@@ -123,27 +123,27 @@ col1, col2, col3 = st.columns(3)
 with col1:
     st.markdown("""
     <div class="metric-card" style="background-color: rgba(16,185,74,0.1); padding: 1.5rem; border-radius: 8px; border-left: 4px solid #16A34A;">
-        <div style="font-weight: bold; color: #0F172A;">Publication Gate</div>
-        <div style="font-size: 1.5rem; color: #16A34A; margin: 0.5rem 0;">Implementado</div>
-        <div style="font-size: 0.85rem; color: #64748B;">Autoriza publicação com SHA-256</div>
+        <div style="font-weight: bold; color: var(--text);">Publication Gate</div>
+        <div style="font-size: 1.5rem; color: var(--success-text); margin: 0.5rem 0;">Implementado</div>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">Autoriza publicação com SHA-256</div>
     </div>
     """, unsafe_allow_html=True)
 
 with col2:
     st.markdown("""
     <div class="metric-card" style="background-color: rgba(16,185,74,0.1); padding: 1.5rem; border-radius: 8px; border-left: 4px solid #16A34A;">
-        <div style="font-weight: bold; color: #0F172A;">Isolamento</div>
-        <div style="font-size: 1.5rem; color: #16A34A; margin: 0.5rem 0;">Implementado</div>
-        <div style="font-size: 0.85rem; color: #64748B;">Dashboard usa só dados sintéticos</div>
+        <div style="font-weight: bold; color: var(--text);">Isolamento</div>
+        <div style="font-size: 1.5rem; color: var(--success-text); margin: 0.5rem 0;">Implementado</div>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">Dashboard usa só dados sintéticos</div>
     </div>
     """, unsafe_allow_html=True)
 
 with col3:
     st.markdown("""
     <div class="metric-card" style="background-color: rgba(16,185,74,0.1); padding: 1.5rem; border-radius: 8px; border-left: 4px solid #16A34A;">
-        <div style="font-weight: bold; color: #0F172A;">Rastreabilidade</div>
-        <div style="font-size: 1.5rem; color: #16A34A; margin: 0.5rem 0;">Parcial</div>
-        <div style="font-size: 0.85rem; color: #64748B;">Origem, lote, data e decisão</div>
+        <div style="font-weight: bold; color: var(--text);">Rastreabilidade</div>
+        <div style="font-size: 1.5rem; color: var(--success-text); margin: 0.5rem 0;">Parcial</div>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">Origem, lote, data e decisão</div>
     </div>
     """, unsafe_allow_html=True)
 

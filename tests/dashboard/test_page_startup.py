@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from app.design_system import get_colors
 from src.demo_data import generate_demo_aggregates
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -87,8 +88,9 @@ def test_simulated_charts_are_labelled():
     assert len([text for text in notices if "simulad" in text and "fórmula fixa" in text]) == 2
 
 
-@pytest.mark.parametrize("name", ["04_qualidade_dados", "05_sobre"])
+@pytest.mark.parametrize("name", [path.stem for path in SCRIPTS[1:]])
 def test_page_uses_shared_theme_and_menu(name):
+    """O identificador passado por cada página precisa existir no menu."""
     page = _run_page(f"{name}.py")
     assert any(".ds-header" in block.value for block in page.main.markdown), "tema ausente"
     menu = "\n".join(block.value for block in page.sidebar.markdown)
@@ -116,3 +118,12 @@ def test_quality_page_labels_fixed_values(lang, prefix):
     """Três métricas, validações, controles, duas reconciliações e quarentena."""
     captions = [caption.value for caption in _run_page("04_qualidade_dados.py", lang).caption]
     assert len([text for text in captions if text.startswith(prefix)]) == 8
+
+
+@pytest.mark.parametrize("theme", ["dark", "light"])
+def test_charts_use_theme_colors(theme):
+    """A página pede estas chaves; se faltarem, os gráficos voltam ao fundo branco."""
+    colors = get_colors(theme)
+    assert colors["bg_primary"] == colors["bg_secondary"] == colors["card"]
+    assert colors["text_primary"] == colors["text"]
+    assert colors["text_secondary"] == colors["text_muted"]

@@ -28,7 +28,7 @@ from app.design_system import (
 labels = get_labels(st.session_state.get("lang", "pt_BR"))
 
 apply_global_styles()
-render_sidebar(active="architecture")
+render_sidebar(active="arquitetura")
 
 render_header(
     "Arquitetura Lakehouse",

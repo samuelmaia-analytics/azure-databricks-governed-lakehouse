@@ -42,7 +42,7 @@ def _parse_dt(value) -> datetime | None:
 labels = get_labels(st.session_state.get("lang", "pt_BR"))
 
 apply_global_styles()
-render_sidebar(active="catalog")
+render_sidebar(active="catalogo")
 
 service = AnalyticsDataService(use_demo=True)
 manifests = service.get_manifests_all() or []
