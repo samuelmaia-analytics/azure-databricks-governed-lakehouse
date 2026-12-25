@@ -3,11 +3,21 @@
 
 import sys
 import os
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
+
+if os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")) not in sys.path:
+    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
+
 import streamlit as st
 import pandas as pd
 
-from app.design_system import render_header, render_divider, render_footer, get_labels
+from app.design_system import (
+    apply_global_styles,
+    get_labels,
+    render_divider,
+    render_footer,
+    render_header,
+    render_sidebar,
+)
 from app.services.analytics_service import AnalyticsDataService
 
 # ============================================================================
@@ -15,6 +25,9 @@ from app.services.analytics_service import AnalyticsDataService
 # ============================================================================
 
 labels = get_labels(st.session_state.get("lang", "pt_BR"))
+
+apply_global_styles()
+render_sidebar(active="qualidade")
 
 render_header(
     "Qualidade & Governança",

@@ -7,6 +7,12 @@ Este arquivo configura APENAS a página inicial. Streamlit Multi-Page App
 carrega automaticamente as páginas do diretório app/pages/.
 """
 
+import os
+import sys
+
+if os.path.abspath(os.path.join(os.path.dirname(__file__), "..")) not in sys.path:
+    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
 import streamlit as st
 
 from app.design_system import apply_global_styles, get_labels, render_header, render_sidebar

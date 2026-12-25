@@ -1,5 +1,10 @@
 """Arquitetura Lakehouse - Visão da Medalha."""
 
+import os
+import sys
+
+if os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")) not in sys.path:
+    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 
 import streamlit as st
 

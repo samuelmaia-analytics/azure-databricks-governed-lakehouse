@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+import os
+import sys
 from datetime import datetime
+
+if os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")) not in sys.path:
+    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 
 import streamlit as st
 
@@ -159,6 +164,10 @@ with col_b:
 
 if is_authorized and isinstance(summary, dict):
     st.markdown(f"#### {labels.get('authorized_metrics', 'Métricas autorizadas')}")
+    # A origem entrega a taxa como fração (0 a 1).
+    reorder_rate = f"{summary.get('reorder_rate', 0):.2%}"
+    if st.session_state.lang == "pt_BR":
+        reorder_rate = reorder_rate.replace(".", ",")
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         render_kpi_card(title=labels.get("orders", "Pedidos"),
@@ -168,7 +177,7 @@ if is_authorized and isinstance(summary, dict):
                         value=str(summary.get("total_items", 0)), icon="catalog", delta_text="")
     with c3:
         render_kpi_card(title=labels.get("reorder_rate", "Taxa de recompra"),
-                        value=f"{summary.get('reorder_rate', 0):.2f}%", icon="quality", delta_text="")
+                        value=reorder_rate, icon="quality", delta_text="")
     with c4:
         render_kpi_card(title=labels.get("users", "Usuários"),
                         value=str(summary.get("total_users", 0)), icon="info", delta_text="")

@@ -2,7 +2,9 @@
 
 import sys
 import os
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
+
+if os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")) not in sys.path:
+    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 
 import streamlit as st
 import pandas as pd
@@ -201,6 +203,13 @@ with col_main:
     )
 
     st.plotly_chart(fig, use_container_width=True, key="chart_items_distribution")
+    st.info(
+        "Valores simulados por fórmula fixa a partir da média de itens por pedido. "
+        "Não representam a distribuição observada."
+        if st.session_state.lang == "pt_BR"
+        else "Values simulated by a fixed formula from the average items per order. "
+        "They do not represent the observed distribution."
+    )
 
 with col_recompra:
     # Card de recompra
@@ -248,6 +257,13 @@ with col_recompra:
     )
 
     st.plotly_chart(fig_category, use_container_width=True, key="chart_reorder_categories")
+    st.info(
+        "Divisão entre Ocasional (60%) e Frequente (40%) simulada por fórmula fixa. "
+        "Não representa comportamento observado."
+        if st.session_state.lang == "pt_BR"
+        else "Occasional (60%) and Frequent (40%) split simulated by a fixed formula. "
+        "It does not represent observed behavior."
+    )
 
 render_divider()
 
