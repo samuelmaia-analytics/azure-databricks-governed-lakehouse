@@ -233,6 +233,7 @@ Timestamps técnicos de ingestão e publicação **não são datas de compra**. 
 - [x] Modelo dimensional
 - [x] Testes automatizados
 - [x] Execução real local
+- [x] Dashboard Streamlit com dados sintéticos, separado da execução real com o Instacart
 
 A orquestração principal integra quarentena de erros de linha e relatórios de falhas parciais.
 [Recuperação e limites de publicação](docs/recovery.md). O GitHub Actions executa Ruff e pytest
@@ -243,7 +244,7 @@ com Python 3.11 e Java 17; resultados históricos locais não substituem essa ex
 - [ ] Execução em Azure Databricks
 - [ ] CI/CD completo
 - [ ] Observabilidade e lineage integrados, além dos metadados e da auditoria local já existentes
-- [ ] Camada de consumo analítico/dashboard, se fizer sentido
+- [ ] Dashboard com os agregados aprovados da execução real
 
 ## Stack
 

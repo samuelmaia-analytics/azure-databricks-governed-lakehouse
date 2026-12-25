@@ -39,16 +39,16 @@ st.markdown("---")
 st.markdown("### 🎯 Objetivo")
 
 st.markdown("""
-**Azure Databricks Governed Lakehouse** demonstra a implementação de uma plataforma
-analítica corporativa com arquitetura Medallion, Publication Gate, qualidade de dados
-automática e isolamento completo de dados.
+**Azure Databricks Governed Lakehouse** demonstra uma plataforma analítica com
+arquitetura Medallion, Publication Gate e validação automática da qualidade dos dados.
 
-O projeto é **pronto para produção** em ambientes que exigem:
+Projeto de demonstração, validado localmente. A execução no Azure Databricks ainda não foi
+validada. Os controles abordam:
 - Governança de dados explícita
 - Rastreabilidade de artefatos
-- Qualidade validada
-- Segurança de acesso
-- Conformidade com regulações
+- Qualidade verificada por regras e checks
+- Autorização de consumo por artefato
+- Registro das decisões de publicação
 """)
 
 render_divider()
@@ -75,9 +75,9 @@ with col2:
 
     - ✅ Publication Gate aprova toda publicação
     - ✅ Manifesto SHA-256 valida integridade
-    - ✅ Quality Engine detecta anomalias
+    - ✅ 35 regras de linha e 14 checks de dataset, no total
     - ✅ Acesso autorizado por artefato
-    - ✅ Determinismo garantido (seed=42)
+    - ✅ Demonstração reproduzível (seed=42)
     """)
 
 render_divider()
@@ -139,8 +139,8 @@ with col1:
     - Duplicidade de chaves
 
     **Rastreabilidade**
-    - Timestamp de cada operação
-    - Audit trail completo
+    - Data de ingestão e de publicação
+    - Auditoria local das publicações
     - Versão de artefatos
     - Origem dos dados
     """)
@@ -155,10 +155,10 @@ with col2:
     - Sem cache inválido
 
     **Idempotência**
-    - Operações repetíveis
-    - Reprocessamento seguro
-    - Sem efeitos colaterais
-    - Determinismo garantido
+    - Reexecução sem acumular duplicações
+    - Transação Delta por tabela
+    - Sem atomicidade entre tabelas
+    - Demonstração com seed fixa
     """)
 
 render_divider()
@@ -167,23 +167,25 @@ render_divider()
 st.markdown("### 📊 Dados Utilizados")
 
 st.markdown("""
-**Dataset Base**: Instacart Online Grocery Shopping
-- 497 pedidos (demo)
+**Neste dashboard**: dados sintéticos inspirados no Instacart
+- 497 pedidos com itens
 - 60 usuários distintos
-- 13.905 itens únicos comprados
+- 13.450 itens em pedidos
 - 20 produtos no catálogo
-- 21 departamentos
+- 8 departamentos
+
+**Execução local histórica, fora deste dashboard**: Instacart Market Basket Analysis
+- 3.421.083 pedidos
+- 33.819.106 ocorrências de produtos em pedidos
+- Resultados e limites descritos no README
 
 **Determinismo**
 - Seed fixa: 42
-- Resultados reproducíveis entre execuções
-- Sem aleatoriedade
+- Mesmos resultados entre execuções
 
 **Isolamento**
-- Dados sintéticos puros
-- Nenhuma dependência de dataset real
-- Pronto para hospedagem pública
-- Seguro para demonstração
+- Dashboard sem dependência do dataset real
+- Demonstração sem dados pessoais
 """)
 
 render_divider()
@@ -199,8 +201,9 @@ st.markdown("""
 | **Governança** | Manifest + Publication Gate | Autorização de publicação |
 | **Analytics** | DuckDB 1.0+, Parquet | Consultas rápidas, sem Spark |
 | **UI** | Streamlit 1.39.0, Plotly | Web interativa, responsiva |
-| **Testes** | pytest 8.4.2, AppTest | 375 testes, E2E |
-| **Linting** | Ruff 0.13.0 | 0 erros de qualidade |
+| **Testes** | pytest 8.4.2, AppTest | Executado no CI |
+| **Interface** | Playwright | Teste básico das páginas no CI; demais executados localmente |
+| **Linting** | Ruff 0.13.0 | Executado no CI |
 | **Linguagem** | Python 3.11+ | Type hints, SOLID |
 """)
 
@@ -220,11 +223,11 @@ st.markdown("""
 
 **Publication Gate Customizado**
 - Decisão: Não usar ferramentas third-party
-- Benefício: Controle total, rastreabilidade completa
+- Benefício: Regras explícitas e decisões registradas
 
 **Dados Sintéticos Determinísticos**
-- Decisão: Seed fixa (42), sem aleatoriedade
-- Benefício: Reproducibilidade, segurança, compliance
+- Decisão: Seed fixa (42)
+- Benefício: Reprodutibilidade, sem expor dados reais
 
 **Design System Corporativo**
 - Decisão: Paleta única, componentes reutilizáveis
@@ -234,45 +237,49 @@ st.markdown("""
 render_divider()
 
 # ========== SEÇÃO 8: QUALIDADE E TESTES ==========
-st.markdown("### ✅ Métricas de Qualidade")
+st.markdown("### ✅ Verificações do Projeto")
 
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
-    st.metric("Testes", "375", "100% passando")
+    st.metric("Testes", "pytest")
+    st.caption("Executado no CI")
 
 with col2:
-    st.metric("Linting", "0 erros", "Ruff aprovado")
+    st.metric("Linting", "Ruff")
+    st.caption("Executado no CI")
 
 with col3:
-    st.metric("Cobertura", "UI + Core", "Validados")
+    st.metric("Interface", "Playwright")
+    st.caption("Teste básico no CI; demais executados localmente")
 
 with col4:
-    st.metric("Preparado", "Produção", "Pronto")
+    st.metric("Databricks", "Pendente")
+    st.caption("Execução ainda não validada")
 
 render_divider()
 
-# ========== SEÇÃO 9: PRONTO PARA ==========
-st.markdown("### 🚀 Pronto Para")
+# ========== SEÇÃO 9: SITUAÇÃO ATUAL ==========
+st.markdown("### 🚀 Situação Atual")
 
 col1, col2 = st.columns([1, 1])
 
 with col1:
     st.markdown("""
-    **Demonstração Pública**
-    - ✅ Dados sintéticos seguros
-    - ✅ Sem dependências pagas
-    - ✅ Streamlit Community Cloud
-    - ✅ Zero configuração sensível
+    **Dashboard de demonstração**
+    - ✅ Dados sintéticos, sem dados pessoais
+    - ✅ Abre sem credenciais
+    - ✅ Executado localmente
+    - ⏳ Hospedagem pública não validada
     """)
 
 with col2:
     st.markdown("""
-    **Implementação Corporativa**
-    - ✅ Governança explícita
-    - ✅ Conformidade LGPD/ISO
-    - ✅ Auditoria completa
-    - ✅ Escalável em produção
+    **Pipeline**
+    - ✅ Publication Gate antes da Silver
+    - ✅ Auditoria local das publicações
+    - ⏳ Execução no Azure Databricks
+    - ⏳ Lineage integrado entre camadas
     """)
 
 render_divider()

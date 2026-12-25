@@ -68,36 +68,36 @@ render_dark_table(
         ["Publication Gate", "Autorização de consumo", "Implementado"],
         ["Revisão", "Bloqueio até aprovação", "Implementado"],
         ["Quality Engine", "Regras de validação", "Implementado"],
-        ["Lineage", "Rastreabilidade", "Implementado"],
-        ["Audit Trail", "Auditoria", "Implementado"],
+        ["Lineage", "Origem e lote na Bronze; decisão na Silver", "Parcial"],
+        ["Audit Trail", "Auditoria local das publicações", "Implementado"],
     ],
 )
 
 st.markdown("""
 ### Componentes Principais
 
-**1. Ingestao (Bronze)**
-- Dados brutos ingeridos sem transformacao
+**1. Ingestão (Bronze)**
+- Dados brutos ingeridos sem transformação
 - Formato: Parquet + Delta Transaction Log
-- Validacao: Schemas, tipos, contratos
+- Validação: Schemas, tipos, contratos
 - Isolamento: Demo e Real separados
 
-**2. Transformacao (Silver)**
+**2. Transformação (Silver)**
 - Dados limpos, transformados e enriquecidos
 - Data Quality Engine com regras de linha e checks por dataset
-- Publication Gate: Autorizacao de consumo
+- Publication Gate: Autorização de consumo
 - Estados: APPROVED, NEEDS_REVIEW, BLOCKED
 
-**3. Agregacao (Gold)**
-- Agregados analiticos prontos para consumo
+**3. Agregação (Gold)**
+- Agregados analíticos prontos para consumo
 - Governança: Manifesto com SHA-256
-- Versioning semantico (1.0.0, 1.0.1, etc)
+- Versionamento semântico (1.0.0, 1.0.1 etc.)
 - Transação Delta por tabela
 
 **4. Serving (Governado)**
-- Storage: DuckDB em memoria + Parquet
+- Storage: DuckDB em memória + Parquet
 - Acesso: Via AnalyticsDataService
-- Seguranca: Validacao de integridade
+- Segurança: Validação de integridade
 - UI: Streamlit sem SparkSession
 """)
 
@@ -107,29 +107,35 @@ render_divider()
 st.markdown("""
 ### Controles de Governança
 
-| Controle | Funcao | Status |
+| Controle | Função | Status |
 |----------|--------|--------|
-| **Quarantine** | Dados Invalidos | Implementado |
-| **Publication Gate** | Autorizacao de Consumo | Implementado |
+| **Quarantine** | Dados Inválidos | Implementado |
+| **Publication Gate** | Autorização de Consumo | Implementado |
 | **Revisão** | Bloqueio até aprovação | Implementado |
 | **Quality Engine** | Regras de linha e checks por dataset | Implementado |
-| **Lineage** | Rastreabilidade | Implementado |
-| **Audit Trail** | Auditoria com Timestamps | Implementado |
+| **Lineage** | Origem e lote na Bronze; decisão na Silver | Parcial |
+| **Audit Trail** | Auditoria local das publicações | Implementado |
+
+**Lineage parcial:** a Bronze grava arquivo de origem, lote e data de ingestão. A Silver grava
+data, status e motivo da publicação. O lineage integrado entre as camadas está planejado.
+
+**Dados:** a arquitetura descreve o pipeline do repositório, executado localmente com o Instacart.
+Este dashboard exibe apenas dados sintéticos.
 """)
 
 render_divider()
 
 # Stack
 st.markdown("""
-### Stack Tecnologico
+### Stack Tecnológico
 
-| Camada | Tecnologia | Proposito |
+| Camada | Tecnologia | Propósito |
 |--------|-----------|----------|
-| **Ingestao** | PySpark + Delta | Raw data, schema validation |
-| **Transformacao** | PySpark + Data Quality | Data cleaning, quality checks |
-| **Agregacao** | PySpark SQL | Business metrics, KPIs |
+| **Ingestão** | PySpark + Delta | Raw data, schema validation |
+| **Transformação** | PySpark + Data Quality | Data cleaning, quality checks |
+| **Agregação** | PySpark SQL | Business metrics, KPIs |
 | **Serving** | DuckDB + Parquet | Analytics-ready, Spark-free |
-| **Apresentacao** | Streamlit | Web UI, interativa |
+| **Apresentação** | Streamlit | Web UI, interativa |
 | **Governança** | Custom (Manifest + Gate) | Authorization, integrity |
 """)
 
@@ -137,29 +143,29 @@ render_divider()
 
 # Decisões técnicas
 st.markdown("""
-### Decisoes Tecnicas Importantes
+### Decisões Técnicas Importantes
 
 **Por que DuckDB no Serving Layer?**
-- Sem dependencia de SparkSession
+- Sem dependência de SparkSession
 - Desempenho otimizado para analytics
-- In-memory com persistencia em Parquet
+- In-memory com persistência em Parquet
 - Ideal para dashboards web leves
 
 **Por que Publication Gate?**
 - Autorizar ou bloquear consumo de dados
-- Garantir qualidade antes da publicacao
-- Rastreabilidade de autorizacoes
-- Compliance com governanca corporativa
+- Verificar a qualidade antes da publicação
+- Rastreabilidade de autorizações
+- Registro do motivo de cada decisão
 
 **Por que exigir revisão?**
 - Impedir a publicação após uma decisão NEEDS_REVIEW
 - Preservar evidências para investigar antes de reprocessar
 
 **Por que Determinismo (seed=42)?**
-- Reproducibilidade garantida
+- Mesmos dados a cada geração
 - Dados de demo consistentes
 - Facilita testes automatizados
-- Validacao de pipelines confiavel
+- Validação de pipelines confiável
 """)
 
 render_divider()

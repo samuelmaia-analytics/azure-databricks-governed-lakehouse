@@ -8,6 +8,8 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from src.demo_data import generate_demo_aggregates
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 PAGES_DIR = PROJECT_ROOT / "app" / "pages"
 SCRIPTS = [PROJECT_ROOT / "app" / "streamlit_app.py", *sorted(PAGES_DIR.glob("0*.py"))]
@@ -91,3 +93,26 @@ def test_page_uses_shared_theme_and_menu(name):
     assert any(".ds-header" in block.value for block in page.main.markdown), "tema ausente"
     menu = "\n".join(block.value for block in page.sidebar.markdown)
     assert re.search(rf"class='ds-nav-item active' href='/\?p={name}'", menu), "menu ausente"
+
+
+def test_about_page_states_synthetic_totals():
+    """Os números escritos na página devem acompanhar o gerador da demonstração."""
+    demo = generate_demo_aggregates()
+    summary = demo["gold_summary"]
+    departments = {product["department_id"] for product in demo["products_snapshot"]}
+    text = "\n".join(block.value for block in _run_page("05_sobre.py").markdown)
+    for value, label in (
+        (summary["total_orders"], "pedidos com itens"),
+        (summary["total_users"], "usuários distintos"),
+        (summary["total_items"], "itens em pedidos"),
+        (summary["total_products"], "produtos no catálogo"),
+        (len(departments), "departamentos"),
+    ):
+        assert f"- {value:,} {label}".replace(",", ".") in text
+
+
+@pytest.mark.parametrize(("lang", "prefix"), [("pt_BR", "Ilustrativo"), ("en", "Illustrative")])
+def test_quality_page_labels_fixed_values(lang, prefix):
+    """Três métricas, validações, controles, duas reconciliações e quarentena."""
+    captions = [caption.value for caption in _run_page("04_qualidade_dados.py", lang).caption]
+    assert len([text for text in captions if text.startswith(prefix)]) == 8

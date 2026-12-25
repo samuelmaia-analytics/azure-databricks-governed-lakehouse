@@ -110,7 +110,7 @@ with col1:
         labels.get("metric_orders", "Total de Pedidos"),
         format_number(total_orders, st.session_state.lang),
         "",
-        "Período de análise: dados históricos",
+        "Pedidos sintéticos com itens",
         "primary"
     )
 
@@ -119,7 +119,7 @@ with col2:
         labels.get("metric_items", "Total de Itens"),
         format_number(total_items, st.session_state.lang),
         "",
-        "Itens únicos comprados",
+        "Itens em pedidos",
         "secondary"
     )
 
@@ -277,7 +277,7 @@ with col_gov1:
         "Publication Gate",
         "Ativo",
         "",
-        "Artefatos autorizados e integros",
+        "Artefatos autorizados e íntegros",
         "success"
     )
 
@@ -286,7 +286,7 @@ with col_gov2:
         "Qualidade de Dados",
         "✓",
         "",
-        "50+ regras de validação aplicadas",
+        "35 regras de linha e 14 checks no pipeline",
         "success"
     )
 
@@ -350,10 +350,10 @@ with col_catalog2:
     items_per_user = total_items / total_users if total_users > 0 else 0
 
     render_metric_card(
-        labels.get("metric_avg_items", "Itens Únicos por Usuário"),
+        labels.get("metric_avg_items", "Itens por Usuário"),
         f"{items_per_user:.1f}",
         "",
-        "Diversidade de compra",
+        "Média de itens em pedidos",
         "primary"
     )
 
@@ -361,8 +361,8 @@ with col_catalog2:
 <div style="background-color: {theme_colors.get('bg_secondary', 'white')}; padding: 1rem; border-radius: 8px; border-left: 4px solid {(theme_colors.get('primary') or '#0078D4')}; margin-top: 1rem;">
 <strong style="color: {theme_colors.get('text_primary', '#0F172A')};">Insight:</strong>
 <p style="color: {theme_colors.get('text_secondary', '#475569')}; margin-top: 0.5rem;">
-Cada cliente comprou uma média de <strong>{items_per_user:.0f} itens diferentes</strong>,
-indicando padrões de consumo estabelecidos e oportunidades de cross-sell.
+Cada cliente tem em média <strong>{items_per_user:.0f} itens em pedidos</strong>.
+O valor vem de dados sintéticos e não descreve clientes reais.
 </p>
 </div>
 """, unsafe_allow_html=True)
