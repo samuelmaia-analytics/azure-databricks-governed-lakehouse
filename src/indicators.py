@@ -182,7 +182,10 @@ class IndicatorsLayer:
 
             reordered_count = self.items_df.filter(F.col("reordered") == 1).count()
             total_items = self.items_df.count()
-            rate = reordered_count / total_items if total_items > 0 else 0.0
+            if total_items == 0:
+                print("[WARNING] No items found: reorder_rate has no denominator")
+                return None
+            rate = reordered_count / total_items
 
             return IndicatorMetadata(
                 name="reorder_rate",
@@ -289,7 +292,10 @@ class IndicatorsLayer:
             # Count users with >1 order
             repeat_users = user_orders.filter(F.col("order_count") > 1).count()
             total_users = user_orders.count()
-            rate = repeat_users / total_users if total_users > 0 else 0.0
+            if total_users == 0:
+                print("[WARNING] No orders found: repurchase_rate has no denominator")
+                return None
+            rate = repeat_users / total_users
 
             return IndicatorMetadata(
                 name="repurchase_rate",

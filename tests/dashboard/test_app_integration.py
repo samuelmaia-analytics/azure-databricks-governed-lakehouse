@@ -8,7 +8,7 @@ from pathlib import Path
 @pytest.fixture
 def app_path():
     """Caminho para a aplicação Streamlit."""
-    base = Path(__file__).parent.parent.parent  # F:\ProjectPycharm\Azure Databricks Governed Lakehouse
+    base = Path(__file__).parent.parent.parent
     return str(base / "app" / "streamlit_app.py")
 
 
