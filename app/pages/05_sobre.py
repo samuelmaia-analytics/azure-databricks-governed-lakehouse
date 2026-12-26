@@ -119,7 +119,6 @@ Data     Schema  Engine   Gate   Parquet   Web UI
 - Streamlit: interface web interativa
 - Português brasileiro integral
 - Temas claro e escuro
-- Totalmente responsivo
 """)
 
 render_divider()
@@ -200,7 +199,7 @@ st.markdown("""
 | **Qualidade** | Custom Data Quality Engine | Regras de linha e checks por dataset |
 | **Governança** | Manifest + Publication Gate | Autorização de publicação |
 | **Analytics** | DuckDB 1.0+, Parquet | Consultas rápidas, sem Spark |
-| **UI** | Streamlit 1.39.0, Plotly | Web interativa, responsiva |
+| **UI** | Streamlit 1.39.0, Plotly | Interface web interativa |
 | **Testes** | pytest 8.4.2, AppTest | Executado no CI |
 | **Interface** | Playwright | Teste básico das páginas no CI; demais executados localmente |
 | **Linting** | Ruff 0.13.0 | Executado no CI |
@@ -299,7 +298,7 @@ Especialização em:
 - Microsoft Fabric: OneLake, Lakehouse, Direct Lake
 - IA Generativa: LLMs, Embeddings, RAG, Agentes
 - DevSecOps: GitHub, Actions, CI/CD, SAST/DAST
-- Segurança: LGPD, Publication Gate, Data Governance
+- Governança: Publication Gate, integridade por SHA-256 e quarentena
 
 Repositórios e Links:
 - 🌐 GitHub: https://github.com/samuelmaia-analytics
