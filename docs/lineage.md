@@ -44,9 +44,9 @@ protege o arquivo publicado.
 
 ## Validação
 
-Os testes automatizados cobrem o caminho completo com arquivos sintéticos. A recusa de
-execuções misturadas na Gold ainda não foi executada no Databricks. O notebook de
-validação também passou no Databricks Free Edition; veja
+Os testes automatizados cobrem o caminho completo com arquivos sintéticos. O notebook de
+validação também passou no Databricks Free Edition, incluindo a recusa de lotes e de execuções
+misturados; veja
 [Execução com lineage](databricks_execution.md#execução-com-lineage). Ainda não houve execução
 no Azure Databricks nem com a base do Instacart. As tabelas locais geradas antes deste registro
 aparecem sem origem.
