@@ -26,9 +26,9 @@ render_page_intro(
         "Shows how data moves through the layers and what already exists in the repository.",
     ),
     tr(
-        "As camadas estão implementadas e já rodaram localmente. "
+        "As camadas já rodaram localmente e, com dados sintéticos, no Databricks Free Edition. "
         "A execução no Azure Databricks e o lineage integrado ainda são planos.",
-        "The layers are implemented and have run locally. "
+        "The layers have run locally and, with synthetic data, on Databricks Free Edition. "
         "Execution on Azure Databricks and integrated lineage are still planned.",
     ),
 )
@@ -61,6 +61,11 @@ render_table(
         [tr("Publication Gate e quarentena", "Publication Gate and quarantine"), done, "src/pipelines/stages.py"],
         [tr("Gold com totais reconciliados", "Gold with reconciled totals"), done, "src/gold"],
         [tr("Leitura de agregados com SHA-256", "Aggregate reads with SHA-256"), done, "src/serving_layer.py"],
+        [
+            tr("Execução no Databricks Free Edition, com dados sintéticos", "Execution on Databricks Free Edition, with synthetic data"),
+            done,
+            "notebooks/validacao_databricks.py",
+        ],
         [
             tr("Execução no Azure Databricks", "Execution on Azure Databricks"),
             planned,

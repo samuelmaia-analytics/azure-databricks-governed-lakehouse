@@ -36,9 +36,11 @@ render_page_intro(
         "Explains why the project exists, what was decided and what its limits are.",
     ),
     tr(
-        "É um projeto de portfólio, validado localmente. A execução no Azure Databricks e a "
+        "É um projeto de portfólio, validado localmente e, com dados sintéticos, no Databricks "
+        "Free Edition. A execução no Azure Databricks e a "
         "hospedagem pública ainda não foram validadas.",
-        "This is a portfolio project, validated locally. Execution on Azure Databricks and public "
+        "This is a portfolio project, validated locally and, with synthetic data, on Databricks "
+        "Free Edition. Execution on Azure Databricks and public "
         "hosting have not been validated yet.",
     ),
 )
@@ -71,7 +73,9 @@ st.markdown(
 - {number(departments)} departamentos
 
 **Na execução local, fora deste dashboard**, a base do Instacart: 3.421.083 pedidos e 33.819.106
-itens. Os resultados estão no README.
+itens. São pedidos reais, publicados sem identificar os clientes. Os resultados estão no README.
+
+**No Databricks Free Edition**, só dados sintéticos: 500 pedidos e 6.459 itens.
 """,
         f"""
 **In this dashboard**, synthetic data, always the same and with no personal data:
@@ -82,7 +86,9 @@ itens. Os resultados estão no README.
 - {number(departments)} departments
 
 **In the local run, outside this dashboard**, the Instacart dataset: 3,421,083 orders and 33,819,106
-items. The results are in the README.
+items. These are real orders, published without identifying customers. The results are in the README.
+
+**On Databricks Free Edition**, synthetic data only: 500 orders and 6,459 items.
 """,
     )
 )
@@ -111,13 +117,13 @@ with limits:
     st.markdown(
         tr(
             """
-- O pipeline ainda não rodou no Azure Databricks.
+- O pipeline ainda não rodou no Azure Databricks nem com a base real em nuvem.
 - O dashboard não mostra os resultados da base real.
 - O lineage entre as camadas é parcial.
 - Não há transação única para as quatro tabelas da Gold.
 """,
             """
-- The pipeline has not run on Azure Databricks yet.
+- The pipeline has not run on Azure Databricks, nor on the real dataset in the cloud.
 - The dashboard does not show results from the real dataset.
 - Lineage across layers is partial.
 - There is no single transaction for the four Gold tables.

@@ -1,6 +1,35 @@
 # Fase 4 — preparação para Azure Databricks
 
-**Azure Databricks preparado, mas execução remota ainda não validada**.
+**Pipeline validado no Databricks Free Edition com dados sintéticos. Execução no Azure
+Databricks ainda não validada.**
+
+## Execução no Databricks Free Edition
+
+Em 27/12/2026, o notebook [validacao_databricks.py](../notebooks/validacao_databricks.py)
+executou o pipeline do commit `954c8b9` em compute serverless (Spark 4.2.0, Python 3.12.3).
+
+| Verificação | Resultado |
+|---|---|
+| Bronze, Silver e Gold completos | Aprovado |
+| Segunda execução com as mesmas contagens na Gold | Aprovado |
+| Totais da Gold iguais ao cálculo feito fora do Spark | Aprovado |
+| Gate recusa item repetido, sem gravar Silver nem Gold | Aprovado |
+
+Totais: 500 pedidos, 6.459 itens, 2.417 recompras, 100 produtos e 60 usuários, todos
+sintéticos.
+
+Para repetir: crie uma pasta Git com este repositório na sua pasta de usuário, importe o
+notebook, conecte ao Serverless e use **Run all**. Ele cria o volume `lakehouse_validacao`
+no catálogo e schema atuais e grava só nele.
+
+Essa execução não comprova o funcionamento no Azure, desempenho com volume real, Jobs
+agendados, permissões nem tabelas do Unity Catalog. As tabelas foram gravadas por caminho
+em um volume apenas para o teste; para uso contínuo, vale a decisão descrita em
+[Storage e Unity Catalog](#storage-e-unity-catalog).
+
+## Preparação para o Azure Databricks
+
+As seções seguintes registram a fase de preparação, anterior a essa execução.
 
 Esta fase adapta configuração, paths, aquisição de SparkSession e orquestração.
 Não provisiona recursos, configura credenciais, transfere dados ou executa Jobs

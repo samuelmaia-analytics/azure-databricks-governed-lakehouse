@@ -16,9 +16,9 @@ def render_home(pages: dict) -> None:
         ),
         tr(
             "O pipeline completo já rodou localmente com 3.421.083 pedidos do Instacart. "
-            "A execução no Azure Databricks ainda não foi validada.",
+            "No Databricks Free Edition, rodou com dados sintéticos. No Azure Databricks, ainda não.",
             "The full pipeline has run locally on 3,421,083 Instacart orders. "
-            "Execution on Azure Databricks has not been validated yet.",
+            "On Databricks Free Edition, it ran on synthetic data. On Azure Databricks, not yet.",
         ),
     )
 
@@ -75,6 +75,7 @@ def render_home(pages: dict) -> None:
 - Nenhum registro perdido entre Bronze e Silver
 - 4 tabelas Gold publicadas, com chaves únicas
 - 35 regras de linha e 14 checks de conjunto implementados
+- Mesmo pipeline no Databricks Free Edition, com dados sintéticos
 """,
                 """
 
@@ -82,6 +83,7 @@ def render_home(pages: dict) -> None:
 - No records lost between Bronze and Silver
 - 4 Gold tables published with unique keys
 - 35 row rules and 14 dataset checks implemented
+- Same pipeline on Databricks Free Edition, with synthetic data
 """,
             ),
             unsafe_allow_html=True,
