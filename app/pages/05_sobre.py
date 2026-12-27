@@ -117,13 +117,13 @@ with limits:
             """
 - No Azure Databricks, o pipeline ainda não rodou com a base real nem com agendamento.
 - O dashboard não mostra os resultados da base real.
-- O lineage entre as camadas é parcial.
+- O lineage é por tabela, não por linha, e dura enquanto houver histórico no Delta.
 - Não há transação única para as quatro tabelas da Gold.
 """,
             """
 - On Azure Databricks, the pipeline has not run on the real dataset or on a schedule yet.
 - The dashboard does not show results from the real dataset.
-- Lineage across layers is partial.
+- Lineage is per table, not per row, and lasts as long as the Delta history.
 - There is no single transaction for the four Gold tables.
 """,
         )

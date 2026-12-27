@@ -171,9 +171,9 @@ Os mesmos intermediários podem ser reutilizados pelo chamador; cache e seu
 descarte devem ser decididos por ele conforme plano físico/memória disponíveis.
 Checks de chaves exigem shuffles; não há promessa de custo nulo de validação.
 
-Lineage completo permanece como próxima evolução. A futura extensão da publicação deve
-registrar versões Delta de todas as fontes, commit da transformação e ID da
-execução Gold. O chamador deve fornecer snapshots estáveis durante checks e ações.
+O pipeline registra a execução e as versões Delta das fontes Silver em cada escrita Gold e
+lê essas versões fixas durante checks e ações. Consulte [Lineage entre as camadas](lineage.md).
+A versão do código ainda não é registrada.
 Não se copia arbitrariamente um único _source_file para saídas com múltiplas fontes.
 Reexecuções do mesmo snapshot devem reproduzir os registros de negócio.
 Publicações Delta são transações por tabela; o executor local valida e reconcilia
@@ -248,7 +248,7 @@ Na revisão documental, os indicadores foram transcritos do resultado já medido
 pelo executor, sem nova leitura ou processamento dos dados reais. Nenhuma versão
 de commit da Gold ainda não publicada foi inventada; não há cópia arbitrária de
 _source_file, UUIDs temporários ou caminhos absolutos no relatório público.
-Lineage completo permanece pendente. O README foi atualizado na revisão documental
+Essa publicação é anterior ao [registro de lineage](lineage.md). O README foi atualizado na revisão documental
 posterior, sem nova publicação Gold.
 
 Validação final: Ruff OK, testes Gold 31/31 e suíte completa 130/130, todos com

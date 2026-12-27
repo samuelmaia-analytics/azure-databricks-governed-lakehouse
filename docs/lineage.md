@@ -37,6 +37,14 @@ O valor identifica as tabelas Gold e as versões lidas. Qualquer novo commit na 
 mesmo sem mudança no esquema ou na quantidade de linhas. Ele não substitui o `sha256`, que
 protege o arquivo publicado.
 
+## Validação
+
+Os testes automatizados cobrem o caminho completo com arquivos sintéticos. O notebook de
+validação também passou no Databricks Free Edition; veja
+[Execução com lineage](databricks_execution.md#execução-com-lineage). Ainda não houve execução
+no Azure Databricks nem com a base do Instacart. As tabelas locais geradas antes deste registro
+aparecem sem origem.
+
 ## Limites
 
 - O histórico do Delta expira, em 30 dias por padrão. Depois disso, a origem das versões

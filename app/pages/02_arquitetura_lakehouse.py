@@ -27,9 +27,9 @@ render_page_intro(
     ),
     tr(
         "As camadas já rodaram localmente e, com dados sintéticos, no Azure Databricks. "
-        "A operação contínua no Azure e o lineage integrado ainda são planos.",
+        "A operação contínua no Azure e a observabilidade integrada ainda são planos.",
         "The layers have run locally and, with synthetic data, on Azure Databricks. "
-        "Continuous operation on Azure and integrated lineage are still planned.",
+        "Continuous operation on Azure and integrated observability are still planned.",
     ),
 )
 
@@ -67,19 +67,19 @@ render_table(
             "notebooks/validacao_databricks.py",
         ],
         [
+            tr("Lineage por tabela, da Serving aos arquivos", "Table lineage, from Serving to the files"),
+            done,
+            "src/pipelines/trace.py",
+        ],
+        [
             tr("Operação contínua no Azure Databricks", "Continuous operation on Azure Databricks"),
             planned,
             tr("Hoje: execução manual, sem agendamento nem volume real", "Today: manual run, no schedule or real volume"),
         ],
         [
-            tr("Lineage integrado entre camadas", "Integrated lineage across layers"),
-            planned,
-            tr("Hoje: origem e lote na Bronze, decisão na Silver", "Today: source and batch in Bronze, decision in Silver"),
-        ],
-        [
             tr("Observabilidade integrada", "Integrated observability"),
             planned,
-            tr("Hoje: metadados e auditoria local", "Today: metadata and local audit"),
+            tr("Hoje: metadados, lineage e auditoria local", "Today: metadata, lineage and local audit"),
         ],
     ],
 )
