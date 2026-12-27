@@ -151,6 +151,9 @@ def test_local_spark_builder_preserved(monkeypatch):
     # local[4] is configured for Windows resource constraints
     builder.master.assert_called_once_with("local[4]")
     delta.assert_called_once_with(builder)
+    # Na raiz do disco, a criação da pasta falha no Linux por falta de permissão.
+    options = dict(call.args for call in builder.config.call_args_list)
+    assert Path(options["spark.local.dir"]) == PROJECT_ROOT / ".spark-tmp"
 
 
 def test_databricks_reuses_active_session_without_builder(monkeypatch):

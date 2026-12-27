@@ -6,7 +6,7 @@ from pathlib import Path
 from pyspark.sql import SparkSession
 
 from src.common.paths import to_spark_path as to_spark_path
-from src.common.runtime import RuntimeEnv, runtime_env
+from src.common.runtime import PROJECT_ROOT, RuntimeEnv, runtime_env
 
 
 def _ensure_hadoop_home():
@@ -56,9 +56,9 @@ def get_spark_session(
 
     from delta import configure_spark_with_delta_pip
 
-    # Configure temp directory for local Spark
-    local_dir = str(Path(to_spark_path("/")).parent / ".spark-tmp")
-    Path(local_dir).mkdir(parents=True, exist_ok=True)
+    # Temp directory inside the project: the disk root is not writable on Linux.
+    local_dir = PROJECT_ROOT / ".spark-tmp"
+    local_dir.mkdir(parents=True, exist_ok=True)
 
     builder = (
         SparkSession.builder.appName(app_name)
@@ -69,6 +69,6 @@ def get_spark_session(
         .config(
             "spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog"
         )
-        .config("spark.local.dir", local_dir)
+        .config("spark.local.dir", str(local_dir))
     )
     return configure_spark_with_delta_pip(builder).getOrCreate()

@@ -39,3 +39,4 @@ data/quarantine/*
 *.bak
 *.bak.*
 *.backup
+.spark-tmp/
