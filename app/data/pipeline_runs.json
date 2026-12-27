@@ -1,0 +1,1913 @@
+{
+ "spark": "3.5.7",
+ "runs": [
+  {
+   "run_id": "56f82436a76f4ba784f7fc2009a4f898",
+   "runtime": "LOCAL",
+   "requested_stage": "full",
+   "status": "SUCCESS",
+   "started_at": "2026-12-27T20:02:42+00:00",
+   "finished_at": "2026-12-27T20:03:24+00:00",
+   "duration_seconds": 41.405,
+   "batch_id": "e0c13c41-bcbd-4a98-b818-417ce185e275",
+   "failed_stage": null,
+   "error_type": null,
+   "error_category": null,
+   "details": {
+    "quality": {
+     "checks": [
+      {
+       "check_name": "aisle_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "products",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 100
+      },
+      {
+       "check_name": "department_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "products",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 100
+      },
+      {
+       "check_name": "product_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 6368
+      },
+      {
+       "check_name": "order_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 6368
+      },
+      {
+       "check_name": "order_eval_set_matches",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 6368
+      },
+      {
+       "check_name": "product_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 91
+      },
+      {
+       "check_name": "order_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 91
+      },
+      {
+       "check_name": "order_eval_set_matches",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 91
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "orders",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 500
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "products",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 100
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 20
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "departments",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 10
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 6368
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 91
+      }
+     ],
+     "rules": [
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_id_positive",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "user_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "user_id_positive",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "eval_set_allowed",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_number_min",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_dow_range",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_hour_range",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "days_since_prior_order_nonnegative",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "product_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "product_id_positive",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "product_name_not_null",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "product_name_not_blank",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "aisle_id_positive",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "department_id_positive",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "rule": "aisle_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 20
+      },
+      {
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "rule": "aisle_id_positive",
+       "severity": "ERROR",
+       "total_rows": 20
+      },
+      {
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "rule": "aisle_not_null",
+       "severity": "ERROR",
+       "total_rows": 20
+      },
+      {
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "rule": "aisle_not_blank",
+       "severity": "ERROR",
+       "total_rows": 20
+      },
+      {
+       "dataset": "departments",
+       "failed_rows": 0,
+       "rule": "department_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 10
+      },
+      {
+       "dataset": "departments",
+       "failed_rows": 0,
+       "rule": "department_id_positive",
+       "severity": "ERROR",
+       "total_rows": 10
+      },
+      {
+       "dataset": "departments",
+       "failed_rows": 0,
+       "rule": "department_not_null",
+       "severity": "ERROR",
+       "total_rows": 10
+      },
+      {
+       "dataset": "departments",
+       "failed_rows": 0,
+       "rule": "department_not_blank",
+       "severity": "ERROR",
+       "total_rows": 10
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "order_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "order_id_positive",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "product_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "product_id_positive",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "add_to_cart_order_min",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "reordered_allowed",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "order_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "order_id_positive",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "product_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "product_id_positive",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "add_to_cart_order_min",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "reordered_allowed",
+       "severity": "ERROR",
+       "total_rows": 91
+      }
+     ]
+    },
+    "stages": {
+     "bronze": {
+      "batch_id": "e0c13c41-bcbd-4a98-b818-417ce185e275",
+      "datasets_written": 6,
+      "rows": {
+       "aisles": 20,
+       "departments": 10,
+       "order_products_prior": 6368,
+       "order_products_train": 91,
+       "orders": 500,
+       "products": 100
+      },
+      "status": "SUCCESS"
+     },
+     "gold": {
+      "rows": {
+       "gold_dim_product": 100,
+       "gold_fact_order_items": 6459,
+       "gold_fact_orders": 500,
+       "gold_user_behavior": 70
+      },
+      "status": "SUCCESS"
+     },
+     "silver": {
+      "batch_id": "e0c13c41-bcbd-4a98-b818-417ce185e275",
+      "gates": {
+       "aisles": "APPROVED",
+       "departments": "APPROVED",
+       "order_products_prior": "APPROVED",
+       "order_products_train": "APPROVED",
+       "orders": "APPROVED",
+       "products": "APPROVED"
+      },
+      "rows": {
+       "aisles": 20,
+       "departments": 10,
+       "order_products_prior": 6368,
+       "order_products_train": 91,
+       "orders": 500,
+       "products": 100
+      },
+      "status": "SUCCESS"
+     }
+    },
+    "timings": {
+     "bronze": {
+      "finished_at": "2026-12-27T20:02:55.588+00:00",
+      "seconds": 12.671,
+      "started_at": "2026-12-27T20:02:42.918+00:00"
+     },
+     "gold": {
+      "finished_at": "2026-12-27T20:03:24.322+00:00",
+      "seconds": 14.505,
+      "started_at": "2026-12-27T20:03:09.817+00:00"
+     },
+     "silver": {
+      "finished_at": "2026-12-27T20:03:09.817+00:00",
+      "seconds": 14.229,
+      "started_at": "2026-12-27T20:02:55.589+00:00"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "ff79bb2de28a43ddaadf4252ba6aa690",
+   "runtime": "LOCAL",
+   "requested_stage": "full",
+   "status": "FAILED",
+   "started_at": "2026-12-27T20:03:28+00:00",
+   "finished_at": "2026-12-27T20:03:41+00:00",
+   "duration_seconds": 12.806,
+   "batch_id": "a2017d16-cc6d-4d9f-9eaf-df56437ac67e",
+   "failed_stage": "silver",
+   "error_type": "GateRejected",
+   "error_category": "GATE_REJECTED",
+   "details": {
+    "gates": {
+     "aisles": {
+      "reason": "Nenhuma falha ou aviso informado",
+      "status": "APPROVED"
+     },
+     "departments": {
+      "reason": "Nenhuma falha ou aviso informado",
+      "status": "APPROVED"
+     },
+     "order_products_prior": {
+      "reason": "Nenhuma falha ou aviso informado",
+      "status": "APPROVED"
+     },
+     "order_products_train": {
+      "reason": "Nenhuma falha ou aviso informado",
+      "status": "APPROVED"
+     },
+     "orders": {
+      "reason": "Taxa de erro 2.00% excede 1.00%",
+      "status": "BLOCKED"
+     },
+     "products": {
+      "reason": "Nenhuma falha ou aviso informado",
+      "status": "APPROVED"
+     }
+    },
+    "quality": {
+     "checks": [
+      {
+       "check_name": "aisle_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "products",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 100
+      },
+      {
+       "check_name": "department_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "products",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 100
+      },
+      {
+       "check_name": "product_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 6368
+      },
+      {
+       "check_name": "order_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 6368
+      },
+      {
+       "check_name": "order_eval_set_matches",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 6368
+      },
+      {
+       "check_name": "product_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 91
+      },
+      {
+       "check_name": "order_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 91
+      },
+      {
+       "check_name": "order_eval_set_matches",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 91
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "orders",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 500
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "products",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 100
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 20
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "departments",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 10
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 6368
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 91
+      }
+     ],
+     "rules": [
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_id_positive",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "user_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "user_id_positive",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "eval_set_allowed",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_number_min",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_dow_range",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 10,
+       "rule": "order_hour_range",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "days_since_prior_order_nonnegative",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "product_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "product_id_positive",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "product_name_not_null",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "product_name_not_blank",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "aisle_id_positive",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "department_id_positive",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "rule": "aisle_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 20
+      },
+      {
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "rule": "aisle_id_positive",
+       "severity": "ERROR",
+       "total_rows": 20
+      },
+      {
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "rule": "aisle_not_null",
+       "severity": "ERROR",
+       "total_rows": 20
+      },
+      {
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "rule": "aisle_not_blank",
+       "severity": "ERROR",
+       "total_rows": 20
+      },
+      {
+       "dataset": "departments",
+       "failed_rows": 0,
+       "rule": "department_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 10
+      },
+      {
+       "dataset": "departments",
+       "failed_rows": 0,
+       "rule": "department_id_positive",
+       "severity": "ERROR",
+       "total_rows": 10
+      },
+      {
+       "dataset": "departments",
+       "failed_rows": 0,
+       "rule": "department_not_null",
+       "severity": "ERROR",
+       "total_rows": 10
+      },
+      {
+       "dataset": "departments",
+       "failed_rows": 0,
+       "rule": "department_not_blank",
+       "severity": "ERROR",
+       "total_rows": 10
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "order_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "order_id_positive",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "product_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "product_id_positive",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "add_to_cart_order_min",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "reordered_allowed",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "order_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "order_id_positive",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "product_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "product_id_positive",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "add_to_cart_order_min",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "reordered_allowed",
+       "severity": "ERROR",
+       "total_rows": 91
+      }
+     ]
+    },
+    "quarantine": {
+     "orders": {
+      "rows": 10
+     }
+    },
+    "stages": {
+     "bronze": {
+      "batch_id": "a2017d16-cc6d-4d9f-9eaf-df56437ac67e",
+      "datasets_written": 6,
+      "rows": {
+       "aisles": 20,
+       "departments": 10,
+       "order_products_prior": 6368,
+       "order_products_train": 91,
+       "orders": 500,
+       "products": 100
+      },
+      "status": "SUCCESS"
+     }
+    },
+    "timings": {
+     "bronze": {
+      "finished_at": "2026-12-27T20:03:34.159+00:00",
+      "seconds": 5.53,
+      "started_at": "2026-12-27T20:03:28.630+00:00"
+     },
+     "silver": {
+      "finished_at": "2026-12-27T20:03:41.435+00:00",
+      "seconds": 7.276,
+      "started_at": "2026-12-27T20:03:34.159+00:00"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "317121b288c04a7c9e8a514316acfeb8",
+   "runtime": "LOCAL",
+   "requested_stage": "full",
+   "status": "SUCCESS",
+   "started_at": "2026-12-27T20:03:43+00:00",
+   "finished_at": "2026-12-27T20:04:16+00:00",
+   "duration_seconds": 32.739,
+   "batch_id": "894c29b7-5cbb-4cce-95f8-d461584e4fb6",
+   "failed_stage": null,
+   "error_type": null,
+   "error_category": null,
+   "details": {
+    "quality": {
+     "checks": [
+      {
+       "check_name": "aisle_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "products",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 100
+      },
+      {
+       "check_name": "department_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "products",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 100
+      },
+      {
+       "check_name": "product_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 6368
+      },
+      {
+       "check_name": "order_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 6368
+      },
+      {
+       "check_name": "order_eval_set_matches",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 6368
+      },
+      {
+       "check_name": "product_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 91
+      },
+      {
+       "check_name": "order_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 91
+      },
+      {
+       "check_name": "order_eval_set_matches",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 91
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "orders",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 500
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "products",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 100
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 20
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "departments",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 10
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 6368
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 91
+      }
+     ],
+     "rules": [
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_id_positive",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "user_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "user_id_positive",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "eval_set_allowed",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_number_min",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_dow_range",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_hour_range",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "days_since_prior_order_nonnegative",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "product_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "product_id_positive",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "product_name_not_null",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "product_name_not_blank",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "aisle_id_positive",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "department_id_positive",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "rule": "aisle_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 20
+      },
+      {
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "rule": "aisle_id_positive",
+       "severity": "ERROR",
+       "total_rows": 20
+      },
+      {
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "rule": "aisle_not_null",
+       "severity": "ERROR",
+       "total_rows": 20
+      },
+      {
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "rule": "aisle_not_blank",
+       "severity": "ERROR",
+       "total_rows": 20
+      },
+      {
+       "dataset": "departments",
+       "failed_rows": 0,
+       "rule": "department_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 10
+      },
+      {
+       "dataset": "departments",
+       "failed_rows": 0,
+       "rule": "department_id_positive",
+       "severity": "ERROR",
+       "total_rows": 10
+      },
+      {
+       "dataset": "departments",
+       "failed_rows": 0,
+       "rule": "department_not_null",
+       "severity": "ERROR",
+       "total_rows": 10
+      },
+      {
+       "dataset": "departments",
+       "failed_rows": 0,
+       "rule": "department_not_blank",
+       "severity": "ERROR",
+       "total_rows": 10
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "order_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "order_id_positive",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "product_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "product_id_positive",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "add_to_cart_order_min",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "reordered_allowed",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "order_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "order_id_positive",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "product_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "product_id_positive",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "add_to_cart_order_min",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "reordered_allowed",
+       "severity": "ERROR",
+       "total_rows": 91
+      }
+     ]
+    },
+    "stages": {
+     "bronze": {
+      "batch_id": "894c29b7-5cbb-4cce-95f8-d461584e4fb6",
+      "datasets_written": 6,
+      "rows": {
+       "aisles": 20,
+       "departments": 10,
+       "order_products_prior": 6368,
+       "order_products_train": 91,
+       "orders": 500,
+       "products": 100
+      },
+      "status": "SUCCESS"
+     },
+     "gold": {
+      "rows": {
+       "gold_dim_product": 100,
+       "gold_fact_order_items": 6459,
+       "gold_fact_orders": 500,
+       "gold_user_behavior": 70
+      },
+      "status": "SUCCESS"
+     },
+     "silver": {
+      "batch_id": "894c29b7-5cbb-4cce-95f8-d461584e4fb6",
+      "gates": {
+       "aisles": "APPROVED",
+       "departments": "APPROVED",
+       "order_products_prior": "APPROVED",
+       "order_products_train": "APPROVED",
+       "orders": "APPROVED",
+       "products": "APPROVED"
+      },
+      "rows": {
+       "aisles": 20,
+       "departments": 10,
+       "order_products_prior": 6368,
+       "order_products_train": 91,
+       "orders": 500,
+       "products": 100
+      },
+      "status": "SUCCESS"
+     }
+    },
+    "timings": {
+     "bronze": {
+      "finished_at": "2026-12-27T20:03:49.557+00:00",
+      "seconds": 5.603,
+      "started_at": "2026-12-27T20:03:43.953+00:00"
+     },
+     "gold": {
+      "finished_at": "2026-12-27T20:04:16.692+00:00",
+      "seconds": 15.03,
+      "started_at": "2026-12-27T20:04:01.661+00:00"
+     },
+     "silver": {
+      "finished_at": "2026-12-27T20:04:01.661+00:00",
+      "seconds": 12.105,
+      "started_at": "2026-12-27T20:03:49.557+00:00"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "ea3fb464c3e740c5bfeeb3795b0716b7",
+   "runtime": "LOCAL",
+   "requested_stage": "silver",
+   "status": "FAILED",
+   "started_at": "2026-12-27T20:04:20+00:00",
+   "finished_at": "2026-12-27T20:04:21+00:00",
+   "duration_seconds": 1.177,
+   "batch_id": null,
+   "failed_stage": "silver",
+   "error_type": "MixedBatches",
+   "error_category": "MIXED_BATCHES",
+   "details": {
+    "batches": {
+     "aisles": [
+      "894c29b7-5cbb-4cce-95f8-d461584e4fb6"
+     ],
+     "departments": [
+      "894c29b7-5cbb-4cce-95f8-d461584e4fb6"
+     ],
+     "order_products_prior": [
+      "894c29b7-5cbb-4cce-95f8-d461584e4fb6"
+     ],
+     "order_products_train": [
+      "894c29b7-5cbb-4cce-95f8-d461584e4fb6"
+     ],
+     "orders": [
+      "another-batch"
+     ],
+     "products": [
+      "894c29b7-5cbb-4cce-95f8-d461584e4fb6"
+     ]
+    },
+    "stages": {},
+    "timings": {
+     "silver": {
+      "finished_at": "2026-12-27T20:04:21.288+00:00",
+      "seconds": 1.177,
+      "started_at": "2026-12-27T20:04:20.112+00:00"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "67307b2e4e324c9faf4a68b4a87d6830",
+   "runtime": "LOCAL",
+   "requested_stage": "full",
+   "status": "SUCCESS",
+   "started_at": "2026-12-27T20:04:23+00:00",
+   "finished_at": "2026-12-27T20:04:56+00:00",
+   "duration_seconds": 32.526,
+   "batch_id": "3552b901-c661-47ff-b266-3c8fbc6d3c3b",
+   "failed_stage": null,
+   "error_type": null,
+   "error_category": null,
+   "details": {
+    "quality": {
+     "checks": [
+      {
+       "check_name": "aisle_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "products",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 100
+      },
+      {
+       "check_name": "department_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "products",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 100
+      },
+      {
+       "check_name": "product_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 6368
+      },
+      {
+       "check_name": "order_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 6368
+      },
+      {
+       "check_name": "order_eval_set_matches",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 6368
+      },
+      {
+       "check_name": "product_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 91
+      },
+      {
+       "check_name": "order_exists",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 91
+      },
+      {
+       "check_name": "order_eval_set_matches",
+       "check_type": "REFERENTIAL_INTEGRITY",
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 91
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "orders",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 500
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "products",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 100
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 20
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "departments",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 10
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 6368
+      },
+      {
+       "check_name": "primary_key_unique",
+       "check_type": "UNIQUENESS",
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "failure_rate": 0.0,
+       "severity": "ERROR",
+       "status": "PASS",
+       "total_rows": 91
+      }
+     ],
+     "rules": [
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_id_positive",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "user_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "user_id_positive",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "eval_set_allowed",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_number_min",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_dow_range",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "order_hour_range",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "orders",
+       "failed_rows": 0,
+       "rule": "days_since_prior_order_nonnegative",
+       "severity": "ERROR",
+       "total_rows": 500
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "product_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "product_id_positive",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "product_name_not_null",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "product_name_not_blank",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "aisle_id_positive",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "products",
+       "failed_rows": 0,
+       "rule": "department_id_positive",
+       "severity": "ERROR",
+       "total_rows": 100
+      },
+      {
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "rule": "aisle_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 20
+      },
+      {
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "rule": "aisle_id_positive",
+       "severity": "ERROR",
+       "total_rows": 20
+      },
+      {
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "rule": "aisle_not_null",
+       "severity": "ERROR",
+       "total_rows": 20
+      },
+      {
+       "dataset": "aisles",
+       "failed_rows": 0,
+       "rule": "aisle_not_blank",
+       "severity": "ERROR",
+       "total_rows": 20
+      },
+      {
+       "dataset": "departments",
+       "failed_rows": 0,
+       "rule": "department_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 10
+      },
+      {
+       "dataset": "departments",
+       "failed_rows": 0,
+       "rule": "department_id_positive",
+       "severity": "ERROR",
+       "total_rows": 10
+      },
+      {
+       "dataset": "departments",
+       "failed_rows": 0,
+       "rule": "department_not_null",
+       "severity": "ERROR",
+       "total_rows": 10
+      },
+      {
+       "dataset": "departments",
+       "failed_rows": 0,
+       "rule": "department_not_blank",
+       "severity": "ERROR",
+       "total_rows": 10
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "order_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "order_id_positive",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "product_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "product_id_positive",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "add_to_cart_order_min",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_prior",
+       "failed_rows": 0,
+       "rule": "reordered_allowed",
+       "severity": "ERROR",
+       "total_rows": 6368
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "order_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "order_id_positive",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "product_id_not_null",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "product_id_positive",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "add_to_cart_order_min",
+       "severity": "ERROR",
+       "total_rows": 91
+      },
+      {
+       "dataset": "order_products_train",
+       "failed_rows": 0,
+       "rule": "reordered_allowed",
+       "severity": "ERROR",
+       "total_rows": 91
+      }
+     ]
+    },
+    "stages": {
+     "bronze": {
+      "batch_id": "3552b901-c661-47ff-b266-3c8fbc6d3c3b",
+      "datasets_written": 6,
+      "rows": {
+       "aisles": 20,
+       "departments": 10,
+       "order_products_prior": 6368,
+       "order_products_train": 91,
+       "orders": 500,
+       "products": 100
+      },
+      "status": "SUCCESS"
+     },
+     "gold": {
+      "rows": {
+       "gold_dim_product": 100,
+       "gold_fact_order_items": 6459,
+       "gold_fact_orders": 500,
+       "gold_user_behavior": 70
+      },
+      "status": "SUCCESS"
+     },
+     "silver": {
+      "batch_id": "3552b901-c661-47ff-b266-3c8fbc6d3c3b",
+      "gates": {
+       "aisles": "APPROVED",
+       "departments": "APPROVED",
+       "order_products_prior": "APPROVED",
+       "order_products_train": "APPROVED",
+       "orders": "APPROVED",
+       "products": "APPROVED"
+      },
+      "rows": {
+       "aisles": 20,
+       "departments": 10,
+       "order_products_prior": 6368,
+       "order_products_train": 91,
+       "orders": 500,
+       "products": 100
+      },
+      "status": "SUCCESS"
+     }
+    },
+    "timings": {
+     "bronze": {
+      "finished_at": "2026-12-27T20:04:29.303+00:00",
+      "seconds": 5.604,
+      "started_at": "2026-12-27T20:04:23.701+00:00"
+     },
+     "gold": {
+      "finished_at": "2026-12-27T20:04:56.226+00:00",
+      "seconds": 15.044,
+      "started_at": "2026-12-27T20:04:41.181+00:00"
+     },
+     "silver": {
+      "finished_at": "2026-12-27T20:04:41.181+00:00",
+      "seconds": 11.878,
+      "started_at": "2026-12-27T20:04:29.303+00:00"
+     }
+    }
+   }
+  }
+ ]
+}

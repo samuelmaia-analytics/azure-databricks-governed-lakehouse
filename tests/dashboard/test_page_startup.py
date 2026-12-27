@@ -15,7 +15,7 @@ from app.services.demo_quality import demo_datasets
 from src.demo_data import generate_demo_aggregates
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-PAGES_DIR = PROJECT_ROOT / "app" / "pages"
+PAGES_DIR = PROJECT_ROOT / "app" / "views"
 SCRIPTS = [PROJECT_ROOT / "app" / "streamlit_app.py", *sorted(PAGES_DIR.glob("0*.py"))]
 
 # Executado com "python -I": sem PYTHONPATH, sem diretório atual e sem a raiz do projeto.
@@ -57,6 +57,13 @@ def test_page_starts_without_project_root_on_path(script, tmp_path):
         timeout=120,
     )
     assert result.returncode == 0, result.stderr.strip().splitlines()[-1]
+
+
+def test_every_page_has_a_first_access_shortcut():
+    """Sem o atalho, o primeiro link direto depois de ligar o servidor mostraria um erro."""
+    shortcuts = {path.name: path.read_text(encoding="utf-8") for path in (PROJECT_ROOT / "app" / "pages").glob("*.py")}
+    assert shortcuts.keys() == {path.name for path in SCRIPTS[1:]}
+    assert len(set(shortcuts.values())) == 1 and "streamlit_app.py" in next(iter(shortcuts.values()))
 
 
 def _run_page(name, lang="pt_BR"):

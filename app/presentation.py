@@ -184,6 +184,42 @@ GATE_REASONS = {
 }
 
 
+# Recusas são decisões do pipeline para proteger os dados; as demais categorias são falhas.
+REFUSALS = ("GATE_REJECTED", "MIXED_BATCHES", "MIXED_RUNS")
+
+FAILURE_REASONS = {
+    "GATE_REJECTED": ("O Publication Gate recusou os dados", "The Publication Gate refused the data"),
+    "MIXED_BATCHES": (
+        "As tabelas da Bronze eram de lotes diferentes",
+        "The Bronze tables came from different batches",
+    ),
+    "MIXED_RUNS": (
+        "As tabelas da Silver eram de execuções diferentes",
+        "The Silver tables came from different runs",
+    ),
+    "SOURCE_NOT_FOUND": ("Um arquivo ou tabela não foi encontrado", "A file or table was not found"),
+    "INVALID_SOURCE": ("O arquivo de origem está fora do formato", "The source file has the wrong format"),
+    "PERMISSION_DENIED": ("Acesso negado", "Access denied"),
+    "OUT_OF_MEMORY": ("Faltou memória", "Out of memory"),
+    "DISK_FULL": ("Faltou espaço em disco", "Out of disk space"),
+    "CONNECTION_LOST": ("A conexão com o Spark caiu", "The Spark connection was lost"),
+    "UNKNOWN": ("Causa não reconhecida", "Unrecognized cause"),
+}
+
+
+def run_result(status, category, lang="pt_BR"):
+    """Par (tipo, texto) do resultado de uma execução."""
+    if status == "SUCCESS":
+        return "ok", localized(("Concluída", "Completed"), lang)
+    if category in REFUSALS:
+        return "warn", localized(("Recusada", "Refused"), lang)
+    return "error", localized(("Falhou", "Failed"), lang)
+
+
+def failure_reason(category, lang="pt_BR"):
+    return localized(FAILURE_REASONS.get(category, (category, category)), lang)
+
+
 def localized(pair, lang="pt_BR"):
     return pair[0] if lang == "pt_BR" else pair[1]
 

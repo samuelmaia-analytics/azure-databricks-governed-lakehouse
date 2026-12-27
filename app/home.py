@@ -3,6 +3,7 @@
 import streamlit as st
 
 from app.design_system import render_flow, render_page_intro, render_source, status_text, tr
+from app.services.azure_cost import network_month, total_month
 
 
 def render_home(pages: dict) -> None:
@@ -77,6 +78,7 @@ def render_home(pages: dict) -> None:
 - 35 regras de linha e 14 checks de conjunto implementados
 - Mesmo pipeline no Azure Databricks, com dados sintéticos
 - Origem da Gold rastreada até os arquivos
+- Histórico de cada execução, testado com dados sintéticos
 """,
                 """
 
@@ -86,6 +88,7 @@ def render_home(pages: dict) -> None:
 - 35 row rules and 14 dataset checks implemented
 - Same pipeline on Azure Databricks, with synthetic data
 - Gold origin traced back to the files
+- History of every run, tested with synthetic data
 """,
             ),
             unsafe_allow_html=True,
@@ -95,15 +98,23 @@ def render_home(pages: dict) -> None:
         st.markdown(
             status_text("warn", tr("Pendente", "Pending"))
             + tr(
-                """
+                f"""
 
-- Operar no Azure Databricks com agendamento e volume real
-- Mostrar aqui os resultados da execução real
+- **Operar no Azure Databricks com agendamento e volume real.** Manter o ambiente ligado custaria
+  cerca de US\\$ {total_month():.0f} por mês com uma execução curta por dia. Desse valor,
+  US\\$ {network_month():.0f} são de rede, cobrados mesmo sem uso. Por isso o ambiente de teste
+  foi removido. A conta está em Arquitetura.
+- **Mostrar aqui os resultados da execução real.** Antes, é preciso confirmar se os termos do
+  Instacart permitem publicar totais e gráficos.
 """,
-                """
+                f"""
 
-- Operate on Azure Databricks with scheduling and real volume
-- Show the results of the real run here
+- **Operate on Azure Databricks with scheduling and real volume.** Keeping the environment on would
+  cost about US\\$ {total_month():.0f} per month with one short run a day. Of that,
+  US\\$ {network_month():.0f} is networking, charged even when idle. That is why the test
+  environment was removed. The breakdown is in Architecture.
+- **Show the results of the real run here.** First, the Instacart terms must be checked to confirm
+  that totals and charts can be published.
 """,
             ),
             unsafe_allow_html=True,
@@ -116,6 +127,7 @@ def render_home(pages: dict) -> None:
             "06_publication_gate",
             tr("O que decide o que é publicado?", "What decides what is published?"),
         ),
+        ("07_execucoes", tr("O que aconteceu em cada execução?", "What happened in each run?")),
         ("02_arquitetura_lakehouse", tr("Como a solução foi construída?", "How was it built?")),
         ("01_visao_executiva", tr("O que os dados mostram?", "What does the data show?")),
     ):
@@ -123,9 +135,9 @@ def render_home(pages: dict) -> None:
 
     render_source(
         tr(
-            "Os números desta página vêm da execução local registrada no README. "
-            "As demais páginas usam dados sintéticos.",
-            "Figures on this page come from the local run recorded in the README. "
-            "The other pages use synthetic data.",
+            "Os resultados desta página vêm da execução local registrada no README; o custo é uma "
+            "estimativa com preços públicos. As demais páginas usam dados sintéticos.",
+            "Results on this page come from the local run recorded in the README; the cost is an "
+            "estimate based on public prices. The other pages use synthetic data.",
         )
     )

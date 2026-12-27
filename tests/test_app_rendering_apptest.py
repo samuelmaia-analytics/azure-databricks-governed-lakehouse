@@ -43,7 +43,7 @@ class TestPageStructure:
     @pytest.fixture(scope="class")
     def pages_dir(self):
         """Get pages directory."""
-        return PROJECT_ROOT / "app" / "pages"
+        return PROJECT_ROOT / "app" / "views"
 
     def test_all_pages_exist(self, pages_dir):
         """Verify all required pages exist."""
@@ -149,7 +149,7 @@ class TestPageImportsAndDependencies:
     @pytest.fixture(scope="class")
     def pages_dir(self):
         """Get pages directory."""
-        return PROJECT_ROOT / "app" / "pages"
+        return PROJECT_ROOT / "app" / "views"
 
     def test_pages_import_common_modules(self, pages_dir):
         """Verify pages import expected modules."""
@@ -205,7 +205,7 @@ class TestPageMetrics:
 
     def test_visao_executiva_has_data_service(self):
         """Verify visao_executiva uses design system components."""
-        page_file = PROJECT_ROOT / "app" / "pages" / "01_visao_executiva.py"
+        page_file = PROJECT_ROOT / "app" / "views" / "01_visao_executiva.py"
         with open(page_file, "r", encoding="utf-8") as f:
             content = f.read()
 
@@ -215,7 +215,7 @@ class TestPageMetrics:
 
     def test_pages_use_consistent_patterns(self):
         """Verify pages follow consistent structure."""
-        pages_dir = PROJECT_ROOT / "app" / "pages"
+        pages_dir = PROJECT_ROOT / "app" / "views"
         pages = sorted(pages_dir.glob("0[1-6]_*.py"))
 
         for page_file in pages:
