@@ -76,7 +76,7 @@ def render_home(pages: dict) -> None:
 - 4 tabelas Gold publicadas, com chaves únicas
 - 35 regras de linha e 14 checks de conjunto implementados
 - Mesmo pipeline no Azure Databricks, com dados sintéticos
-- Origem da Gold rastreada até os arquivos, com dados sintéticos
+- Origem da Gold rastreada até os arquivos
 """,
                 """
 
@@ -85,7 +85,7 @@ def render_home(pages: dict) -> None:
 - 4 Gold tables published with unique keys
 - 35 row rules and 14 dataset checks implemented
 - Same pipeline on Azure Databricks, with synthetic data
-- Gold origin traced back to the files, with synthetic data
+- Gold origin traced back to the files
 """,
             ),
             unsafe_allow_html=True,
@@ -99,13 +99,11 @@ def render_home(pages: dict) -> None:
 
 - Operar no Azure Databricks com agendamento e volume real
 - Mostrar aqui os resultados da execução real
-- Registrar a origem também na execução com o Instacart
 """,
                 """
 
 - Operate on Azure Databricks with scheduling and real volume
 - Show the results of the real run here
-- Record the origin in the Instacart run as well
 """,
             ),
             unsafe_allow_html=True,
