@@ -25,6 +25,8 @@ data/gold/*
 
 data/quarantine/*
 !data/quarantine/.gitkeep
+
+data/history/
 .venv-databricks/
 .env
 .env.*

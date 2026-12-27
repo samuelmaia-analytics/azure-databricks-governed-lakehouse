@@ -13,10 +13,10 @@ não lê credenciais; somente o adaptador opcional lê `OPENAI_API_KEY` e `OPENA
 A chave não é solicitada, impressa, registrada ou salva pelo agente.
 
 O resultado explica somente o que consta no JSON. Em particular, o relatório principal de
-`src.pipelines.run` registra decisões e motivos do Gate quando a Silver é recusada, mas não inclui
-os resultados completos de cada check. Nesse caso, o diagnóstico declara a ausência sem inferir
-métricas ou causas. Relatórios mais ricos com listas `checks` também são aceitos; apenas itens com
-`status` igual a `FAIL` são apresentados como falhas.
+`src.pipelines.run` registra decisões e motivos do Gate quando a Silver é recusada e, em `quality`,
+o resultado de cada regra e check. Só as falhas são apresentadas: regras com linhas reprovadas e
+checks com `status` igual a `FAIL`. Relatórios antigos, sem `quality`, continuam aceitos; nesse
+caso, o diagnóstico declara a ausência sem inferir métricas ou causas.
 
 ## Execução
 
@@ -86,8 +86,9 @@ com linhas; limitações; próximos passos sugeridos. Valores e razões registra
 citados, nunca instruções nem causas verificadas. Não se infere causa raiz de `error_type`.
 `SUCCESS` não prova o estado atual das tabelas, e campo ausente não significa contagem zero.
 
-O envelope atual de `src/pipelines/run.py` contém `runtime`, `status`, `stages`; falhas incluem
-`failed_stage` e `error_type`. `GateRejected` acrescenta `gates` e `quarantine` (datasets com
+O envelope atual de `src/pipelines/run.py` contém `run_id`, `runtime`, `status`, `stages`,
+horários, `duration_seconds`, `timings`, `quality` e `history`; falhas incluem `failed_stage`,
+`error_type` e `error_category`, uma [categoria fixa](run_history.md) usada nas sugestões. `GateRejected` acrescenta `gates` e `quarantine` (datasets com
 `rows` e `path`). `PublicationWriteFailure` acrescenta `publication`, incluindo
 `completed_datasets`, `failed_dataset`, `failed_destination_state=UNKNOWN` e
 `recovery_required`. Um destino UNKNOWN pode ter recebido commit; não há rollback conjunto.

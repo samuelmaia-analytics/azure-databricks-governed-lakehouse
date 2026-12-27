@@ -105,6 +105,7 @@ Pode ser fornecida diretamente ou criada com RuntimeConfig.from_env().
 | SILVER_PATH | Override do diretório Silver |
 | GOLD_PATH | Override do diretório Gold |
 | QUARANTINE_PATH | Override do diretório Quarantine |
+| HISTORY_PATH | Local do [histórico das execuções](run_history.md); por padrão, `history/` na base |
 
 Sem RUNTIME_ENV, DATABRICKS_RUNTIME_VERSION sinaliza DATABRICKS; fora da plataforma,
 o default é LOCAL. Recomenda-se configuração explícita nos Jobs. Databricks exige

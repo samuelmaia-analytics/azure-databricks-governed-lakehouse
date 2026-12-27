@@ -77,6 +77,7 @@ def test_cli_failure_printed_and_raised(monkeypatch, capsys):
 def test_bronze_entrypoint_calls_ingestion(monkeypatch, config):
     ingestion = MagicMock(return_value="batch")
     monkeypatch.setattr(stages, "run_bronze_ingestion", ingestion)
+    monkeypatch.setattr(stages, "written_rows", MagicMock(return_value={"orders": 1}))
     session = MagicMock()
     assert stages.run_bronze(session, config, "run")["batch_id"] == "batch"
     ingestion.assert_called_once_with(spark=session, config=config, run_id="run")
@@ -133,6 +134,7 @@ def use_in_memory_layer(monkeypatch, datasets):
     monkeypatch.setattr(stages, "layer_versions", lambda *args: dict.fromkeys(stages.DATASETS, 0))
     monkeypatch.setattr(stages, "layer_runs", lambda *args: dict.fromkeys(stages.DATASETS, "run"))
     monkeypatch.setattr(stages, "read_layer", lambda *args: datasets)
+    monkeypatch.setattr(stages, "written_rows", lambda *args: dict.fromkeys(stages.DATASETS, 1))
 
 
 def test_full_pipeline_with_real_synthetic_transformations(spark, bronze, config, monkeypatch):

@@ -6,6 +6,7 @@ import pytest
 from src.diagnostics.pipeline_report import (
     ReportValidationError,
     RuleBasedDiagnosticProvider,
+    _suggestions,
     load_report,
     main,
     validate_report,
@@ -153,3 +154,15 @@ def test_cli_rejects_invalid_json(monkeypatch, capsys):
         main(["-"])
     assert exc.value.code == 2
     assert "Erro no relatório: JSON inválido" in capsys.readouterr().err
+
+
+def test_mixed_origin_and_memory_failures_have_specific_guidance():
+    def suggestion(stage, error_type, **extra):
+        report = {"status": "FAILED", "stages": {}, "failed_stage": stage}
+        return _suggestions({**report, "error_type": error_type, **extra})[0]
+
+    assert "reexecutar a Bronze inteira" in suggestion("silver", "MixedBatches")
+    assert "reexecutar a Silver inteira" in suggestion("gold", "MixedRuns")
+    memory = suggestion("silver", "Py4JJavaError", error_category="OUT_OF_MEMORY")
+    assert "memória" in memory and "README" in memory
+    assert "não contém a causa raiz" in suggestion("silver", "Py4JJavaError")

@@ -68,7 +68,7 @@ sources = {
 
 
 def make_config(name):
-    layers = ("raw", "bronze", "silver", "gold", "quarantine")
+    layers = ("raw", "bronze", "silver", "gold", "quarantine", "history")
     return RuntimeConfig(runtime=RUNTIME, **{x: f"{BASE}/{name}/{x}" for x in layers})
 
 
@@ -210,7 +210,25 @@ print({"execucoes_misturadas_recusadas": runs_refused})
 
 # COMMAND ----------
 
-# 10. Resultado para copiar
+# 10. Confere o histórico: duas execuções aprovadas e uma recusada, com os horários
+from src.pipelines.history import history_path
+
+
+def recorded_runs(config):
+    frame = spark.read.format("delta").load(history_path(config)).orderBy("started_at")
+    return [(row["run_id"], row["status"], row["error_category"]) for row in frame.collect()]
+
+
+history_ok = recorded_runs(valid) == [
+    (first["run_id"], "SUCCESS", None),
+    (second["run_id"], "SUCCESS", None),
+] and [run[1:] for run in recorded_runs(invalid)] == [("FAILED", "GATE_REJECTED")]
+print({"segundos_por_etapa": {k: v["seconds"] for k, v in second["timings"].items()}})
+print({"linhas_da_bronze": second["stages"]["bronze"]["rows"], "historico": history_ok})
+
+# COMMAND ----------
+
+# 11. Resultado para copiar
 checks = {
     "pipeline_completo": first["status"] == second["status"] == "SUCCESS",
     "repeticao_sem_duplicar": first["stages"]["gold"] == second["stages"]["gold"],
@@ -221,6 +239,7 @@ checks = {
     "origem_ate_os_arquivos": lineage_ok,
     "lotes_misturados_recusados": mixed_refused,
     "execucoes_misturadas_recusadas": runs_refused,
+    "historico_das_execucoes": history_ok,
 }
 result = {
     "resultado": "APROVADO" if all(checks.values()) else "REPROVADO",
