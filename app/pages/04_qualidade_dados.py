@@ -152,12 +152,12 @@ st.markdown(
         """
 - **Dados reais:** o resultado da execução local com o Instacart está no README.
 - **Motor PySpark:** aqui as mesmas condições rodam no DuckDB, sem sessão Spark.
-- **Databricks:** o pipeline rodou na Free Edition com dados sintéticos. No Azure, ainda não.
+- **Databricks:** o pipeline rodou no Azure com dados sintéticos; o resultado está na documentação.
 """,
         """
 - **Real data:** the results of the local run on Instacart data are in the README.
 - **PySpark engine:** here the same conditions run on DuckDB, without a Spark session.
-- **Databricks:** the pipeline ran on Free Edition with synthetic data. On Azure, not yet.
+- **Databricks:** the pipeline ran on Azure with synthetic data; the result is in the documentation.
 """,
     )
 )

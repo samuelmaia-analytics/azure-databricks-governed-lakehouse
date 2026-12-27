@@ -1,35 +1,46 @@
 # Fase 4 — preparação para Azure Databricks
 
-**Pipeline validado no Databricks Free Edition com dados sintéticos. Execução no Azure
-Databricks ainda não validada.**
+**Pipeline validado no Azure Databricks e no Databricks Free Edition com dados sintéticos.
+Operação contínua e volume real ainda não validados.**
 
-## Execução no Databricks Free Edition
+## Execuções no Databricks
 
 Em 27/12/2026, o notebook [validacao_databricks.py](../notebooks/validacao_databricks.py)
-executou o pipeline do commit `954c8b9` em compute serverless (Spark 4.2.0, Python 3.12.3).
+executou o mesmo pipeline em dois ambientes:
 
-| Verificação | Resultado |
-|---|---|
-| Bronze, Silver e Gold completos | Aprovado |
-| Segunda execução com as mesmas contagens na Gold | Aprovado |
-| Totais da Gold iguais ao cálculo feito fora do Spark | Aprovado |
-| Gate recusa item repetido, sem gravar Silver nem Gold | Aprovado |
+| | Azure Databricks | Databricks Free Edition |
+|---|---|---|
+| Código | commit `32617bd` | commit `954c8b9` |
+| Compute | Job em uma máquina `Standard_D4ds_v4` | Serverless |
+| Versões | 16.4 LTS, Spark 3.5.2, Python 3.12.3 | Spark 4.2.0, Python 3.12.3 |
+| Bronze, Silver e Gold completos | Aprovado | Aprovado |
+| Segunda execução com as mesmas contagens na Gold | Aprovado | Aprovado |
+| Totais da Gold iguais ao cálculo feito fora do Spark | Aprovado | Aprovado |
+| Gate recusa item repetido, sem gravar Silver nem Gold | Aprovado | Aprovado |
 
-Totais: 500 pedidos, 6.459 itens, 2.417 recompras, 100 produtos e 60 usuários, todos
-sintéticos.
+Os totais foram iguais nos dois: 500 pedidos, 6.459 itens, 2.417 recompras, 100 produtos e
+60 usuários, todos sintéticos. No Azure, o Job levou 10min15s, incluindo a partida da máquina;
+esse tempo não serve como medida de desempenho. O workspace foi criado só para o teste.
 
-Para repetir: crie uma pasta Git com este repositório na sua pasta de usuário, importe o
-notebook, conecte ao Serverless e use **Run all**. Ele cria o volume `lakehouse_validacao`
-no catálogo e schema atuais e grava só nele.
+### Como repetir
 
-Essa execução não comprova o funcionamento no Azure, desempenho com volume real, Jobs
-agendados, permissões nem tabelas do Unity Catalog. As tabelas foram gravadas por caminho
-em um volume apenas para o teste; para uso contínuo, vale a decisão descrita em
-[Storage e Unity Catalog](#storage-e-unity-catalog).
+- **Free Edition:** crie uma pasta Git com este repositório na sua pasta de usuário, importe o
+  notebook, conecte ao Serverless e use **Run all**.
+- **Azure Databricks:** em um workspace com Unity Catalog, crie um Job com uma tarefa de
+  notebook, origem **Git provider**, caminho `notebooks/validacao_databricks` e um cluster de
+  Job **Single node**. O workspace e a máquina geram custo; remova o que não for usar.
+
+O notebook cria o volume `lakehouse_validacao` no catálogo e schema atuais e grava só nele.
+
+### O que ainda não foi comprovado
+
+Desempenho com volume real, Jobs agendados, permissões por perfil e tabelas gerenciadas do
+Unity Catalog. As tabelas foram gravadas por caminho em um volume apenas para o teste; para uso
+contínuo, vale a decisão descrita em [Storage e Unity Catalog](#storage-e-unity-catalog).
 
 ## Preparação para o Azure Databricks
 
-As seções seguintes registram a fase de preparação, anterior a essa execução.
+As seções seguintes registram a fase de preparação, anterior a essas execuções.
 
 Esta fase adapta configuração, paths, aquisição de SparkSession e orquestração.
 Não provisiona recursos, configura credenciais, transfere dados ou executa Jobs

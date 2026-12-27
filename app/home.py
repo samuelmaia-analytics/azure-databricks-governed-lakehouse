@@ -16,9 +16,9 @@ def render_home(pages: dict) -> None:
         ),
         tr(
             "O pipeline completo já rodou localmente com 3.421.083 pedidos do Instacart. "
-            "No Databricks Free Edition, rodou com dados sintéticos. No Azure Databricks, ainda não.",
+            "No Azure Databricks, rodou com dados sintéticos e as conferências passaram.",
             "The full pipeline has run locally on 3,421,083 Instacart orders. "
-            "On Databricks Free Edition, it ran on synthetic data. On Azure Databricks, not yet.",
+            "On Azure Databricks, it ran on synthetic data and every check passed.",
         ),
     )
 
@@ -75,7 +75,7 @@ def render_home(pages: dict) -> None:
 - Nenhum registro perdido entre Bronze e Silver
 - 4 tabelas Gold publicadas, com chaves únicas
 - 35 regras de linha e 14 checks de conjunto implementados
-- Mesmo pipeline no Databricks Free Edition, com dados sintéticos
+- Mesmo pipeline no Azure Databricks, com dados sintéticos
 """,
                 """
 
@@ -83,7 +83,7 @@ def render_home(pages: dict) -> None:
 - No records lost between Bronze and Silver
 - 4 Gold tables published with unique keys
 - 35 row rules and 14 dataset checks implemented
-- Same pipeline on Databricks Free Edition, with synthetic data
+- Same pipeline on Azure Databricks, with synthetic data
 """,
             ),
             unsafe_allow_html=True,
@@ -95,13 +95,13 @@ def render_home(pages: dict) -> None:
             + tr(
                 """
 
-- Executar o pipeline no Azure Databricks
+- Operar no Azure Databricks com agendamento e volume real
 - Mostrar aqui os resultados da execução real
 - Integrar o lineage entre as camadas
 """,
                 """
 
-- Run the pipeline on Azure Databricks
+- Operate on Azure Databricks with scheduling and real volume
 - Show the results of the real run here
 - Integrate lineage across layers
 """,
