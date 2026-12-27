@@ -29,6 +29,12 @@ confere `_batch_id` nos seis conjuntos e recusa a mistura com `MixedBatches`, an
 regras de qualidade e de qualquer escrita. O relatório mostra os lotes de cada conjunto em
 `batches`. Para corrigir, reexecute a Bronze inteira.
 
+Se a Silver falhar no meio, as tabelas podem ficar com execuções diferentes. A etapa Gold
+confere a execução registrada no histórico das seis tabelas Silver e recusa a mistura com
+`MixedRuns`, antes de qualquer escrita. O relatório mostra a execução de cada tabela em
+`runs`; `null` indica origem não registrada, o que também impede a Gold. Para corrigir,
+reexecute a Silver inteira e depois a Gold.
+
 ## Quarentena no executor principal
 
 Antes de recusar a Silver, registros com erros de linha são gravados em

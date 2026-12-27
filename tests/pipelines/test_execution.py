@@ -129,8 +129,9 @@ def bronze(spark):
 
 
 def use_in_memory_layer(monkeypatch, datasets):
-    """Replace Delta reads; versions are fixed because no table exists on disk."""
+    """Replace Delta reads; versions and runs are fixed because no table exists on disk."""
     monkeypatch.setattr(stages, "layer_versions", lambda *args: dict.fromkeys(stages.DATASETS, 0))
+    monkeypatch.setattr(stages, "layer_runs", lambda *args: dict.fromkeys(stages.DATASETS, "run"))
     monkeypatch.setattr(stages, "read_layer", lambda *args: datasets)
 
 

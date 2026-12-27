@@ -5,6 +5,7 @@ from collections.abc import Mapping
 from uuid import uuid4
 
 from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql import functions as F
 
 
 def new_run_id() -> str:
@@ -31,6 +32,22 @@ def parse_commit_metadata(value: str | None) -> dict | None:
     if not isinstance(lineage, dict) or not isinstance(lineage.get("inputs"), dict):
         return None
     return lineage
+
+
+# Commits that reorganize or clean files without changing the data or its origin.
+MAINTENANCE = ("OPTIMIZE", "VACUUM START", "VACUUM END")
+
+
+def recorded_lineage(history: DataFrame, version: int) -> dict | None:
+    """Lineage of the last write up to a version, skipping only table maintenance."""
+    operation = F.coalesce(F.col("operation"), F.lit(""))
+    commit = (
+        history.filter((F.col("version") <= version) & ~operation.isin(*MAINTENANCE))
+        .orderBy(F.col("version").desc())
+        .select("userMetadata")
+        .first()
+    )
+    return parse_commit_metadata(commit["userMetadata"]) if commit else None
 
 
 def table_history(spark: SparkSession, path: str) -> DataFrame:

@@ -6,7 +6,7 @@ python -m src.pipelines.trace --aggregate gold_summary
 
 import argparse
 
-from src.common.lineage import parse_commit_metadata, table_history
+from src.common.lineage import recorded_lineage, table_history
 from src.common.runtime import RuntimeConfig, RuntimeEnv
 from src.common.spark import get_spark_session
 from src.serving_layer import ServingLayer
@@ -20,13 +20,12 @@ def trace_table(spark, config, table, version=None):
     if layer not in LAYERS or not name:
         raise ValueError("Table must be bronze.<name>, silver.<name> or gold.<name>")
     history = table_history(spark, config.dataset(layer, name))
-    if version is not None:
-        history = history.filter(history["version"] == version)
-    commit = history.orderBy(history["version"].desc()).select("version", "userMetadata").first()
+    selected = history if version is None else history.filter(history["version"] == version)
+    commit = selected.orderBy(selected["version"].desc()).select("version").first()
     if commit is None:
         raise ValueError(f"{table}: version {version} is not in the table history")
     node = {"table": table, "version": commit["version"]}
-    lineage = parse_commit_metadata(commit["userMetadata"])
+    lineage = recorded_lineage(history, commit["version"])
     if lineage is None:
         return {**node, "recorded": False}
     node["run_id"] = lineage.get("run_id")

@@ -186,7 +186,31 @@ print({"lotes_misturados_recusados": mixed_refused})
 
 # COMMAND ----------
 
-# 9. Resultado para copiar
+# 9. Troca a execução de uma tabela Silver: a Gold deve recusar a mistura
+from src.bronze.ingest import write_delta
+from src.common.lineage import commit_metadata
+
+runs = make_config("execucoes")
+write_sources(runs, sources)
+run_pipeline("bronze", config=runs, spark=spark)
+run_pipeline("silver", config=runs, spark=spark)
+silver_orders = runs.dataset("silver", "orders")
+write_delta(
+    spark.read.format("delta").load(silver_orders),
+    silver_orders,
+    commit_metadata("outra-execucao", {"bronze.orders": 0}),
+)
+try:
+    run_pipeline("gold", config=runs, spark=spark)
+    runs_refused = False
+except PipelineFailure as failure:
+    runs_refused = failure.report["error_type"] == "MixedRuns"
+runs_refused = runs_refused and not os.path.exists(runs.gold)
+print({"execucoes_misturadas_recusadas": runs_refused})
+
+# COMMAND ----------
+
+# 10. Resultado para copiar
 checks = {
     "pipeline_completo": first["status"] == second["status"] == "SUCCESS",
     "repeticao_sem_duplicar": first["stages"]["gold"] == second["stages"]["gold"],
@@ -196,6 +220,7 @@ checks = {
     and not refusal["gold_gravada"],
     "origem_ate_os_arquivos": lineage_ok,
     "lotes_misturados_recusados": mixed_refused,
+    "execucoes_misturadas_recusadas": runs_refused,
 }
 result = {
     "resultado": "APROVADO" if all(checks.values()) else "REPROVADO",

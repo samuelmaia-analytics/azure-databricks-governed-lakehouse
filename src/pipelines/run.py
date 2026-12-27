@@ -46,6 +46,8 @@ def run_pipeline(stage="full", *, config=None, spark=None):
                     report["quarantine"] = exc.quarantine
                 if isinstance(exc, stages.MixedBatches):
                     report["batches"] = exc.batches
+                if isinstance(exc, stages.MixedRuns):
+                    report["runs"] = exc.runs
                 if isinstance(exc, stages.PublicationWriteFailure):
                     report["publication"] = exc.publication
                 raise PipelineFailure(report) from exc
