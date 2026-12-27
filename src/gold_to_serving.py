@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pyspark.sql import SparkSession, DataFrame
 from pyspark.sql import functions as F
 
+from src.common.lineage import read_version, table_id, table_version
 from src.common.runtime import RuntimeConfig
 from src.common.spark import get_spark_session
 from src.serving_layer import ServingLayer, ServingMetadata
@@ -31,6 +32,7 @@ class GoldToServingIntegration:
         self.config = runtime_config
         self.serving = serving if serving is not None else ServingLayer()
         self.spark = spark
+        self._sources: dict[str, dict] = {}
 
     def _get_spark(self) -> SparkSession:
         """Get or reuse Spark session for transactional reads."""
@@ -45,7 +47,9 @@ class GoldToServingIntegration:
             table_path = str(self.config.dataset("gold", table_name))
 
             # Read via Delta format - enforces transactional snapshot
-            df = spark.read.format("delta").load(table_path)
+            version = table_version(spark, table_path)
+            df = read_version(spark, table_path, version)
+            self._sources[table_name] = {"id": table_id(spark, table_path), "version": version}
             df.cache()
             count = df.count()
             print(f"[OK] Read {table_name}: {count} records (transactional snapshot)")
@@ -57,17 +61,15 @@ class GoldToServingIntegration:
             traceback.print_exc()
             return None
 
-    def _compute_data_hash(self, df: DataFrame) -> str:
-        """Compute SHA-256 hash of DataFrame schema + row count."""
-        try:
-            # Hash: schema + row count (more efficient than full data hash)
-            schema_str = json.dumps(df.schema.jsonValue(), sort_keys=True)
-            count = df.count()
-            content = f"{schema_str}:{count}"
-            return hashlib.sha256(content.encode()).hexdigest()
-        except Exception as e:
-            print(f"[WARNING] Could not compute data hash: {e}")
-            return "unknown"
+    def _source_metadata(self, *tables: str) -> dict:
+        """Identify the exact Gold versions read; any new commit changes the hash."""
+        sources = {name: self._sources[name] for name in tables}
+        content = json.dumps(sources, sort_keys=True)
+        return {
+            "source_tables": list(tables),
+            "source_versions": {name: source["version"] for name, source in sources.items()},
+            "source_hash": hashlib.sha256(content.encode()).hexdigest(),
+        }
 
     def publish_gold_summary(self) -> bool:
         """Compute and publish gold summary aggregate."""
@@ -114,32 +116,22 @@ class GoldToServingIntegration:
                 }
             ]
 
-            # Compute hashes
-            orders_hash = self._compute_data_hash(orders_df)
-            items_hash = self._compute_data_hash(items_df)
-            products_hash = self._compute_data_hash(products_df)
-            users_hash = self._compute_data_hash(users_df)
-
-            combined = f"{orders_hash}{items_hash}{products_hash}{users_hash}"
-            combined_hash = hashlib.sha256(combined.encode()).hexdigest()
-
             metadata = ServingMetadata(
                 version=1,
-                source_tables=[
+                **self._source_metadata(
                     "gold_fact_orders",
                     "gold_fact_order_items",
                     "gold_dim_product",
                     "gold_user_behavior",
-                ],
+                ),
                 created_at=datetime.now(timezone.utc).isoformat(),
-                source_hash=combined_hash,
                 record_count=total_orders + total_items + total_products + total_users,
                 is_valid=True,
             )
 
             success = self.serving.create_aggregate("gold_summary", metadata, summary_data)
             if success:
-                print(f"[OK] Published gold_summary (SHA-256: {combined_hash[:8]}...)")
+                print(f"[OK] Published gold_summary (source: {metadata.source_hash[:8]}...)")
             return success
 
         except Exception as e:
@@ -166,12 +158,10 @@ class GoldToServingIntegration:
             ]
             data = sorted(data, key=lambda x: x["eval_set"])
 
-            orders_hash = self._compute_data_hash(orders_df)
             metadata = ServingMetadata(
                 version=1,
-                source_tables=["gold_fact_orders"],
+                **self._source_metadata("gold_fact_orders"),
                 created_at=datetime.now(timezone.utc).isoformat(),
-                source_hash=orders_hash,
                 record_count=len(data),
                 is_valid=True,
             )
@@ -239,16 +229,10 @@ class GoldToServingIntegration:
                 for row in summary_df.collect()
             ]
 
-            products_hash = self._compute_data_hash(products_df)
-            items_hash = self._compute_data_hash(items_df)
-            combined = f"{products_hash}{items_hash}"
-            combined_hash = hashlib.sha256(combined.encode()).hexdigest()
-
             metadata = ServingMetadata(
                 version=1,
-                source_tables=["gold_dim_product", "gold_fact_order_items"],
+                **self._source_metadata("gold_dim_product", "gold_fact_order_items"),
                 created_at=datetime.now(timezone.utc).isoformat(),
-                source_hash=combined_hash,
                 record_count=len(data),
                 is_valid=True,
             )

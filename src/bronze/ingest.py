@@ -15,6 +15,7 @@ from src.bronze.schemas import (
     ORDERS_SCHEMA,
     PRODUCTS_SCHEMA,
 )
+from src.common.lineage import commit_metadata, new_run_id
 from src.common.spark import get_spark_session, to_spark_path
 from src.common.paths import destination_path, is_remote_path, join_path, require_separate_paths
 from src.common.runtime import RuntimeConfig, RuntimeEnv
@@ -75,9 +76,14 @@ def add_ingestion_metadata(
     )
 
 
-def write_delta(dataframe: DataFrame, destination: str | Path) -> None:
-    """Replace one dataset atomically through Delta's transaction log."""
-    dataframe.write.format("delta").mode("overwrite").save(to_spark_path(destination))
+def write_delta(
+    dataframe: DataFrame, destination: str | Path, commit_metadata: str | None = None
+) -> None:
+    """Replace one dataset atomically; its lineage belongs to the same Delta commit."""
+    writer = dataframe.write.format("delta").mode("overwrite")
+    if commit_metadata is not None:
+        writer = writer.option("userMetadata", commit_metadata)
+    writer.save(to_spark_path(destination))
 
 
 def ingest_dataset(
@@ -86,6 +92,7 @@ def ingest_dataset(
     raw_path: str | Path,
     bronze_path: str | Path,
     batch_id: str,
+    run_id: str | None = None,
 ) -> str | Path:
     """Ingest one mapped dataset using the caller's session and batch."""
     dataset = DATASETS[dataset_name]
@@ -93,7 +100,10 @@ def ingest_dataset(
     destination = destination_path(join_path(bronze_path, dataset_name))
     logger.info("Ingesting %s to %s (batch %s)", source, destination, batch_id)
     dataframe = read_csv(spark, source, dataset.schema)
-    write_delta(add_ingestion_metadata(dataframe, source, batch_id), destination)
+    lineage = commit_metadata(
+        run_id or new_run_id(), {f"raw.{dataset_name}": dataset.filename}, batch_id
+    )
+    write_delta(add_ingestion_metadata(dataframe, source, batch_id), destination, lineage)
     logger.info("Completed %s (batch %s)", dataset_name, batch_id)
     return destination
 
@@ -103,6 +113,7 @@ def run_bronze_ingestion(
     bronze_path: str | Path | None = None,
     spark: SparkSession | None = None,
     config: RuntimeConfig | None = None,
+    run_id: str | None = None,
 ) -> str:
     """Overwrite all six datasets with one UUID; return that batch ID.
 
@@ -118,6 +129,7 @@ def run_bronze_ingestion(
         validate_source_file(join_path(raw, dataset.filename))
 
     batch_id = str(uuid4())
+    run_id = run_id or new_run_id()
     owns_session = spark is None and config.runtime == RuntimeEnv.LOCAL
     session = (
         spark
@@ -130,7 +142,7 @@ def run_bronze_ingestion(
             for dataset in DATASETS.values():
                 read_csv(session, join_path(raw, dataset.filename), dataset.schema).limit(1).count()
         for dataset_name in DATASETS:
-            ingest_dataset(session, dataset_name, raw, bronze, batch_id)
+            ingest_dataset(session, dataset_name, raw, bronze, batch_id, run_id)
     finally:
         if owns_session:
             session.stop()

@@ -31,6 +31,7 @@ def spark(tmp_path_factory):
             .config("spark.executor.memory", "2g")
             .config("spark.sql.session.timeZone", "UTC")
             .config("spark.sql.shuffle.partitions", "4")
+            .config("spark.databricks.delta.snapshotPartitions", "2")
             .config("spark.sql.warehouse.dir", to_spark_path(root / "warehouse"))
             .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
             .config(

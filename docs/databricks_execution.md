@@ -22,6 +22,17 @@ Os totais foram iguais nos dois: 500 pedidos, 6.459 itens, 2.417 recompras, 100 
 60 usuários, todos sintéticos. No Azure, o Job levou 10min15s, incluindo a partida da máquina;
 esse tempo não serve como medida de desempenho. O workspace foi criado só para o teste.
 
+### Execução com lineage
+
+No mesmo dia, a versão do notebook no commit `83df5ed` rodou no Databricks Free Edition
+(serverless, Spark 4.2.0). As quatro verificações da tabela foram aprovadas de novo, com os
+mesmos totais, e mais duas:
+
+- a origem de `gold_fact_orders` foi seguida até os três arquivos CSV;
+- a Silver recusou tabelas Bronze de lotes diferentes, sem gravar nada.
+
+Essa versão ainda não rodou no Azure Databricks. Consulte [Lineage entre as camadas](lineage.md).
+
 ### Como repetir
 
 - **Free Edition:** crie uma pasta Git com este repositório na sua pasta de usuário, importe o
@@ -198,7 +209,7 @@ As escritas continuam em overwrite e as transações Delta são por tabela. Uma 
 de I/O pode deixar tabelas anteriores publicadas; não há rollback entre camadas ou
 atomicidade de todo o pipeline. Etapas isoladas pressupõem entradas válidas da
 camada anterior. O chamador deve impedir escritas concorrentes nas fontes durante
-a execução. Versionamento completo de fontes/lineage, retries, publicação coordenada
+a execução. Retries, publicação coordenada
 e releitura auditável remota permanecem evoluções futuras. Os executores locais
 de auditoria têm verificações adicionais e não são chamados pelo fluxo portátil.
 

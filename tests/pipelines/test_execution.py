@@ -19,8 +19,8 @@ def test_dispatch_order_and_caller_session_lifetime(monkeypatch, config, stage):
     session = MagicMock()
     for name in ("bronze", "silver", "gold"):
 
-        def execute(spark, received, name=name):
-            assert spark is session and received is config
+        def execute(spark, received, run_id, name=name):
+            assert spark is session and received is config and run_id
             calls.append(name)
             return {"status": "SUCCESS"}
 
@@ -75,11 +75,11 @@ def test_cli_failure_printed_and_raised(monkeypatch, capsys):
 
 
 def test_bronze_entrypoint_calls_ingestion(monkeypatch, config):
-    ingestion = MagicMock()
+    ingestion = MagicMock(return_value="batch")
     monkeypatch.setattr(stages, "run_bronze_ingestion", ingestion)
     session = MagicMock()
-    stages.run_bronze(session, config)
-    ingestion.assert_called_once_with(spark=session, config=config)
+    assert stages.run_bronze(session, config, "run")["batch_id"] == "batch"
+    ingestion.assert_called_once_with(spark=session, config=config, run_id="run")
 
 
 def test_read_layer_reads_all_datasets_as_delta():
@@ -88,14 +88,17 @@ def test_read_layer_reads_all_datasets_as_delta():
     layer = "bronze"
     config.dataset.side_effect = lambda requested_layer, name: (f"/data/{requested_layer}/{name}")
     loaded = {name: object() for name in stages.DATASETS}
-    spark.read.format.return_value.load.side_effect = loaded.values()
+    reader = spark.read.format.return_value.option
+    reader.return_value.load.side_effect = loaded.values()
+    versions = {name: version for version, name in enumerate(stages.DATASETS)}
 
-    result = stages.read_layer(spark, config, layer)
+    result = stages.read_layer(spark, config, layer, versions)
 
     assert result == loaded
     assert config.dataset.call_args_list == [call(layer, name) for name in stages.DATASETS]
     assert spark.read.format.call_args_list == [call("delta")] * len(stages.DATASETS)
-    assert spark.read.format.return_value.load.call_args_list == [
+    assert reader.call_args_list == [call("versionAsOf", versions[name]) for name in loaded]
+    assert reader.return_value.load.call_args_list == [
         call(f"/data/{layer}/{name}") for name in stages.DATASETS
     ]
 
@@ -125,17 +128,23 @@ def bronze(spark):
     }
 
 
+def use_in_memory_layer(monkeypatch, datasets):
+    """Replace Delta reads; versions are fixed because no table exists on disk."""
+    monkeypatch.setattr(stages, "layer_versions", lambda *args: dict.fromkeys(stages.DATASETS, 0))
+    monkeypatch.setattr(stages, "read_layer", lambda *args: datasets)
+
+
 def test_full_pipeline_with_real_synthetic_transformations(spark, bronze, config, monkeypatch):
     published = []
     monkeypatch.setattr(stages, "run_bronze_ingestion", MagicMock())
-    monkeypatch.setattr(stages, "read_layer", lambda *args: bronze)
+    use_in_memory_layer(monkeypatch, bronze)
 
-    def publish(frame, name, destination, gate):
+    def publish(frame, name, destination, gate, commit_metadata):
         assert gate.status.value == "APPROVED"
         published.append(("silver", name))
         return SimpleNamespace(written=True, row_count=frame.count())
 
-    def write(frame, destination):
+    def write(frame, destination, commit_metadata):
         published.append(("gold", destination.rsplit("/", 1)[-1]))
 
     monkeypatch.setattr(stages, "publish_silver", publish)
@@ -163,7 +172,7 @@ def test_gate_refusal_prevents_all_silver_and_gold_writes(
     from src.quality.publication_gate import PublicationStatus
 
     monkeypatch.setattr(stages, "run_bronze_ingestion", MagicMock())
-    monkeypatch.setattr(stages, "read_layer", lambda *args: bronze)
+    use_in_memory_layer(monkeypatch, bronze)
     evaluator = stages.evaluate_publication_gate
 
     def reject_last(summary, checks):
@@ -189,10 +198,10 @@ def test_gate_refusal_prevents_all_silver_and_gold_writes(
 
 
 def test_gold_validation_failure_before_writes(spark, bronze, config, monkeypatch):
-    monkeypatch.setattr(stages, "read_layer", lambda *args: bronze)
+    use_in_memory_layer(monkeypatch, bronze)
     invalid = bronze.copy()
     invalid["products"] = bronze["products"].filter("product_id != 10")
-    monkeypatch.setattr(stages, "read_layer", lambda *args: invalid)
+    use_in_memory_layer(monkeypatch, invalid)
     writer = MagicMock()
     monkeypatch.setattr(stages, "write_delta", writer)
     with pytest.raises(ValueError, match="empty output"):
@@ -230,7 +239,7 @@ def test_partial_write_report_stops_later_destinations(monkeypatch, config):
 def test_rejected_rows_quarantined_before_gate_refusal(spark, bronze, config, monkeypatch):
     bad = bronze.copy()
     bad["orders"] = bronze["orders"].withColumn("order_dow", stages.F.lit(9))
-    monkeypatch.setattr(stages, "read_layer", lambda *args: bad)
+    use_in_memory_layer(monkeypatch, bad)
     quarantine = MagicMock(
         return_value=SimpleNamespace(row_count=3, destination_path="quarantine/orders/attempt")
     )

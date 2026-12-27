@@ -234,6 +234,7 @@ Timestamps técnicos de ingestão e publicação **não são datas de compra**. 
 - [x] Testes automatizados
 - [x] Execução real local
 - [x] Execução no Azure Databricks e no Databricks Free Edition com dados sintéticos
+- [x] [Lineage por tabela](docs/lineage.md), da Serving aos arquivos de origem, validado com dados sintéticos
 - [x] Dashboard Streamlit com dados sintéticos, separado da execução real com o Instacart
 
 A orquestração principal integra quarentena de erros de linha e relatórios de falhas parciais.
@@ -244,7 +245,7 @@ com Python 3.11 e Java 17; resultados históricos locais não substituem essa ex
 
 - [ ] Operação no Azure Databricks: agendamento, permissões por perfil, tabelas gerenciadas e volume real
 - [ ] CI/CD completo
-- [ ] Observabilidade e lineage integrados, além dos metadados e da auditoria local já existentes
+- [ ] Observabilidade integrada, além dos metadados, do lineage e da auditoria local já existentes
 - [ ] Dashboard com os agregados aprovados da execução real
 
 ## Stack
@@ -398,7 +399,7 @@ A execução usa 64 partições de shuffle somente na sessão e verifica a relei
 - **Agregação antes dos joins quando apropriado:** evita multiplicar pedidos ao associar itens e medidas por usuário. Chaves inesperadamente duplicadas geram erro, sem deduplicação silenciosa.
 - **Conteúdo desconhecido preservado:** pedidos test mantêm cesta NULL; divisões sem denominador também retornam NULL. Taxas combinadas usam a soma dos numeradores e denominadores.
 - **Spark nativo, sem pandas ou UDF Python:** projeções antecipadas e intermediários reutilizáveis mantêm o processamento distribuído. As tabelas Gold não são particionadas por IDs de alta cardinalidade.
-- **Publicação Gold após validação completa:** releitura com igualdade exata e reconciliações antes/depois da escrita. Cada tabela tem sua própria transação Delta; não há atomicidade conjunta das quatro tabelas. Lineage completo permanece como evolução futura.
+- **Publicação Gold após validação completa:** releitura com igualdade exata e reconciliações antes/depois da escrita. Cada tabela tem sua própria transação Delta; não há atomicidade conjunta das quatro tabelas. A execução histórica com o Instacart é anterior ao [registro de lineage](docs/lineage.md).
 
 ### Execução local no Windows
 
