@@ -234,7 +234,7 @@ Timestamps técnicos de ingestão e publicação **não são datas de compra**. 
 - [x] Testes automatizados
 - [x] Execução real local
 - [x] Execução no Azure Databricks e no Databricks Free Edition com dados sintéticos
-- [x] [Lineage por tabela](docs/lineage.md), da Serving aos arquivos de origem, validado com dados sintéticos
+- [x] [Lineage por tabela](docs/lineage.md), da Serving aos arquivos de origem, validado com dados sintéticos e, localmente, com o Instacart
 - [x] Dashboard Streamlit com dados sintéticos, separado da execução real com o Instacart
 
 A orquestração principal integra quarentena de erros de linha e relatórios de falhas parciais.
@@ -367,6 +367,20 @@ Para executar Bronze, a função existente `run_bronze_ingestion` lê Raw e subs
 ```powershell
 .\.venv\Scripts\python.exe -c "from src.bronze.ingest import run_bronze_ingestion; run_bronze_ingestion()"
 ```
+
+Para rodar o pipeline completo com a base real, use 8 GiB de heap e 64 partições. Com a
+configuração padrão, a etapa Silver falhou por falta de memória. O exemplo grava em uma pasta
+separada e só lê os CSVs de `data/raw`; sem as duas variáveis de caminho, ele substitui as
+tabelas de `data/`:
+
+```powershell
+$env:PYSPARK_SUBMIT_ARGS = "--driver-memory 8g pyspark-shell"
+$env:DATA_BASE_PATH = "F:/lakehouse-instacart"
+$env:RAW_PATH = "data/raw"
+.\.venv\Scripts\python.exe -c "from src.common.spark import get_spark_session; from src.pipelines.run import run_pipeline; spark = get_spark_session('Instacart'); spark.conf.set('spark.sql.shuffle.partitions', '64'); print(run_pipeline('full', spark=spark)); spark.stop()"
+```
+
+O resultado está em [Lineage entre as camadas](docs/lineage.md#execução-local-com-o-instacart).
 
 Com Bronze disponível e os testes aprovados, o módulo `src.silver.run_local` reavalia os seis Gates antes da primeira escrita Silver. A execução real usa 8 GiB de heap JVM e 64 partições de shuffle, configuradas apenas na sessão:
 
