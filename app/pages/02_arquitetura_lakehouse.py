@@ -26,10 +26,10 @@ render_page_intro(
         "Shows how data moves through the layers and what already exists in the repository.",
     ),
     tr(
-        "As camadas já rodaram localmente e, com dados sintéticos, no Databricks Free Edition. "
-        "A execução no Azure Databricks e o lineage integrado ainda são planos.",
-        "The layers have run locally and, with synthetic data, on Databricks Free Edition. "
-        "Execution on Azure Databricks and integrated lineage are still planned.",
+        "As camadas já rodaram localmente e, com dados sintéticos, no Azure Databricks. "
+        "A operação contínua no Azure e o lineage integrado ainda são planos.",
+        "The layers have run locally and, with synthetic data, on Azure Databricks. "
+        "Continuous operation on Azure and integrated lineage are still planned.",
     ),
 )
 
@@ -62,14 +62,14 @@ render_table(
         [tr("Gold com totais reconciliados", "Gold with reconciled totals"), done, "src/gold"],
         [tr("Leitura de agregados com SHA-256", "Aggregate reads with SHA-256"), done, "src/serving_layer.py"],
         [
-            tr("Execução no Databricks Free Edition, com dados sintéticos", "Execution on Databricks Free Edition, with synthetic data"),
+            tr("Execução no Azure Databricks, com dados sintéticos", "Execution on Azure Databricks, with synthetic data"),
             done,
             "notebooks/validacao_databricks.py",
         ],
         [
-            tr("Execução no Azure Databricks", "Execution on Azure Databricks"),
+            tr("Operação contínua no Azure Databricks", "Continuous operation on Azure Databricks"),
             planned,
-            tr("Caminhos e configuração prontos, sem execução validada", "Paths and settings are ready, no validated run"),
+            tr("Hoje: execução manual, sem agendamento nem volume real", "Today: manual run, no schedule or real volume"),
         ],
         [
             tr("Lineage integrado entre camadas", "Integrated lineage across layers"),
