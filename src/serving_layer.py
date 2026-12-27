@@ -7,7 +7,7 @@ format, allowing Streamlit to work without initializing Spark on every request.
 import hashlib
 import json
 import re
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Optional
@@ -33,6 +33,7 @@ class ServingMetadata:
     source_hash: str  # Source fingerprint, separate from the Parquet digest
     record_count: int
     is_valid: bool = True
+    source_versions: dict[str, int] = field(default_factory=dict)  # Gold Delta versions
 
 
 class ServingLayer:

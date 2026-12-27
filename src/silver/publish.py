@@ -29,6 +29,7 @@ def publish_silver(
     dataset_name: str,
     destination_path: str | Path,
     gate_result: PublicationDecision,
+    commit_metadata: str | None = None,
 ) -> SilverPublicationResult:
     """Overwrite a Delta destination only for APPROVED, nonempty input.
 
@@ -74,7 +75,10 @@ def publish_silver(
         F.lit(status.value).alias("_publication_status"),
         F.lit(gate_result.reason).alias("_publication_reason"),
     )
-    enriched.write.format("delta").mode("overwrite").save(to_spark_path(destination))
+    writer = enriched.write.format("delta").mode("overwrite")
+    if commit_metadata is not None:
+        writer = writer.option("userMetadata", commit_metadata)
+    writer.save(to_spark_path(destination))
     return SilverPublicationResult(
         dataset_name,
         destination,

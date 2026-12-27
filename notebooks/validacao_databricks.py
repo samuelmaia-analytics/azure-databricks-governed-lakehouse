@@ -132,7 +132,24 @@ print({"encontrado": found, "esperado": expected})
 
 # COMMAND ----------
 
-# 6. Repete um item de propósito: o Gate deve recusar e nada pode chegar à Silver
+# 6. Segue a origem da Gold até os arquivos, a partir do histórico das tabelas
+from src.pipelines.trace import format_trace, trace_table
+
+origin_tree = trace_table(spark, valid, "gold.gold_fact_orders")
+print(format_trace(origin_tree))
+files = {
+    raw["file"]
+    for silver in origin_tree.get("inputs", [])
+    for bronze in silver.get("inputs", [])
+    for raw in bronze.get("inputs", [])
+}
+lineage_ok = origin_tree.get("run_id") == second["run_id"] and files == {
+    DATASETS[name].filename for name in ("orders", "order_products_prior", "order_products_train")
+}
+
+# COMMAND ----------
+
+# 7. Repete um item de propósito: o Gate deve recusar e nada pode chegar à Silver
 invalid = make_config("invalido")
 damaged = {**sources, "order_products_prior": [*sources["order_products_prior"], items[0]]}
 write_sources(invalid, damaged)
@@ -152,7 +169,24 @@ print(json.dumps(refusal, ensure_ascii=False, indent=2))
 
 # COMMAND ----------
 
-# 7. Resultado para copiar
+# 8. Troca o lote de uma tabela Bronze: a Silver deve recusar a mistura
+from src.bronze.ingest import ingest_dataset
+
+mixed = make_config("lotes")
+write_sources(mixed, sources)
+run_pipeline("bronze", config=mixed, spark=spark)
+ingest_dataset(spark, "orders", mixed.raw, mixed.bronze, "outro-lote")
+try:
+    run_pipeline("silver", config=mixed, spark=spark)
+    mixed_refused = False
+except PipelineFailure as failure:
+    mixed_refused = failure.report["error_type"] == "MixedBatches"
+mixed_refused = mixed_refused and not os.path.exists(mixed.silver)
+print({"lotes_misturados_recusados": mixed_refused})
+
+# COMMAND ----------
+
+# 9. Resultado para copiar
 checks = {
     "pipeline_completo": first["status"] == second["status"] == "SUCCESS",
     "repeticao_sem_duplicar": first["stages"]["gold"] == second["stages"]["gold"],
@@ -160,6 +194,8 @@ checks = {
     "gate_recusa_repetidos": refusal["recusado"]
     and not refusal["silver_gravada"]
     and not refusal["gold_gravada"],
+    "origem_ate_os_arquivos": lineage_ok,
+    "lotes_misturados_recusados": mixed_refused,
 }
 result = {
     "resultado": "APROVADO" if all(checks.values()) else "REPROVADO",

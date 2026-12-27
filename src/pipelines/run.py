@@ -3,6 +3,7 @@
 import argparse
 import json
 
+from src.common.lineage import new_run_id
 from src.common.runtime import RuntimeConfig, RuntimeEnv
 from src.common.spark import get_spark_session
 from src.pipelines import stages
@@ -27,16 +28,24 @@ def run_pipeline(stage="full", *, config=None, spark=None):
     config = config or RuntimeConfig.from_env()
     session = get_spark_session("Governed Lakehouse", runtime=config.runtime, existing=spark)
     owns_session = spark is None and config.runtime == RuntimeEnv.LOCAL
-    report = {"runtime": config.runtime.value, "status": "RUNNING", "stages": {}}
+    run_id = new_run_id()
+    report = {
+        "run_id": run_id,
+        "runtime": config.runtime.value,
+        "status": "RUNNING",
+        "stages": {},
+    }
     try:
         for name in STAGES if stage == "full" else (stage,):
             try:
-                report["stages"][name] = getattr(stages, f"run_{name}")(session, config)
+                report["stages"][name] = getattr(stages, f"run_{name}")(session, config, run_id)
             except Exception as exc:
                 report.update(status="FAILED", failed_stage=name, error_type=type(exc).__name__)
                 if isinstance(exc, stages.GateRejected):
                     report["gates"] = exc.decisions
                     report["quarantine"] = exc.quarantine
+                if isinstance(exc, stages.MixedBatches):
+                    report["batches"] = exc.batches
                 if isinstance(exc, stages.PublicationWriteFailure):
                     report["publication"] = exc.publication
                 raise PipelineFailure(report) from exc

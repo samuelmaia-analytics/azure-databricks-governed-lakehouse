@@ -1,10 +1,12 @@
 """Stage orchestration using existing transformations and publication contracts."""
 
+from functools import reduce
 from uuid import uuid4
 
 from pyspark.sql import functions as F
 
 from src.bronze.ingest import DATASETS, run_bronze_ingestion, write_delta
+from src.common.lineage import commit_metadata, new_run_id, read_version, table_version
 from src.common.paths import join_path
 from src.gold.common import require_key
 from src.gold.dim_product import build_dim_product
@@ -18,6 +20,16 @@ from src.quality.publication_gate import PublicationStatus, evaluate_publication
 from src.silver.publish import publish_silver
 
 
+ORDER_SOURCES = ("orders", "order_products_prior", "order_products_train")
+# Silver datasets behind each Gold table, including those read through another fact.
+GOLD_SOURCES = {
+    "gold_dim_product": ("products", "aisles", "departments"),
+    "gold_fact_order_items": ORDER_SOURCES,
+    "gold_fact_orders": ORDER_SOURCES,
+    "gold_user_behavior": ORDER_SOURCES,
+}
+
+
 class GateRejected(RuntimeError):
     def __init__(self, decisions, quarantine=None):
         self.decisions = {
@@ -26,6 +38,14 @@ class GateRejected(RuntimeError):
         }
         self.quarantine = quarantine or {}
         super().__init__("Silver publication refused by Publication Gate")
+
+
+class MixedBatches(RuntimeError):
+    """Bronze datasets do not share one ingestion batch; None marks rows without it."""
+
+    def __init__(self, batches):
+        self.batches = batches
+        super().__init__("Bronze datasets come from different batches; run Bronze again")
 
 
 class PublicationWriteFailure(RuntimeError):
@@ -52,21 +72,47 @@ def write_outputs(layer, outputs, writer):
         completed.append(name)
 
 
-def read_layer(spark, config, layer):
-    datasets = {}
-    for name in DATASETS:
-        path = config.dataset(layer, name)
-        datasets[name] = spark.read.format("delta").load(path)
-    return datasets
+def layer_versions(spark, config, layer):
+    return {name: table_version(spark, config.dataset(layer, name)) for name in DATASETS}
 
 
-def run_bronze(spark, config):
-    run_bronze_ingestion(spark=spark, config=config)
-    return {"status": "SUCCESS", "datasets_written": len(DATASETS)}
+def read_layer(spark, config, layer, versions):
+    """Read fixed versions, so checks, writes and lineage refer to the same data."""
+    return {
+        name: read_version(spark, config.dataset(layer, name), versions[name]) for name in DATASETS
+    }
 
 
-def run_silver(spark, config):
-    bronze = read_layer(spark, config, "bronze")
+def require_single_batch(datasets):
+    """Return the batch shared by all rows; empty datasets are left to the Gate."""
+    summaries = [
+        frame.agg(
+            F.min("_batch_id").alias("first"),
+            F.max("_batch_id").alias("last"),
+            F.count(F.when(F.col("_batch_id").isNull(), 1)).alias("missing"),
+        ).select(F.lit(name).alias("dataset"), "*")
+        for name, frame in datasets.items()
+    ]
+    batches = {}
+    for row in reduce(lambda left, right: left.unionByName(right), summaries).collect():
+        found = sorted({row["first"], row["last"]} - {None})
+        batches[row["dataset"]] = found + ([None] if row["missing"] else [])
+    distinct = {batch for found in batches.values() for batch in found}
+    if len(distinct) > 1 or None in distinct:
+        raise MixedBatches(batches)
+    return next(iter(distinct), None)
+
+
+def run_bronze(spark, config, run_id=None):
+    batch_id = run_bronze_ingestion(spark=spark, config=config, run_id=run_id)
+    return {"status": "SUCCESS", "datasets_written": len(DATASETS), "batch_id": batch_id}
+
+
+def run_silver(spark, config, run_id=None):
+    run_id = run_id or new_run_id()
+    versions = layer_versions(spark, config, "bronze")
+    bronze = read_layer(spark, config, "bronze", versions)
+    batch_id = require_single_batch(bronze)
     # Only the 14 small check summaries cross the driver boundary.
     checks = [row.asDict() for row in run_dataset_checks(bronze).collect()]
     checked = {name: apply_quality_rules(frame, name) for name, frame in bronze.items()}
@@ -98,7 +144,10 @@ def run_silver(spark, config):
 
     def publish(name, frame):
         valid, _ = split_valid_invalid(frame)
-        result = publish_silver(valid, name, config.dataset("silver", name), decisions[name])
+        lineage = commit_metadata(run_id, {f"bronze.{name}": versions[name]}, batch_id)
+        result = publish_silver(
+            valid, name, config.dataset("silver", name), decisions[name], lineage
+        )
         if not result.written:
             raise RuntimeError(f"Silver publication did not write {name}")
         counts[name] = result.row_count
@@ -108,11 +157,14 @@ def run_silver(spark, config):
         "status": "SUCCESS",
         "rows": counts,
         "gates": {name: gate.status.value for name, gate in decisions.items()},
+        "batch_id": batch_id,
     }
 
 
-def run_gold(spark, config):
-    silver = read_layer(spark, config, "silver")
+def run_gold(spark, config, run_id=None):
+    run_id = run_id or new_run_id()
+    versions = layer_versions(spark, config, "silver")
+    silver = read_layer(spark, config, "silver", versions)
     dim = build_dim_product(silver["products"], silver["aisles"], silver["departments"])
     items = build_fact_order_items(
         silver["order_products_prior"], silver["order_products_train"], silver["orders"]
@@ -153,8 +205,11 @@ def run_gold(spark, config):
         or user_totals[2] != item_totals[0]
     ):
         raise ValueError("Gold cross-table reconciliation failed")
+
+    def publish(name, output):
+        inputs = {f"silver.{source}": versions[source] for source in GOLD_SOURCES[name]}
+        write_delta(output[0], config.dataset("gold", name), commit_metadata(run_id, inputs))
+
     # No publication until all outputs and reconciliations above have passed.
-    write_outputs(
-        "gold", outputs, lambda name, output: write_delta(output[0], config.dataset("gold", name))
-    )
+    write_outputs("gold", outputs, publish)
     return {"status": "SUCCESS", "rows": counts}

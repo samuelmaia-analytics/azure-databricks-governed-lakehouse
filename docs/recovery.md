@@ -24,6 +24,11 @@ entre escritores nem ponteiro atômico de release. Publicação por versões com
 promoção de um manifesto é evolução necessária para consumidores concorrentes.
 Não apresentar este fluxo como publicação atômica em produção.
 
+Se a Bronze falhar no meio, as tabelas podem ficar com lotes diferentes. A etapa Silver
+confere `_batch_id` nos seis conjuntos e recusa a mistura com `MixedBatches`, antes das
+regras de qualidade e de qualquer escrita. O relatório mostra os lotes de cada conjunto em
+`batches`. Para corrigir, reexecute a Bronze inteira.
+
 ## Quarentena no executor principal
 
 Antes de recusar a Silver, registros com erros de linha são gravados em
