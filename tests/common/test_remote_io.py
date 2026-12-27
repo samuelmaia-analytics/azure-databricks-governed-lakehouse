@@ -12,8 +12,9 @@ from src.quality.quarantine import persist_quarantine
 from src.silver.publish import publish_silver
 
 
-@pytest.mark.parametrize("source", ["dbfs:/raw/orders.csv", "abfss://c@a/raw/orders.csv",
-                                    "/Volumes/c/s/v/orders.csv"])
+@pytest.mark.parametrize(
+    "source", ["dbfs:/raw/orders.csv", "abfss://c@a/raw/orders.csv", "/Volumes/c/s/v/orders.csv"]
+)
 def test_csv_remote_path_passed_unchanged(source):
     session = MagicMock()
     reader = session.read.schema.return_value
@@ -23,7 +24,9 @@ def test_csv_remote_path_passed_unchanged(source):
 
 
 def test_remote_ingestion_preflight_failure_prevents_write(monkeypatch):
-    config = RuntimeConfig.from_env({"RUNTIME_ENV": "DATABRICKS", "DATABRICKS_BASE_PATH": "dbfs:/lake"})
+    config = RuntimeConfig.from_env(
+        {"RUNTIME_ENV": "DATABRICKS", "DATABRICKS_BASE_PATH": "dbfs:/lake"}
+    )
     session = MagicMock()
     reader = MagicMock()
     reader.return_value.limit.return_value.count.side_effect = OSError("missing remote source")
@@ -37,7 +40,9 @@ def test_remote_ingestion_preflight_failure_prevents_write(monkeypatch):
 
 
 def test_databricks_bronze_does_not_stop_acquired_platform_session(monkeypatch):
-    config = RuntimeConfig.from_env({"RUNTIME_ENV": "DATABRICKS", "DATABRICKS_BASE_PATH": "dbfs:/lake"})
+    config = RuntimeConfig.from_env(
+        {"RUNTIME_ENV": "DATABRICKS", "DATABRICKS_BASE_PATH": "dbfs:/lake"}
+    )
     session, ingestion = MagicMock(), MagicMock()
     monkeypatch.setattr("src.bronze.ingest.get_spark_session", MagicMock(return_value=session))
     monkeypatch.setattr("src.bronze.ingest.read_csv", MagicMock())
@@ -56,7 +61,9 @@ def test_remote_publication_destination_preserved(spark, kind):
     frame.count.return_value = 1
     destination = f"abfss://container@account/{kind}/orders"
     if kind == "silver":
-        gate = SimpleNamespace(dataset="orders", status=PublicationStatus.APPROVED, reason="approved")
+        gate = SimpleNamespace(
+            dataset="orders", status=PublicationStatus.APPROVED, reason="approved"
+        )
         result = publish_silver(frame, "orders", destination, gate)
         writer = frame.select.return_value.write
     else:

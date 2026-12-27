@@ -39,7 +39,8 @@ def persist_quarantine(
     count = invalid_df.count()
     if count:
         enriched = invalid_df.select(
-            "*", F.lit(datetime.now(timezone.utc)).alias("_quarantined_at"),
+            "*",
+            F.lit(datetime.now(timezone.utc)).alias("_quarantined_at"),
             F.lit(dataset_name).alias("_quarantine_dataset"),
             F.lit(batch_id).alias("_quarantine_batch_id"),
         )

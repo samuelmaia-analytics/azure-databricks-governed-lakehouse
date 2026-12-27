@@ -18,10 +18,12 @@ def test_dispatch_order_and_caller_session_lifetime(monkeypatch, config, stage):
     calls = []
     session = MagicMock()
     for name in ("bronze", "silver", "gold"):
+
         def execute(spark, received, name=name):
             assert spark is session and received is config
             calls.append(name)
             return {"status": "SUCCESS"}
+
         monkeypatch.setattr(stages, f"run_{name}", execute)
     report = run_pipeline(stage, config=config, spark=session)
     assert calls == (["bronze", "silver", "gold"] if stage == "full" else [stage])
@@ -32,8 +34,14 @@ def test_dispatch_order_and_caller_session_lifetime(monkeypatch, config, stage):
 @pytest.mark.parametrize("runtime", ["LOCAL", "DATABRICKS"])
 @pytest.mark.parametrize("fail", [False, True])
 def test_session_lifetime_and_error_propagation(monkeypatch, tmp_path, runtime, fail):
-    config = RuntimeConfig.from_env({"RUNTIME_ENV": runtime, "DATA_BASE_PATH": (
-        str(tmp_path) if runtime == "LOCAL" else "abfss://container@account/lake")})
+    config = RuntimeConfig.from_env(
+        {
+            "RUNTIME_ENV": runtime,
+            "DATA_BASE_PATH": (
+                str(tmp_path) if runtime == "LOCAL" else "abfss://container@account/lake"
+            ),
+        }
+    )
     session = MagicMock()
     monkeypatch.setattr("src.pipelines.run.get_spark_session", MagicMock(return_value=session))
     action = MagicMock(return_value={"status": "SUCCESS"})
@@ -78,9 +86,7 @@ def test_read_layer_reads_all_datasets_as_delta():
     spark = MagicMock()
     config = MagicMock()
     layer = "bronze"
-    config.dataset.side_effect = lambda requested_layer, name: (
-        f"/data/{requested_layer}/{name}"
-    )
+    config.dataset.side_effect = lambda requested_layer, name: (f"/data/{requested_layer}/{name}")
     loaded = {name: object() for name in stages.DATASETS}
     spark.read.format.return_value.load.side_effect = loaded.values()
 
@@ -108,9 +114,15 @@ def bronze(spark):
         "order_products_prior": "SELECT 1 order_id, 10 product_id, 1 add_to_cart_order, 0 reordered",
         "order_products_train": "SELECT 2 order_id, 10 product_id, 1 add_to_cart_order, 1 reordered",
     }
-    return {name: spark.sql(query).selectExpr(
-        "*", "timestamp'2026-01-01' AS _ingested_at", "'synthetic' AS _source_file",
-        "'synthetic-batch' AS _batch_id") for name, query in definitions.items()}
+    return {
+        name: spark.sql(query).selectExpr(
+            "*",
+            "timestamp'2026-01-01' AS _ingested_at",
+            "'synthetic' AS _source_file",
+            "'synthetic-batch' AS _batch_id",
+        )
+        for name, query in definitions.items()
+    }
 
 
 def test_full_pipeline_with_real_synthetic_transformations(spark, bronze, config, monkeypatch):
@@ -133,14 +145,20 @@ def test_full_pipeline_with_real_synthetic_transformations(spark, bronze, config
     assert len(published) == 10
     assert [layer for layer, _ in published] == ["silver"] * 6 + ["gold"] * 4
     assert report["stages"]["gold"]["rows"] == {
-        "gold_dim_product": 1, "gold_fact_order_items": 2,
-        "gold_fact_orders": 3, "gold_user_behavior": 3,
+        "gold_dim_product": 1,
+        "gold_fact_order_items": 2,
+        "gold_fact_orders": 3,
+        "gold_user_behavior": 3,
     }
 
 
 @pytest.mark.parametrize("status", ["BLOCKED", "NEEDS_REVIEW"])
 def test_gate_refusal_prevents_all_silver_and_gold_writes(
-    spark, bronze, config, monkeypatch, status,
+    spark,
+    bronze,
+    config,
+    monkeypatch,
+    status,
 ):
     from src.quality.publication_gate import PublicationStatus
 
@@ -150,8 +168,11 @@ def test_gate_refusal_prevents_all_silver_and_gold_writes(
 
     def reject_last(summary, checks):
         if summary["dataset"] == "order_products_train":
-            return SimpleNamespace(status=PublicationStatus(status), reason="synthetic rejection",
-                                   invalid_rows=summary["invalid_rows"])
+            return SimpleNamespace(
+                status=PublicationStatus(status),
+                reason="synthetic rejection",
+                invalid_rows=summary["invalid_rows"],
+            )
         return evaluator(summary, checks)
 
     monkeypatch.setattr(stages, "evaluate_publication_gate", reject_last)
@@ -197,8 +218,10 @@ def test_partial_write_report_stops_later_destinations(monkeypatch, config):
         run_pipeline("silver", config=config, spark=MagicMock())
     assert written == ["first"]
     assert exc.value.report["publication"] == {
-        "layer": "silver", "completed_datasets": ["first"],
-        "failed_dataset": "second", "failed_destination_state": "UNKNOWN",
+        "layer": "silver",
+        "completed_datasets": ["first"],
+        "failed_dataset": "second",
+        "failed_destination_state": "UNKNOWN",
         "recovery_required": True,
     }
     gold.assert_not_called()
@@ -208,8 +231,9 @@ def test_rejected_rows_quarantined_before_gate_refusal(spark, bronze, config, mo
     bad = bronze.copy()
     bad["orders"] = bronze["orders"].withColumn("order_dow", stages.F.lit(9))
     monkeypatch.setattr(stages, "read_layer", lambda *args: bad)
-    quarantine = MagicMock(return_value=SimpleNamespace(
-        row_count=3, destination_path="quarantine/orders/attempt"))
+    quarantine = MagicMock(
+        return_value=SimpleNamespace(row_count=3, destination_path="quarantine/orders/attempt")
+    )
     publisher = MagicMock()
     monkeypatch.setattr(stages, "persist_quarantine", quarantine)
     monkeypatch.setattr(stages, "publish_silver", publisher)

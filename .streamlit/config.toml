@@ -1,0 +1,26 @@
+[browser]
+gatherUsageStats = false
+
+[client]
+showErrorDetails = false
+toolbarMode = "minimal"
+
+# Base fixa: sem ela, o Streamlit seguiria o tema do sistema e não o do app.
+[theme]
+base = "dark"
+primaryColor = "#5BA7EE"
+backgroundColor = "#0F1720"
+secondaryBackgroundColor = "#17212C"
+textColor = "#E8EDF2"
+
+[logger]
+level = "error"
+
+[server]
+port = 8504
+enableXsrfProtection = true
+headless = true
+
+[general]
+email = ""
+analyticsPloptinOpt = "out"

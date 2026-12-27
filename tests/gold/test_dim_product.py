@@ -6,11 +6,18 @@ from src.gold.dim_product import build_dim_product
 
 def test_catalog_preserved_and_correctly_enriched(catalog):
     products, aisles, departments = catalog
-    result = build_dim_product(products.withColumn("_source_file", F.lit("synthetic")),
-                               aisles, departments)
+    result = build_dim_product(
+        products.withColumn("_source_file", F.lit("synthetic")), aisles, departments
+    )
     rows = {r.product_id: r for r in result.collect()}
-    assert result.columns == ["product_id", "product_name", "aisle_id", "aisle",
-                              "department_id", "department"]
+    assert result.columns == [
+        "product_id",
+        "product_name",
+        "aisle_id",
+        "aisle",
+        "department_id",
+        "department",
+    ]
     assert result.count() == products.count() == len(rows) == 4
     assert set(rows) == {10, 20, 30, 40}
     assert (rows[10].aisle, rows[10].department) == ("Fruit", "Fresh")
@@ -36,8 +43,9 @@ def test_missing_reference_rejected(catalog, index):
 def test_null_key_rejected(catalog):
     products, aisles, departments = catalog
     with pytest.raises(ValueError, match="null or duplicate key"):
-        build_dim_product(products.withColumn("product_id", F.lit(None).cast("int")),
-                          aisles, departments)
+        build_dim_product(
+            products.withColumn("product_id", F.lit(None).cast("int")), aisles, departments
+        )
 
 
 def test_empty_catalog(catalog):

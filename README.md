@@ -8,7 +8,7 @@ Dados podem atravessar um pipeline sem critérios claros para chegar ao consumo,
 - **Qualidade e Governança de Dados:** regras de linha, integridade referencial, unicidade, Quarantine, Publication Gate e reconciliação por granularidade.
 - **Validação histórica local:** 3.421.083 pedidos, 33.819.106 ocorrências de produtos em pedidos, seis datasets Silver e quatro tabelas Gold, sem perdas ou multiplicações nas reconciliações documentadas; 186 testes aprovados naquela etapa.
 - **Revisão de governança posterior:** 192 testes sintéticos aprovados, incluindo integração de quarentena e relatório de falha parcial, sem reexecução do dataset completo.
-- **Cloud e CI/CD:** Azure Databricks é a plataforma-alvo, com suporte a caminhos de armazenamento documentado; a implantação na nuvem não foi comprovada. GitHub Actions executa Ruff e pytest.
+- **Cloud e CI/CD:** Azure Databricks é a plataforma-alvo, ainda sem execução nela. O pipeline foi validado no Databricks Free Edition com dados sintéticos. GitHub Actions executa Ruff e pytest.
 
 ## O problema
 
@@ -50,7 +50,7 @@ registros inválidos → Quarantine
 
 NEEDS_REVIEW e BLOCKED impedem a escrita Silver. A persistência de inválidos de linha em Quarantine é explícita; um check de dataset com falha não envia automaticamente toda a tabela para esse destino.
 
-As fases Bronze, Silver e Gold estão concluídas e validadas localmente em Windows. **Azure Databricks é a plataforma-alvo**, com execução ainda prevista.
+As fases Bronze, Silver e Gold estão concluídas e validadas localmente em Windows. O mesmo pipeline foi [executado no Databricks Free Edition](docs/databricks_execution.md#execução-no-databricks-free-edition) com dados sintéticos. **Azure Databricks é a plataforma-alvo**, com execução ainda prevista.
 
 ## Resultado comprovado
 
@@ -233,6 +233,8 @@ Timestamps técnicos de ingestão e publicação **não são datas de compra**. 
 - [x] Modelo dimensional
 - [x] Testes automatizados
 - [x] Execução real local
+- [x] Execução no Databricks Free Edition com dados sintéticos
+- [x] Dashboard Streamlit com dados sintéticos, separado da execução real com o Instacart
 
 A orquestração principal integra quarentena de erros de linha e relatórios de falhas parciais.
 [Recuperação e limites de publicação](docs/recovery.md). O GitHub Actions executa Ruff e pytest
@@ -243,7 +245,7 @@ com Python 3.11 e Java 17; resultados históricos locais não substituem essa ex
 - [ ] Execução em Azure Databricks
 - [ ] CI/CD completo
 - [ ] Observabilidade e lineage integrados, além dos metadados e da auditoria local já existentes
-- [ ] Camada de consumo analítico/dashboard, se fizer sentido
+- [ ] Dashboard com os agregados aprovados da execução real
 
 ## Stack
 
@@ -254,11 +256,17 @@ com Python 3.11 e Java 17; resultados históricos locais não substituem essa ex
 - pytest.
 - Ruff.
 - Git/GitHub.
+- Databricks Free Edition (serverless) — validado com dados sintéticos.
 - Azure Databricks como plataforma-alvo; execução ainda não realizada.
 
 ## Dataset
 
-O projeto utiliza o **Instacart Market Basket Analysis**, com os arquivos:
+O projeto usa dois conjuntos de dados:
+
+- **Instacart Market Basket Analysis:** pedidos reais, publicados pela empresa sem identificar os clientes e disponíveis no [Kaggle](https://www.kaggle.com/c/instacart-market-basket-analysis). Foi usado apenas na execução local. Consulte os termos de uso na origem antes de baixar ou compartilhar a base.
+- **Dados sintéticos:** gerados por `src/demo_data.py` com seed fixa. São usados no dashboard e na validação no Databricks.
+
+Arquivos do Instacart:
 
 - `orders.csv`
 - `products.csv`
@@ -340,8 +348,18 @@ Execute as verificações:
 
 ```powershell
 .\.venv\Scripts\python.exe -m ruff check .
-.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest -q --ignore=tests/playwright
 ```
+
+Para testar Spark sem consultar o Maven, defina `LAKEHOUSE_TEST_DELTA_JARS`
+com os caminhos locais dos JARs Delta e suas dependências, separados por vírgula.
+Sem essa variável, a fixture usa a resolução de dependências padrão do Delta.
+
+O GitHub Actions executa o smoke test de Chromium em um job separado. Com
+`pytest-playwright`, Chromium e o Streamlit local na porta `8504` já disponíveis,
+o mesmo teste pode ser executado com
+`python -m pytest -q tests/playwright/test_pages_simple.py --browser chromium`.
+O teste usa a demo sintética e grava capturas em diretórios temporários.
 
 Para executar Bronze, a função existente `run_bronze_ingestion` lê Raw e substitui as tabelas Bronze:
 

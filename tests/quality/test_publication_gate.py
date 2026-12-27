@@ -4,19 +4,31 @@ from src.quality.publication_gate import GatePolicy, evaluate_publication_gate
 
 
 def metrics(invalid=0, warnings=0, total=1000):
-    return dict(dataset="sample", total_rows=total, valid_rows=total-invalid,
-                invalid_rows=invalid, error_rate=invalid/total if total else 0,
-                warning_rows=warnings)
+    return dict(
+        dataset="sample",
+        total_rows=total,
+        valid_rows=total - invalid,
+        invalid_rows=invalid,
+        error_rate=invalid / total if total else 0,
+        warning_rows=warnings,
+    )
 
 
 def check(kind="REFERENTIAL_INTEGRITY", severity="ERROR", status="FAIL"):
-    return dict(dataset="sample", check_name="example", check_type=kind,
-                severity=severity, status=status)
+    return dict(
+        dataset="sample", check_name="example", check_type=kind, severity=severity, status=status
+    )
 
 
-@pytest.mark.parametrize("invalid,expected", [
-    (0, "APPROVED"), (5, "NEEDS_REVIEW"), (10, "NEEDS_REVIEW"), (11, "BLOCKED"),
-])
+@pytest.mark.parametrize(
+    "invalid,expected",
+    [
+        (0, "APPROVED"),
+        (5, "NEEDS_REVIEW"),
+        (10, "NEEDS_REVIEW"),
+        (11, "BLOCKED"),
+    ],
+)
 def test_thresholds(invalid, expected):
     result = evaluate_publication_gate(metrics(invalid))
     assert result.status == expected

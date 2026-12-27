@@ -119,8 +119,11 @@ def run_bronze_ingestion(
 
     batch_id = str(uuid4())
     owns_session = spark is None and config.runtime == RuntimeEnv.LOCAL
-    session = spark if spark is not None else get_spark_session(
-        "Bronze ingestion", runtime=config.runtime)
+    session = (
+        spark
+        if spark is not None
+        else get_spark_session("Bronze ingestion", runtime=config.runtime)
+    )
     try:
         # Check remote headers/access before the first write; Spark owns remote I/O.
         if is_remote_path(raw):

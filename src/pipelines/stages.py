@@ -20,8 +20,10 @@ from src.silver.publish import publish_silver
 
 class GateRejected(RuntimeError):
     def __init__(self, decisions, quarantine=None):
-        self.decisions = {name: {"status": gate.status.value, "reason": gate.reason}
-                          for name, gate in decisions.items()}
+        self.decisions = {
+            name: {"status": gate.status.value, "reason": gate.reason}
+            for name, gate in decisions.items()
+        }
         self.quarantine = quarantine or {}
         super().__init__("Silver publication refused by Publication Gate")
 
@@ -31,8 +33,10 @@ class PublicationWriteFailure(RuntimeError):
 
     def __init__(self, layer, completed, failed_dataset):
         self.publication = {
-            "layer": layer, "completed_datasets": list(completed),
-            "failed_dataset": failed_dataset, "failed_destination_state": "UNKNOWN",
+            "layer": layer,
+            "completed_datasets": list(completed),
+            "failed_dataset": failed_dataset,
+            "failed_destination_state": "UNKNOWN",
             "recovery_required": True,
         }
         super().__init__(f"Partial {layer} publication; inspect destinations before retry")
@@ -70,7 +74,8 @@ def run_silver(spark, config):
         name: evaluate_publication_gate(
             build_quality_summary(frame, name).first().asDict(),
             [check for check in checks if check["dataset"] == name],
-        ) for name, frame in checked.items()
+        )
+        for name, frame in checked.items()
     }
     # Preserve rejected row evidence in a unique destination per attempt.
     # Dataset-level failures alone do not quarantine an entire table.
@@ -80,7 +85,10 @@ def run_silver(spark, config):
         if gate.invalid_rows:
             _, invalid = split_valid_invalid(checked[name])
             result = persist_quarantine(
-                invalid, name, join_path(config.dataset("quarantine", name), attempt_id), attempt_id,
+                invalid,
+                name,
+                join_path(config.dataset("quarantine", name), attempt_id),
+                attempt_id,
             )
             quarantine[name] = {"rows": result.row_count, "path": str(result.destination_path)}
     # Complete every gate before publishing any Silver dataset.
@@ -94,16 +102,21 @@ def run_silver(spark, config):
         if not result.written:
             raise RuntimeError(f"Silver publication did not write {name}")
         counts[name] = result.row_count
+
     write_outputs("silver", checked, publish)
-    return {"status": "SUCCESS", "rows": counts,
-            "gates": {name: gate.status.value for name, gate in decisions.items()}}
+    return {
+        "status": "SUCCESS",
+        "rows": counts,
+        "gates": {name: gate.status.value for name, gate in decisions.items()},
+    }
 
 
 def run_gold(spark, config):
     silver = read_layer(spark, config, "silver")
     dim = build_dim_product(silver["products"], silver["aisles"], silver["departments"])
-    items = build_fact_order_items(silver["order_products_prior"],
-                                   silver["order_products_train"], silver["orders"])
+    items = build_fact_order_items(
+        silver["order_products_prior"], silver["order_products_train"], silver["orders"]
+    )
     orders = build_fact_orders(silver["orders"], items)
     users = build_user_behavior(orders, items)
     outputs = {
@@ -119,21 +132,29 @@ def run_gold(spark, config):
         if not counts[name]:
             raise ValueError(f"Gold publication refuses empty output: {name}")
     expected_items = silver["order_products_prior"].count() + silver["order_products_train"].count()
-    if (counts["gold_dim_product"] != silver["products"].count()
-            or counts["gold_fact_order_items"] != expected_items
-            or counts["gold_fact_orders"] != silver["orders"].count()):
+    if (
+        counts["gold_dim_product"] != silver["products"].count()
+        or counts["gold_fact_order_items"] != expected_items
+        or counts["gold_fact_orders"] != silver["orders"].count()
+    ):
         raise ValueError("Gold/source row reconciliation failed")
     if not items.join(dim.select("product_id"), ["product_id"], "left_anti").isEmpty():
         raise ValueError("Gold product coverage failed")
     item_totals = items.agg(F.sum("reordered")).first()
     order_totals = orders.agg(F.sum("item_count"), F.sum("reordered_item_count")).first()
-    user_totals = users.agg(F.sum("orders_observed"), F.sum("total_items"),
-                           F.sum("reordered_items")).first()
-    if (order_totals[0] != expected_items or order_totals[1] != item_totals[0]
-            or user_totals[0] != counts["gold_fact_orders"]
-            or user_totals[1] != expected_items or user_totals[2] != item_totals[0]):
+    user_totals = users.agg(
+        F.sum("orders_observed"), F.sum("total_items"), F.sum("reordered_items")
+    ).first()
+    if (
+        order_totals[0] != expected_items
+        or order_totals[1] != item_totals[0]
+        or user_totals[0] != counts["gold_fact_orders"]
+        or user_totals[1] != expected_items
+        or user_totals[2] != item_totals[0]
+    ):
         raise ValueError("Gold cross-table reconciliation failed")
     # No publication until all outputs and reconciliations above have passed.
-    write_outputs("gold", outputs,
-                  lambda name, output: write_delta(output[0], config.dataset("gold", name)))
+    write_outputs(
+        "gold", outputs, lambda name, output: write_delta(output[0], config.dataset("gold", name))
+    )
     return {"status": "SUCCESS", "rows": counts}

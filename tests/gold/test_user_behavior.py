@@ -10,15 +10,25 @@ def test_measures_grouping_and_rates(gold_facts):
     rows = {(r.user_id, r.eval_set): r for r in result.collect()}
     assert result.count() == len(rows) == 5
     row = rows[1, "prior"]
-    assert (row.orders_observed, row.orders_with_items, row.total_items,
-            row.reordered_items, row.distinct_products) == (2, 2, 4, 1, 3)
+    assert (
+        row.orders_observed,
+        row.orders_with_items,
+        row.total_items,
+        row.reordered_items,
+        row.distinct_products,
+    ) == (2, 2, 4, 1, 3)
     assert row.reorder_rate == pytest.approx(0.25)
     assert row.avg_items_per_eligible_order == pytest.approx(2)
     assert (row.days_since_prior_sum, row.days_since_prior_count) == (4, 1)
     assert row.avg_days_since_prior_order == pytest.approx(4)
     train = rows[1, "train"]
-    assert (train.orders_observed, train.orders_with_items, train.total_items,
-            train.reordered_items, train.distinct_products) == (1, 1, 2, 1, 2)
+    assert (
+        train.orders_observed,
+        train.orders_with_items,
+        train.total_items,
+        train.reordered_items,
+        train.distinct_products,
+    ) == (1, 1, 2, 1, 2)
     assert train.reorder_rate == pytest.approx(0.5)
     assert train.avg_days_since_prior_order == pytest.approx(8)
     assert rows[2, "prior"].days_since_prior_count == 0
@@ -30,8 +40,13 @@ def test_test_basket_metrics_unknown_and_coverage_zero(gold_facts):
     for row in rows.values():
         assert row.orders_observed == 1
         assert row.orders_with_items == 0
-        for column in ("total_items", "reordered_items", "distinct_products", "reorder_rate",
-                       "avg_items_per_eligible_order"):
+        for column in (
+            "total_items",
+            "reordered_items",
+            "distinct_products",
+            "reorder_rate",
+            "avg_items_per_eligible_order",
+        ):
             assert row[column] is None
     assert rows[2].avg_days_since_prior_order == 12
     assert rows[3].days_since_prior_count == 0

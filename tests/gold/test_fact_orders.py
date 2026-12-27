@@ -36,7 +36,12 @@ def test_duplicate_items_cannot_inflate_baskets(gold_sources, gold_facts):
 
 
 def test_test_items_rejected(gold_sources, gold_facts):
-    items = gold_facts[0].limit(1).withColumn("order_id", F.lit(5)).withColumn("eval_set", F.lit("test"))
+    items = (
+        gold_facts[0]
+        .limit(1)
+        .withColumn("order_id", F.lit(5))
+        .withColumn("eval_set", F.lit("test"))
+    )
     with pytest.raises(ValueError, match="inconsistent eval_set"):
         build_fact_orders(gold_sources[0], items)
 

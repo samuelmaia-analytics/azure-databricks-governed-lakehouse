@@ -44,7 +44,12 @@ def publish_silver(
     status = PublicationStatus(gate_result.status)
     if status != PublicationStatus.APPROVED:
         return SilverPublicationResult(
-            dataset_name, destination, status, gate_result.reason, 0, False,
+            dataset_name,
+            destination,
+            status,
+            gate_result.reason,
+            0,
+            False,
         )
     required = {"_ingested_at", "_source_file", "_batch_id", *DQ_COLUMNS}
     if not required.issubset(approved_df.columns):
@@ -56,14 +61,25 @@ def publish_silver(
     count = approved_df.count()
     if not count:
         return SilverPublicationResult(
-            dataset_name, destination, status, "Empty input: publication skipped", 0, False,
+            dataset_name,
+            destination,
+            status,
+            "Empty input: publication skipped",
+            0,
+            False,
         )
     enriched = approved_df.select(
-        "*", F.lit(datetime.now(timezone.utc)).alias("_published_at"),
+        "*",
+        F.lit(datetime.now(timezone.utc)).alias("_published_at"),
         F.lit(status.value).alias("_publication_status"),
         F.lit(gate_result.reason).alias("_publication_reason"),
     )
     enriched.write.format("delta").mode("overwrite").save(to_spark_path(destination))
     return SilverPublicationResult(
-        dataset_name, destination, status, gate_result.reason, count, True,
+        dataset_name,
+        destination,
+        status,
+        gate_result.reason,
+        count,
+        True,
     )

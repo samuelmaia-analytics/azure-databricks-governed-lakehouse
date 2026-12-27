@@ -19,9 +19,9 @@ class QualityRule:
 
     def __post_init__(self):
         object.__setattr__(self, "severity", Severity(self.severity))
-        if not all(value.strip() for value in (
-            self.name, self.dataset, self.description, self.condition
-        )):
+        if not all(
+            value.strip() for value in (self.name, self.dataset, self.description, self.condition)
+        ):
             raise ValueError("Rule fields must not be empty")
 
 
@@ -31,12 +31,19 @@ _DEFINITIONS = {
         ("order_id_positive", "Identificador do pedido positivo", "order_id > 0"),
         ("user_id_not_null", "Identificador do usuário obrigatório", "user_id IS NOT NULL"),
         ("user_id_positive", "Identificador do usuário positivo", "user_id > 0"),
-        ("eval_set_allowed", "Conjunto prior, train ou test", "eval_set IN ('prior','train','test')"),
+        (
+            "eval_set_allowed",
+            "Conjunto prior, train ou test",
+            "eval_set IN ('prior','train','test')",
+        ),
         ("order_number_min", "Número do pedido a partir de um", "order_number >= 1"),
         ("order_dow_range", "Dia da semana entre zero e seis", "order_dow BETWEEN 0 AND 6"),
         ("order_hour_range", "Hora entre zero e 23", "order_hour_of_day BETWEEN 0 AND 23"),
-        ("days_since_prior_order_nonnegative", "Intervalo nulo ou não negativo",
-         "days_since_prior_order IS NULL OR days_since_prior_order >= 0"),
+        (
+            "days_since_prior_order_nonnegative",
+            "Intervalo nulo ou não negativo",
+            "days_since_prior_order IS NULL OR days_since_prior_order >= 0",
+        ),
     ),
     "products": (
         ("product_id_not_null", "Identificador do produto obrigatório", "product_id IS NOT NULL"),
@@ -70,8 +77,10 @@ _ORDER_PRODUCTS = (
 )
 
 RULES = {
-    dataset: tuple(QualityRule(name, dataset, description, condition)
-                   for name, description, condition in definitions)
+    dataset: tuple(
+        QualityRule(name, dataset, description, condition)
+        for name, description, condition in definitions
+    )
     for dataset, definitions in {
         **_DEFINITIONS,
         "order_products_prior": _ORDER_PRODUCTS,

@@ -14,9 +14,13 @@ def invalid_rows(spark):
             'synthetic.csv' _source_file, 'bronze-batch' _batch_id
         FROM VALUES (1, -1), (2, -2) AS t(id, amount)
     """)
-    checked = apply_quality_rules(source, "sample", [
-        QualityRule("positive", "sample", "Positivo", "amount > 0"),
-    ])
+    checked = apply_quality_rules(
+        source,
+        "sample",
+        [
+            QualityRule("positive", "sample", "Positivo", "amount > 0"),
+        ],
+    )
     return split_valid_invalid(checked)[1]
 
 
@@ -39,7 +43,7 @@ def test_delta_roundtrip_metadata_and_overwrite(spark, tmp_path, count):
     restored = spark.read.format("delta").load(to_spark_path(destination))
     assert restored.count() == count
     assert restored.select(frame.columns).orderBy("id").collect() == frame.orderBy("id").collect()
-    assert [(f.name, f.dataType) for f in restored.schema][:len(frame.columns)] == [
+    assert [(f.name, f.dataType) for f in restored.schema][: len(frame.columns)] == [
         (f.name, f.dataType) for f in frame.schema
     ]
     assert isinstance(restored.schema["_quarantined_at"].dataType, TimestampType)
@@ -64,6 +68,7 @@ def test_missing_or_reserved_metadata(spark, tmp_path):
     with pytest.raises(ValueError, match="Missing metadata"):
         persist_quarantine(spark.sql("SELECT 1 id"), "sample", tmp_path / "out", "batch")
     from pyspark.sql import functions as F
+
     frame = invalid_rows(spark).withColumn("_quarantine_batch_id", F.lit("existing"))
     with pytest.raises(ValueError, match="already contains"):
         persist_quarantine(frame, "sample", tmp_path / "out", "batch")

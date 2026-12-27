@@ -95,9 +95,23 @@ def evaluate_publication_gate(
         reasons.append("Há registros com WARNING")
     if total == 0:
         reasons.append("Dataset vazio requer revisão")
-    status = (PublicationStatus.BLOCKED if blocked else
-              PublicationStatus.NEEDS_REVIEW if reasons else PublicationStatus.APPROVED)
+    status = (
+        PublicationStatus.BLOCKED
+        if blocked
+        else PublicationStatus.NEEDS_REVIEW
+        if reasons
+        else PublicationStatus.APPROVED
+    )
     return PublicationDecision(
-        dataset, status, "; ".join(reasons) or "Nenhuma falha ou aviso informado",
-        total, valid, invalid, rate, warnings, errors, warning_checks, datetime.now(timezone.utc),
+        dataset,
+        status,
+        "; ".join(reasons) or "Nenhuma falha ou aviso informado",
+        total,
+        valid,
+        invalid,
+        rate,
+        warnings,
+        errors,
+        warning_checks,
+        datetime.now(timezone.utc),
     )

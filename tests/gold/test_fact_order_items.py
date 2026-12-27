@@ -16,8 +16,9 @@ def test_union_keys_context_and_item_values(gold_sources, gold_facts):
     expected = prior.unionByName(train).orderBy("order_id", "product_id").collect()
     assert actual == expected
     contexts = {r.order_id: r.asDict() for r in orders.collect()}
-    assert all(all(r[column] == contexts[r.order_id][column] for column in orders.columns)
-               for r in rows)
+    assert all(
+        all(r[column] == contexts[r.order_id][column] for column in orders.columns) for r in rows
+    )
 
 
 @pytest.mark.parametrize("order_id", [4, 5, 999])
@@ -55,8 +56,9 @@ def test_duplicate_orders_cannot_multiply_items(gold_sources):
 def test_invalid_reordered_rejected(gold_sources, value):
     orders, prior, train = gold_sources
     with pytest.raises(ValueError, match="reordered must be 0 or 1"):
-        build_fact_order_items(prior.withColumn("reordered", F.lit(value).cast("int")),
-                               train, orders)
+        build_fact_order_items(
+            prior.withColumn("reordered", F.lit(value).cast("int")), train, orders
+        )
 
 
 def test_empty_inputs_and_missing_column(gold_sources):
