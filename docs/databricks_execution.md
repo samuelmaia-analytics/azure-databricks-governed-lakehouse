@@ -35,8 +35,10 @@ Ainda no mesmo dia e ambiente, o notebook no commit `e06cfb9` foi aprovado em se
 verificações, com os mesmos totais. A nova confere que a Gold recusa tabelas Silver de
 execuções diferentes, sem gravar nada.
 
-Essas versões ainda não rodaram no Azure Databricks. Consulte
-[Lineage entre as camadas](lineage.md).
+No Azure Databricks, o commit `9349ec6` da `main` foi aprovado nas mesmas sete verificações,
+com totais iguais. O Job usou uma máquina `Standard_D4ds_v4` com 16.4 LTS (Spark 3.5.2) e levou
+13min12s, incluindo a partida; esse tempo não serve como medida de desempenho. O workspace foi
+criado só para o teste. Consulte [Lineage entre as camadas](lineage.md).
 
 ### Como repetir
 
