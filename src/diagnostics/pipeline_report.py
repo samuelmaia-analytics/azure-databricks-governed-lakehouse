@@ -94,7 +94,10 @@ def _stage_lines(report: Mapping[str, object]) -> list[str]:
     failed = report.get("failed_stage")
     if failed:
         error = report.get("error_type", "não informado")
-        lines.append(f"- Etapa com falha: {_display(failed)}; tipo de erro={_display(error)}")
+        line = f"- Etapa com falha: {_display(failed)}; tipo de erro={_display(error)}"
+        if "error_category" in report:
+            line += f"; categoria={_display(report['error_category'])}"
+        lines.append(line)
     if not lines:
         lines.append("- O relatório não contém etapas concluídas.")
     return lines
@@ -139,11 +142,24 @@ def _find_checks(value: object) -> list[Mapping[str, object]]:
     return found
 
 
+def _failed_rule_lines(report: Mapping[str, object]) -> list[str]:
+    quality = report.get("quality")
+    rules = quality.get("rules") if isinstance(quality, Mapping) else None
+    if not isinstance(rules, list):
+        return []
+    fields = ("dataset", "rule", "severity", "failed_rows", "total_rows")
+    return [
+        "- " + ", ".join(f"{field}={_display(rule[field])}" for field in fields if field in rule)
+        for rule in rules
+        if isinstance(rule, Mapping) and rule.get("failed_rows")
+    ]
+
+
 def _quality_lines(report: Mapping[str, object]) -> list[str]:
+    lines = _failed_rule_lines(report)
     failed = [check for check in _find_checks(report) if check.get("status") == "FAIL"]
-    if not failed:
+    if not failed and not lines:
         return ["- O relatório não contém checks de qualidade com status FAIL."]
-    lines = []
     for check in failed:
         fields = (
             "dataset",
@@ -159,10 +175,39 @@ def _quality_lines(report: Mapping[str, object]) -> list[str]:
     return lines
 
 
+# Known causes only; anything else keeps the generic suggestion.
+GUIDANCE = {
+    "MIXED_BATCHES": "reexecutar a Bronze inteira e depois a Silver; as tabelas Bronze são de "
+    "lotes diferentes (docs/recovery.md).",
+    "MIXED_RUNS": "reexecutar a Silver inteira e depois a Gold; as tabelas Silver são de "
+    "execuções diferentes ou sem origem registrada (docs/recovery.md).",
+    "OUT_OF_MEMORY": "aumentar a memória do Spark; o README mostra a configuração usada com a "
+    "base completa.",
+    "DISK_FULL": "liberar espaço no disco usado pelo Spark e pelas tabelas.",
+    "SOURCE_NOT_FOUND": "conferir se os arquivos e as tabelas de entrada existem no caminho "
+    "configurado.",
+    "INVALID_SOURCE": "conferir o cabeçalho e o formato dos arquivos CSV de origem.",
+    "PERMISSION_DENIED": "conferir a permissão de acesso aos caminhos configurados.",
+    "CONNECTION_LOST": "conferir se o processo do Spark foi encerrado; os logs dele mostram o motivo.",
+}
+ERROR_CATEGORIES = {"MixedBatches": "MIXED_BATCHES", "MixedRuns": "MIXED_RUNS"}
+
+
+def _guidance(report: Mapping[str, object]) -> str | None:
+    category = report.get("error_category")
+    if not isinstance(category, str):  # Reports written before the category existed.
+        error = report.get("error_type")
+        category = ERROR_CATEGORIES.get(error) if isinstance(error, str) else None
+    return GUIDANCE.get(category) if category else None
+
+
 def _suggestions(report: Mapping[str, object]) -> list[str]:
     suggestions = []
     failed = report.get("failed_stage")
-    if failed:
+    guidance = _guidance(report)
+    if failed and guidance:
+        suggestions.append(f"- Sugestão: {guidance}")
+    elif failed:
         suggestions.append(
             f"- Sugestão: investigar os logs da etapa {_display(failed)} e o erro "
             f"{_display(report.get('error_type', 'não informado'))}; o relatório não contém a causa raiz."
@@ -190,8 +235,11 @@ class RuleBasedDiagnosticProvider:
     def diagnose(self, report: Mapping[str, object]) -> str:
         status = _display(report["status"])
         runtime = _display(report["runtime"]) if "runtime" in report else "não informado"
+        summary = [f"- Status geral: {status}", f"- Runtime: {runtime}"]
+        if "duration_seconds" in report:
+            summary.append(f"- Duração: {_display(report['duration_seconds'])} s")
         sections = [
-            ("1. Resumo da execução", [f"- Status geral: {status}", f"- Runtime: {runtime}"]),
+            ("1. Resumo da execução", summary),
             ("2. Etapas concluídas e falha", _stage_lines(report)),
             ("3. Decisões do Publication Gate", _gate_lines(report)),
             ("4. Problemas de qualidade", _quality_lines(report)),

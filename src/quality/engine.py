@@ -60,18 +60,27 @@ def split_valid_invalid(checked_df: DataFrame) -> tuple[DataFrame, DataFrame]:
     )
 
 
-def build_quality_summary(checked_df: DataFrame, dataset: str) -> DataFrame:
+def build_quality_summary(
+    checked_df: DataFrame, dataset: str, rules: Sequence[QualityRule] = ()
+) -> DataFrame:
     """Return one summary row, including zero counts/rate for empty input.
 
     warning_rows includes rows with warnings whether valid or invalid.
     error_rate is invalid_rows / total_rows, not the number of failed rules.
+    Given rules add rule_failures, with the failed rows of each one, in the same scan.
     """
+    failed_rows = [
+        F.count(F.when(F.array_contains("_dq_failed_rules", rule.name), 1)).alias(rule.name)
+        for rule in rules
+    ]
+    extra = [F.struct(*failed_rows).alias("rule_failures")] if failed_rows else []
     summary = checked_df.agg(
         F.count("*").alias("total_rows"),
         F.count(F.when(F.col("_dq_error_count") == 0, 1)).alias("valid_rows"),
         F.count(F.when(F.col("_dq_error_count") > 0, 1)).alias("invalid_rows"),
         F.count(F.when(F.col("_dq_warning_count") > 0, 1)).alias("warning_rows"),
         F.coalesce(F.max("_dq_checked_at"), F.lit(datetime.now(timezone.utc))).alias("checked_at"),
+        *extra,
     )
     return summary.select(
         F.lit(dataset).alias("dataset"),
@@ -83,4 +92,5 @@ def build_quality_summary(checked_df: DataFrame, dataset: str) -> DataFrame:
         .alias("error_rate"),
         "warning_rows",
         "checked_at",
+        *(["rule_failures"] if extra else []),
     )

@@ -9,6 +9,7 @@ from src.bronze.ingest import DATASETS, run_bronze_ingestion, write_delta
 from src.common.lineage import (
     commit_metadata,
     new_run_id,
+    parse_commit_metadata,
     read_version,
     recorded_lineage,
     table_history,
@@ -24,6 +25,7 @@ from src.quality.quarantine import persist_quarantine
 from src.quality.checks import run_dataset_checks
 from src.quality.engine import apply_quality_rules, build_quality_summary, split_valid_invalid
 from src.quality.publication_gate import PublicationStatus, evaluate_publication_gate
+from src.quality.rules import get_rules
 from src.silver.publish import publish_silver
 
 
@@ -38,12 +40,13 @@ GOLD_SOURCES = {
 
 
 class GateRejected(RuntimeError):
-    def __init__(self, decisions, quarantine=None):
+    def __init__(self, decisions, quarantine=None, quality=None):
         self.decisions = {
             name: {"status": gate.status.value, "reason": gate.reason}
             for name, gate in decisions.items()
         }
         self.quarantine = quarantine or {}
+        self.quality = quality
         super().__init__("Silver publication refused by Publication Gate")
 
 
@@ -66,7 +69,8 @@ class MixedRuns(RuntimeError):
 class PublicationWriteFailure(RuntimeError):
     """Completed writes are known; the failed destination may have committed."""
 
-    def __init__(self, layer, completed, failed_dataset):
+    def __init__(self, layer, completed, failed_dataset, quality=None):
+        self.quality = quality
         self.publication = {
             "layer": layer,
             "completed_datasets": list(completed),
@@ -77,13 +81,13 @@ class PublicationWriteFailure(RuntimeError):
         super().__init__(f"Partial {layer} publication; inspect destinations before retry")
 
 
-def write_outputs(layer, outputs, writer):
+def write_outputs(layer, outputs, writer, quality=None):
     completed = []
     for name, output in outputs.items():
         try:
             writer(name, output)
         except Exception as exc:
-            raise PublicationWriteFailure(layer, completed, name) from exc
+            raise PublicationWriteFailure(layer, completed, name, quality) from exc
         completed.append(name)
 
 
@@ -132,9 +136,69 @@ def require_single_run(runs):
         raise MixedRuns(runs)
 
 
+def written_rows(spark, config, layer, run_id):
+    """Rows each commit of this run reported; None when the writer kept no such metric."""
+    rows = {}
+    for name in DATASETS:
+        commits = (
+            table_history(spark, config.dataset(layer, name))
+            .orderBy(F.col("version").desc())
+            .select("userMetadata", "operationMetrics")
+            .limit(10)
+            .collect()
+        )
+        metrics = next(
+            (
+                commit["operationMetrics"] or {}
+                for commit in commits
+                if (parse_commit_metadata(commit["userMetadata"]) or {}).get("run_id") == run_id
+            ),
+            {},
+        )
+        count = metrics.get("numOutputRows")
+        rows[name] = None if count is None else int(count)
+    return rows
+
+
 def run_bronze(spark, config, run_id=None):
+    run_id = run_id or new_run_id()
     batch_id = run_bronze_ingestion(spark=spark, config=config, run_id=run_id)
-    return {"status": "SUCCESS", "datasets_written": len(DATASETS), "batch_id": batch_id}
+    return {
+        "status": "SUCCESS",
+        "datasets_written": len(DATASETS),
+        "rows": written_rows(spark, config, "bronze", run_id),
+        "batch_id": batch_id,
+    }
+
+
+CHECK_FIELDS = (
+    "dataset",
+    "check_name",
+    "check_type",
+    "severity",
+    "status",
+    "failed_rows",
+    "total_rows",
+    "failure_rate",
+)
+
+
+def quality_results(summaries, checks):
+    """Every rule and check result, including those that passed."""
+    return {
+        "rules": [
+            {
+                "dataset": name,
+                "rule": rule.name,
+                "severity": rule.severity.value,
+                "failed_rows": summary["rule_failures"][rule.name],
+                "total_rows": summary["total_rows"],
+            }
+            for name, summary in summaries.items()
+            for rule in get_rules(name)
+        ],
+        "checks": [{field: check[field] for field in CHECK_FIELDS} for check in checks],
+    }
 
 
 def run_silver(spark, config, run_id=None):
@@ -145,12 +209,16 @@ def run_silver(spark, config, run_id=None):
     # Only the 14 small check summaries cross the driver boundary.
     checks = [row.asDict() for row in run_dataset_checks(bronze).collect()]
     checked = {name: apply_quality_rules(frame, name) for name, frame in bronze.items()}
+    summaries = {
+        name: build_quality_summary(frame, name, get_rules(name)).first().asDict(recursive=True)
+        for name, frame in checked.items()
+    }
+    quality = quality_results(summaries, checks)
     decisions = {
         name: evaluate_publication_gate(
-            build_quality_summary(frame, name).first().asDict(),
-            [check for check in checks if check["dataset"] == name],
+            summary, [check for check in checks if check["dataset"] == name]
         )
-        for name, frame in checked.items()
+        for name, summary in summaries.items()
     }
     # Preserve rejected row evidence in a unique destination per attempt.
     # Dataset-level failures alone do not quarantine an entire table.
@@ -168,7 +236,7 @@ def run_silver(spark, config, run_id=None):
             quarantine[name] = {"rows": result.row_count, "path": str(result.destination_path)}
     # Complete every gate before publishing any Silver dataset.
     if any(gate.status != PublicationStatus.APPROVED for gate in decisions.values()):
-        raise GateRejected(decisions, quarantine)
+        raise GateRejected(decisions, quarantine, quality)
     counts = {}
 
     def publish(name, frame):
@@ -181,11 +249,12 @@ def run_silver(spark, config, run_id=None):
             raise RuntimeError(f"Silver publication did not write {name}")
         counts[name] = result.row_count
 
-    write_outputs("silver", checked, publish)
+    write_outputs("silver", checked, publish, quality)
     return {
         "status": "SUCCESS",
         "rows": counts,
         "gates": {name: gate.status.value for name, gate in decisions.items()},
+        "quality": quality,
         "batch_id": batch_id,
     }
 

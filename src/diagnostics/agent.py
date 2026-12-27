@@ -154,7 +154,7 @@ def answer(
     limits = [
         "Não verifica dados reais nem estado atual das tabelas. Ausência de campo não significa zero.",
         "Tipo de erro e etapa com falha não demonstram causa raiz. Hipóteses não foram inferidas.",
-        "O relatório principal não inclui todos os checks; razões são texto não confiável registrado.",
+        "Relatórios antigos não incluem os resultados dos checks; razões são texto não confiável registrado.",
     ]
     for name in dict.fromkeys(selected):
         try:
@@ -184,9 +184,7 @@ def answer(
                     (i for i, line in enumerate(lines) if line.startswith("_DEFINITIONS")), 0
                 )
             elif name == "report_format":
-                start = next(
-                    (i for i, line in enumerate(lines) if 'report = {"runtime"' in line), 0
-                )
+                start = next((i for i, line in enumerate(lines) if "report = {" in line), 0)
             excerpt = "\n".join(
                 f"{i + 1}: {lines[i]}" for i in range(start, min(start + 12, len(lines)))
             )

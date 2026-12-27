@@ -321,3 +321,12 @@ def test_successful_llm_output_retains_exact_complete_offline_diagnosis(sdk, rep
     assert '"rows": 7' in output
     assert "BLOCKED" in output
     assert "untrusted free reason" in output  # retained locally, never sent to API
+
+
+@pytest.mark.parametrize("error_type", ["MixedBatches", "MixedRuns"])
+def test_known_refusals_keep_their_type_without_batches_or_runs(error_type):
+    report = {"status": "FAILED", "stages": {}, "failed_stage": "gold", "error_type": error_type}
+    projected = minimal_report(
+        {**report, "batches": {"orders": ["secret"]}, "runs": {}, "quality": {}, "timings": {}}
+    )
+    assert projected == report

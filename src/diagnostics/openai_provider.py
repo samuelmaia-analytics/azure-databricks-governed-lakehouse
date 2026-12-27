@@ -35,6 +35,8 @@ ERRORS = frozenset(
     {
         "GateRejected",
         "PublicationWriteFailure",
+        "MixedBatches",
+        "MixedRuns",
         "ValueError",
         "RuntimeError",
         "OSError",
@@ -44,6 +46,20 @@ ERRORS = frozenset(
         "Py4JJavaError",
         "ConnectionError",
         "TimeoutError",
+    }
+)
+CATEGORIES = frozenset(
+    {
+        "GATE_REJECTED",
+        "MIXED_BATCHES",
+        "MIXED_RUNS",
+        "SOURCE_NOT_FOUND",
+        "INVALID_SOURCE",
+        "PERMISSION_DENIED",
+        "OUT_OF_MEMORY",
+        "DISK_FULL",
+        "CONNECTION_LOST",
+        "UNKNOWN",
     }
 )
 SECTIONS = ("answer", "evidence", "limitations", "next_steps")
@@ -76,12 +92,14 @@ def minimal_report(report: Mapping[str, object]) -> dict[str, object]:
     result: dict[str, object] = {"status": report["status"], "stages": {}}
     if _enum(report.get("runtime"), frozenset({"LOCAL", "DATABRICKS"})):
         result["runtime"] = report["runtime"]
-    if _enum(report.get("failed_stage"), frozenset({"bronze", "silver", "gold"})):
+    if _enum(report.get("failed_stage"), frozenset({"spark_session", "bronze", "silver", "gold"})):
         result["failed_stage"] = report["failed_stage"]
     elif report["status"] == "FAILED":
         raise ProviderError("Etapa com falha fora do contrato de envio; use o modo local.")
     if _enum(report.get("error_type"), ERRORS):
         result["error_type"] = report["error_type"]
+    if _enum(report.get("error_category"), CATEGORIES):
+        result["error_category"] = report["error_category"]
 
     def counts(value: object) -> dict[str, int]:
         if not isinstance(value, Mapping):

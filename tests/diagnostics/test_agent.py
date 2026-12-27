@@ -203,3 +203,8 @@ def test_question_cli_file_and_stdin(stdin, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr("sys.stdin", io.StringIO(text))
     assert main(["-" if stdin else str(path), "--question", "Qual o status?"]) == 0
     assert "1. Resposta direta" in capsys.readouterr().out
+
+
+def test_report_format_excerpt_shows_the_report_fields():
+    text = answer({"status": "SUCCESS", "stages": {}}, "Qual o status?")
+    assert "report = {" in text and "run_id" in text

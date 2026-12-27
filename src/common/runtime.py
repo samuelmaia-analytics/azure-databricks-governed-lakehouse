@@ -31,31 +31,36 @@ class RuntimeConfig:
     silver: str
     gold: str
     quarantine: str
+    history: str | None = None  # Run history; optional and never read by the pipeline.
 
     def __post_init__(self):
         object.__setattr__(self, "runtime", RuntimeEnv(self.runtime))
-        for layer in LAYERS:
+        names = LAYERS if self.history is None else (*LAYERS, "history")
+        for layer in names:
             value = to_spark_path(getattr(self, layer))
             if self.runtime == RuntimeEnv.DATABRICKS and not is_remote_path(value):
                 raise ValueError("Databricks storage requires dbfs:/, abfss:// or /Volumes/")
             object.__setattr__(self, layer, value)
-        require_separate_paths([getattr(self, layer) for layer in LAYERS])
+        require_separate_paths([getattr(self, layer) for layer in names])
 
     @classmethod
     def from_env(cls, environ: Mapping[str, str] | None = None) -> "RuntimeConfig":
         env = os.environ if environ is None else environ
         runtime = runtime_env(env)
         base = env.get("DATA_BASE_PATH")
+        all_layers = all(env.get(f"{layer.upper()}_PATH") for layer in LAYERS)
         if runtime == RuntimeEnv.DATABRICKS:
             base = env.get("DATABRICKS_BASE_PATH") or base
-            if not base and not all(env.get(f"{layer.upper()}_PATH") for layer in LAYERS):
+            if not base and not all_layers:
                 raise ValueError("Set DATABRICKS_BASE_PATH, DATA_BASE_PATH or all layer paths")
-        else:
+        elif not all_layers:
             base = base or str(PROJECT_ROOT / "data")
         paths = {
             layer: env.get(f"{layer.upper()}_PATH") or join_path(base, layer) for layer in LAYERS
         }
-        return cls(runtime=runtime, **paths)
+        # Without a base, the history has no implied location and must be named.
+        history = env.get("HISTORY_PATH") or (join_path(base, "history") if base else None)
+        return cls(runtime=runtime, history=history, **paths)
 
     def dataset(self, layer: str, name: str) -> str:
         if layer not in LAYERS:
