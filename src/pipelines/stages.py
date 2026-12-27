@@ -6,7 +6,14 @@ from uuid import uuid4
 from pyspark.sql import functions as F
 
 from src.bronze.ingest import DATASETS, run_bronze_ingestion, write_delta
-from src.common.lineage import commit_metadata, new_run_id, read_version, table_version
+from src.common.lineage import (
+    commit_metadata,
+    new_run_id,
+    read_version,
+    recorded_lineage,
+    table_history,
+    table_version,
+)
 from src.common.paths import join_path
 from src.gold.common import require_key
 from src.gold.dim_product import build_dim_product
@@ -46,6 +53,14 @@ class MixedBatches(RuntimeError):
     def __init__(self, batches):
         self.batches = batches
         super().__init__("Bronze datasets come from different batches; run Bronze again")
+
+
+class MixedRuns(RuntimeError):
+    """Silver datasets do not share one pipeline run; None marks an unrecorded origin."""
+
+    def __init__(self, runs):
+        self.runs = runs
+        super().__init__("Silver datasets come from different runs; run Silver again")
 
 
 class PublicationWriteFailure(RuntimeError):
@@ -101,6 +116,20 @@ def require_single_batch(datasets):
     if len(distinct) > 1 or None in distinct:
         raise MixedBatches(batches)
     return next(iter(distinct), None)
+
+
+def layer_runs(spark, config, layer, versions):
+    """Return the run recorded for each version; None when it was not recorded."""
+    runs = {}
+    for name in DATASETS:
+        history = table_history(spark, config.dataset(layer, name))
+        runs[name] = (recorded_lineage(history, versions[name]) or {}).get("run_id")
+    return runs
+
+
+def require_single_run(runs):
+    if None in runs.values() or len(set(runs.values())) != 1:
+        raise MixedRuns(runs)
 
 
 def run_bronze(spark, config, run_id=None):
@@ -164,6 +193,7 @@ def run_silver(spark, config, run_id=None):
 def run_gold(spark, config, run_id=None):
     run_id = run_id or new_run_id()
     versions = layer_versions(spark, config, "silver")
+    require_single_run(layer_runs(spark, config, "silver", versions))
     silver = read_layer(spark, config, "silver", versions)
     dim = build_dim_product(silver["products"], silver["aisles"], silver["departments"])
     items = build_fact_order_items(

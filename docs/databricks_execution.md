@@ -31,7 +31,12 @@ mesmos totais, e mais duas:
 - a origem de `gold_fact_orders` foi seguida até os três arquivos CSV;
 - a Silver recusou tabelas Bronze de lotes diferentes, sem gravar nada.
 
-Essa versão ainda não rodou no Azure Databricks. Consulte [Lineage entre as camadas](lineage.md).
+Ainda no mesmo dia e ambiente, o notebook no commit `e06cfb9` foi aprovado em sete
+verificações, com os mesmos totais. A nova confere que a Gold recusa tabelas Silver de
+execuções diferentes, sem gravar nada.
+
+Essas versões ainda não rodaram no Azure Databricks. Consulte
+[Lineage entre as camadas](lineage.md).
 
 ### Como repetir
 

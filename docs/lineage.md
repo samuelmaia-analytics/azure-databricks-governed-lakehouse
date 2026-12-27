@@ -26,10 +26,15 @@ escrita e o registro se referem aos mesmos dados. O relatório de execução inf
 O comando só lê. Tabelas gravadas antes deste registro, ou por outros meios, aparecem como
 `origem não registrada`; a origem nunca é deduzida.
 
-## Lotes misturados
+## Lotes e execuções misturados
 
-A Silver só é gravada se os seis conjuntos Bronze vierem do mesmo lote. Consulte
+A Silver só é gravada se os seis conjuntos Bronze vierem do mesmo lote. A Gold só é gravada se
+as seis tabelas Silver vierem da mesma execução. Tabelas Silver sem origem registrada também
+são recusadas; reexecute a Silver para registrá-la. Consulte
 [Recuperação de publicação parcial](recovery.md).
+
+Commits de manutenção do Delta (`OPTIMIZE` e `VACUUM`) não mudam os dados e, por isso, não
+mudam a origem.
 
 ## `source_hash` da Serving
 
@@ -40,7 +45,8 @@ protege o arquivo publicado.
 ## Validação
 
 Os testes automatizados cobrem o caminho completo com arquivos sintéticos. O notebook de
-validação também passou no Databricks Free Edition; veja
+validação também passou no Databricks Free Edition, incluindo a recusa de lotes e de execuções
+misturados; veja
 [Execução com lineage](databricks_execution.md#execução-com-lineage). Ainda não houve execução
 no Azure Databricks nem com a base do Instacart. As tabelas locais geradas antes deste registro
 aparecem sem origem.
@@ -53,5 +59,3 @@ aparecem sem origem.
 - A versão do código não é registrada.
 - As leituras de `src.silver.run_local` e `src.gold.run_local`, usadas na auditoria local, não
   registram origem.
-- A Gold não recusa tabelas Silver de execuções diferentes, o que pode ocorrer após uma falha
-  parcial na Silver. O comando de consulta mostra a execução de cada uma.
