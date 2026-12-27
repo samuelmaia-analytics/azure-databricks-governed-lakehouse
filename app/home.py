@@ -104,8 +104,9 @@ def render_home(pages: dict) -> None:
   cerca de US\\$ {total_month():.0f} por mês com uma execução curta por dia. Desse valor,
   US\\$ {network_month():.0f} são de rede, cobrados mesmo sem uso. Por isso o ambiente de teste
   foi removido. A conta está em Arquitetura.
-- **Mostrar aqui os resultados da execução real.** Antes, é preciso confirmar se os termos do
-  Instacart permitem publicar totais e gráficos.
+- **Mostrar aqui os resultados da execução real.** Os termos da base não dizem se é
+  permitido publicar gráficos e outros resultados. Falta a autorização do Instacart. As regras
+  estão no README.
 """,
                 f"""
 
@@ -113,8 +114,9 @@ def render_home(pages: dict) -> None:
   cost about US\\$ {total_month():.0f} per month with one short run a day. Of that,
   US\\$ {network_month():.0f} is networking, charged even when idle. That is why the test
   environment was removed. The breakdown is in Architecture.
-- **Show the results of the real run here.** First, the Instacart terms must be checked to confirm
-  that totals and charts can be published.
+- **Show the results of the real run here.** The dataset terms do not say whether
+  charts and other results may be published. Permission from Instacart is still needed. The rules
+  are in the README.
 """,
             ),
             unsafe_allow_html=True,
