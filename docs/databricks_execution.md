@@ -56,6 +56,25 @@ Desempenho com volume real, Jobs agendados, permissões por perfil e tabelas ger
 Unity Catalog. As tabelas foram gravadas por caminho em um volume apenas para o teste; para uso
 contínuo, vale a decisão descrita em [Storage e Unity Catalog](#storage-e-unity-catalog).
 
+### Quanto custaria manter agendado
+
+Estimativa para uma execução por dia, com a mesma máquina e o mesmo tempo do teste (13min12s,
+dados sintéticos). Preços públicos de East US em 27/12/2026, em dólar e sem impostos.
+
+| Parte | Conta | Por mês (30 dias) |
+|---|---|---|
+| Máquina `Standard_D4ds_v4` e Databricks | 6,6 h × (US$ 0,226 + 0,75 DBU × US$ 0,30) | US$ 2,98 |
+| Rede do workspace | 720 h × (US$ 0,045 do NAT Gateway + US$ 0,005 do IP público) | US$ 36,00 |
+| **Total estimado** | | **US$ 38,98** |
+
+A rede é cobrada por hora, mesmo sem nenhuma execução: um workspace criado com a rede padrão
+recebe um NAT Gateway automaticamente
+([documentação](https://learn.microsoft.com/en-us/azure/databricks/security/network/classic/secure-cluster-connectivity)).
+Ficam fora da conta armazenamento, disco e tráfego. Um volume maior aumenta a parte da máquina.
+Por causa do custo fixo, o ambiente foi removido depois do teste. Consulte os preços atuais na
+[API de preços do Azure](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices)
+antes de decidir.
+
 ## Preparação para o Azure Databricks
 
 As seções seguintes registram a fase de preparação, anterior a essas execuções.

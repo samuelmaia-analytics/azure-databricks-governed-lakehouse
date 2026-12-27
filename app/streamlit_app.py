@@ -35,6 +35,7 @@ pages = {
     "04_qualidade_dados": page("04_qualidade_dados", "nav_quality"),
     "05_sobre": page("05_sobre", "nav_about"),
     "06_publication_gate": page("06_publication_gate", "nav_gate"),
+    "07_execucoes": page("07_execucoes", "nav_runs"),
 }
 home = st.Page(lambda: render_home(pages), title=labels["nav_home"], url_path="inicio", default=True)
 
@@ -42,7 +43,11 @@ current = st.navigation(
     {
         "": [home],
         labels["nav_analysis"]: [pages["01_visao_executiva"]],
-        labels["nav_trust"]: [pages["04_qualidade_dados"], pages["06_publication_gate"]],
+        labels["nav_trust"]: [
+            pages["04_qualidade_dados"],
+            pages["06_publication_gate"],
+            pages["07_execucoes"],
+        ],
         labels["nav_platform"]: [pages["02_arquitetura_lakehouse"], pages["03_catalogo_dados"]],
         labels["nav_project"]: [pages["05_sobre"]],
     }

@@ -60,6 +60,7 @@ LABELS_PT_BR: dict[str, str] = {
     "nav_overview": "Visão Executiva",
     "nav_quality": "Qualidade",
     "nav_gate": "Publication Gate",
+    "nav_runs": "Execuções",
     "nav_architecture": "Arquitetura",
     "nav_catalog": "Catálogo",
     "nav_about": "Sobre",
@@ -78,6 +79,7 @@ LABELS_EN: dict[str, str] = {
     "nav_overview": "Executive Overview",
     "nav_quality": "Quality",
     "nav_gate": "Publication Gate",
+    "nav_runs": "Runs",
     "nav_architecture": "Architecture",
     "nav_catalog": "Catalog",
     "nav_about": "About",
@@ -123,6 +125,7 @@ _BASE_CSS = """
 .stApp [data-testid="stExpander"] summary, .stApp table {{ color: var(--text); }}
 .stApp h1 {{ font-size: 2rem; padding: 0 0 .25rem; }}
 .stApp h2 {{ font-size: 1.35rem; padding: 1.5rem 0 .5rem; }}
+.stApp h3 {{ font-size: 1.1rem; padding: 1rem 0 .5rem; }}
 .stApp [data-testid="stCaptionContainer"], .stApp [data-testid="stCaptionContainer"] *,
 .stApp [data-testid="stMetricLabel"] * {{ color: var(--text-muted); }}
 .stApp [data-testid="stExpander"] details {{ border-color: var(--border); }}
@@ -336,7 +339,7 @@ def render_source(text: str) -> None:
 
 def render_bar_chart(
     labels: list[str], values: list[float], *, x_title: str, y_title: str, texts: list[str],
-    key: str, horizontal: bool = False,
+    key: str, horizontal: bool = False, height: int = 320,
 ) -> None:
     """Modelo único dos gráficos: uma série, uma cor e valores escritos nas barras."""
     colors = get_colors(st.session_state.get("theme", "dark"))
@@ -351,7 +354,7 @@ def render_bar_chart(
     value_axis = dict(gridcolor=colors["border"], zeroline=False, rangemode="tozero")
     name_axis = dict(type="category", showgrid=False)
     fig.update_layout(
-        height=320, bargap=0.25, margin=dict(l=8, r=32, t=24, b=8), showlegend=False,
+        height=height, bargap=0.25, separators=tr(",.", ".,"), margin=dict(l=8, r=32, t=24, b=8), showlegend=False,
         paper_bgcolor=colors["bg"], plot_bgcolor=colors["bg"],
         font=dict(color=colors["text"], size=13),
         xaxis={**(value_axis if horizontal else name_axis), "title": x_title, "automargin": True},

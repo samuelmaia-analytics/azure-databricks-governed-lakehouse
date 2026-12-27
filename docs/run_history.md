@@ -56,6 +56,18 @@ runs = spark.read.format("delta").load(history_path(RuntimeConfig.from_env()))
 runs.orderBy("started_at", ascending=False).drop("details").show(truncate=False)
 ```
 
+## No dashboard
+
+A página **Execuções** mostra cinco execuções reais do pipeline com dados sintéticos, duas delas
+recusadas de propósito. Ela lê `app/data/pipeline_runs.json`, exportado da tabela, e não abre o
+Spark. Para gravar outra sequência, em cerca de dois minutos:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.demo_runs
+```
+
+O comando usa uma pasta temporária e só altera esse arquivo.
+
 ## Limites
 
 - Uma execução encerrada à força, por exemplo ao fechar o terminal, não deixa linha.

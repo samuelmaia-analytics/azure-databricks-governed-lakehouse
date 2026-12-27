@@ -18,6 +18,7 @@ PAGES = {
     "catalogo_dados": f"{STREAMLIT_URL}/?p=03_catalogo_dados",
     "qualidade_dados": f"{STREAMLIT_URL}/?p=04_qualidade_dados",
     "publication_gate": f"{STREAMLIT_URL}/?p=06_publication_gate",
+    "execucoes": f"{STREAMLIT_URL}/?p=07_execucoes",
     "sobre": f"{STREAMLIT_URL}/?p=05_sobre",
 }
 
@@ -77,6 +78,7 @@ MENU = {
     "Executive Overview": "/visao_executiva",
     "Quality": "/qualidade_dados",
     "Publication Gate": "/publication_gate",
+    "Runs": "/execucoes",
     "Architecture": "/arquitetura_lakehouse",
     "Catalog": "/catalogo_dados",
     "About": "/sobre",
@@ -95,6 +97,15 @@ def choose(page, label, option):
 
 def background(page):
     return page.get_by_test_id("stApp").evaluate("node => getComputedStyle(node).backgroundColor")
+
+
+class TestRuns:
+    def test_choosing_a_refused_run_explains_it(self, page):
+        page.goto(PAGES["execucoes"])
+        page.get_by_test_id("stMain").get_by_label("Execução").click()
+        page.get_by_role("option", name="2 · Recusada").click()
+        page.get_by_role("heading", name="Por que o Gate recusou?").wait_for()
+        assert page.get_by_role("row", name="Hora entre 0 e 23").count() == 1
 
 
 class TestNavigation:
@@ -121,9 +132,9 @@ class TestNavigation:
             assert menu.get_by_role("link", name="Home").is_visible(), f"{name} perdeu o idioma"
 
     def test_home_links_open_in_same_tab(self, page):
-        for index in range(4):
+        for index in range(5):
             page.goto(STREAMLIT_URL)
-            page.get_by_test_id("stPageLink-NavLink").nth(3).wait_for()
+            page.get_by_test_id("stPageLink-NavLink").nth(4).wait_for()
             page.get_by_test_id("stPageLink-NavLink").nth(index).click()
             page.wait_for_url(lambda url: url.rstrip("/") != STREAMLIT_URL)
             assert len(page.context.pages) == 1

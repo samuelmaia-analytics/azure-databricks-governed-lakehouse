@@ -16,8 +16,11 @@ from app.design_system import (
     render_table,
     tr,
 )
+from app.presentation import format_number
+from app.services import azure_cost
 
-labels = get_labels(st.session_state.get("lang", "pt_BR"))
+lang = st.session_state.get("lang", "pt_BR")
+labels = get_labels(lang)
 
 render_page_intro(
     labels["nav_architecture"],
@@ -27,9 +30,9 @@ render_page_intro(
     ),
     tr(
         "As camadas já rodaram localmente e, com dados sintéticos, no Azure Databricks. "
-        "A operação contínua no Azure e a observabilidade integrada ainda são planos.",
+        "A operação contínua no Azure e os alertas ainda são planos.",
         "The layers have run locally and, with synthetic data, on Azure Databricks. "
-        "Continuous operation on Azure and integrated observability are still planned.",
+        "Continuous operation on Azure and alerts are still planned.",
     ),
 )
 
@@ -45,8 +48,10 @@ render_flow(
 )
 st.markdown(
     tr(
-        "Este dashboard não lê essas camadas: ele usa dados sintéticos gerados ao abrir.",
-        "This dashboard does not read these layers: it uses synthetic data generated on load.",
+        "Este dashboard não lê essas camadas. Ele gera dados sintéticos ao abrir e, em Execuções, "
+        "lê um registro gravado.",
+        "This dashboard does not read these layers. It generates synthetic data on load and, in Runs, "
+        "reads a saved record.",
     )
 )
 
@@ -72,16 +77,60 @@ render_table(
             "src/pipelines/trace.py",
         ],
         [
+            tr("Histórico das execuções, com duração e falhas", "Run history, with duration and failures"),
+            done,
+            "src/pipelines/history.py",
+        ],
+        [
             tr("Operação contínua no Azure Databricks", "Continuous operation on Azure Databricks"),
             planned,
             tr("Hoje: execução manual, sem agendamento nem volume real", "Today: manual run, no schedule or real volume"),
         ],
         [
-            tr("Observabilidade integrada", "Integrated observability"),
+            tr("Alertas e histórico da Serving", "Alerts and Serving history"),
             planned,
-            tr("Hoje: metadados, lineage e auditoria local", "Today: metadata, lineage and local audit"),
+            tr("Hoje: o histórico cobre da Bronze à Gold", "Today: the history covers Bronze to Gold"),
         ],
     ],
+)
+
+st.header(
+    tr("Quanto custaria manter agendado no Azure?", "What would scheduling on Azure cost?"),
+    anchor=False,
+)
+
+
+def dollars(value: float) -> str:
+    return f"US$ {format_number(value, lang, 2)}"
+
+
+render_table(
+    [tr("Parte", "Part"), tr("Por mês", "Per month"), tr("Quando é cobrado", "When it is charged")],
+    [
+        [
+            tr("Máquina e Databricks", "Machine and Databricks"),
+            dollars(azure_cost.compute_month()),
+            tr("Só enquanto o Job roda", "Only while the Job runs"),
+        ],
+        [
+            tr("Rede do workspace", "Workspace networking"),
+            dollars(azure_cost.network_month()),
+            tr("O tempo todo, mesmo sem execução", "All the time, even with no runs"),
+        ],
+        [
+            tr("Total estimado", "Estimated total"),
+            dollars(azure_cost.total_month()),
+            tr("Com uma execução de 13 minutos por dia", "With one 13-minute run a day"),
+        ],
+    ],
+)
+st.caption(
+    tr(
+        "Estimativa com preços públicos de East US em 27/12/2026, sem impostos, armazenamento, disco "
+        "e tráfego. Usa o tempo do teste com dados sintéticos; um volume maior aumenta a parte da máquina.",
+        "Estimate with public East US prices on 12/27/2026, excluding taxes, storage, disk and traffic. "
+        "It uses the time of the synthetic data test; more volume increases the machine part.",
+    )
 )
 
 with st.expander(tr("Ver as escolhas técnicas", "See the technical choices")):
