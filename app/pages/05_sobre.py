@@ -1,313 +1,140 @@
-"""Sobre o Projeto - Informações Institucionais e Contexto."""
+"""Sobre: contexto, decisões, limitações e contato."""
 
-
-import sys
 import os
+import sys
 
 if os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")) not in sys.path:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 
 import streamlit as st
 
-from app.design_system import (
-    apply_global_styles,
-    get_labels,
-    render_divider,
-    render_footer,
-    render_header,
-    render_sidebar,
+from app.design_system import get_labels, render_page_intro, render_source, tr
+from app.presentation import format_number
+from src.demo_data import generate_demo_aggregates
+
+lang = st.session_state.get("lang", "pt_BR")
+labels = get_labels(lang)
+
+
+@st.cache_resource
+def get_totals():
+    demo = generate_demo_aggregates()
+    departments = {product["department_id"] for product in demo["products_snapshot"]}
+    return demo["gold_summary"], len(departments)
+
+
+def number(value: float) -> str:
+    return format_number(value, lang)
+
+
+summary, departments = get_totals()
+
+render_page_intro(
+    labels["nav_about"],
+    tr(
+        "Explica por que o projeto existe, o que foi decidido e quais são os limites.",
+        "Explains why the project exists, what was decided and what its limits are.",
+    ),
+    tr(
+        "É um projeto de portfólio, validado localmente. A execução no Azure Databricks e a "
+        "hospedagem pública ainda não foram validadas.",
+        "This is a portfolio project, validated locally. Execution on Azure Databricks and public "
+        "hosting have not been validated yet.",
+    ),
 )
 
-# ============================================================================
-# CONTEUDO PRINCIPAL
-# ============================================================================
-
-labels = get_labels(st.session_state.get("lang", "pt_BR"))
-
-apply_global_styles()
-render_sidebar(active="sobre")
-
-render_header(
-    "Sobre o Projeto",
-    "Arquitetura, contexto técnico, stack e decisões de engenharia",
-    labels=labels
+st.header(tr("Contexto", "Context"), anchor=False)
+st.markdown(
+    tr(
+        """
+Agregados chegam a relatórios sem que se saiba se foram verificados, de onde vieram e por que foram
+liberados. O projeto trata esse problema com um pipeline em camadas e um ponto de decisão antes da
+publicação, usando a base pública do Instacart como caso.
+""",
+        """
+Aggregates reach reports without anyone knowing whether they were checked, where they came from and
+why they were released. The project addresses this with a layered pipeline and a decision point
+before publication, using the public Instacart dataset as the case.
+""",
+    )
 )
 
-st.markdown("---")
+st.header(tr("Dados usados", "Data used"), anchor=False)
+st.markdown(
+    tr(
+        f"""
+**Neste dashboard**, dados sintéticos, sempre iguais e sem dados pessoais:
+- {number(summary["total_orders"])} pedidos com itens
+- {number(summary["total_users"])} usuários distintos
+- {number(summary["total_items"])} itens em pedidos
+- {number(summary["total_products"])} produtos no catálogo
+- {number(departments)} departamentos
 
-# ========== SEÇÃO 1: OBJETIVO ==========
-st.markdown("### 🎯 Objetivo")
+**Na execução local, fora deste dashboard**, a base do Instacart: 3.421.083 pedidos e 33.819.106
+itens. Os resultados estão no README.
+""",
+        f"""
+**In this dashboard**, synthetic data, always the same and with no personal data:
+- {number(summary["total_orders"])} orders with items
+- {number(summary["total_users"])} distinct users
+- {number(summary["total_items"])} items in orders
+- {number(summary["total_products"])} products in the catalog
+- {number(departments)} departments
 
-st.markdown("""
-**Azure Databricks Governed Lakehouse** demonstra uma plataforma analítica com
-arquitetura Medallion, Publication Gate e validação automática da qualidade dos dados.
+**In the local run, outside this dashboard**, the Instacart dataset: 3,421,083 orders and 33,819,106
+items. The results are in the README.
+""",
+    )
+)
 
-Projeto de demonstração, validado localmente. A execução no Azure Databricks ainda não foi
-validada. Os controles abordam:
-- Governança de dados explícita
-- Rastreabilidade de artefatos
-- Qualidade verificada por regras e checks
-- Autorização de consumo por artefato
-- Registro das decisões de publicação
-""")
+decisions, limits = st.columns(2, gap="large")
+with decisions:
+    st.header(tr("Decisões", "Decisions"), anchor=False)
+    st.markdown(
+        tr(
+            """
+- **Gate antes da Silver:** uma falha impede a publicação de todos os conjuntos.
+- **Motivo registrado:** cada decisão guarda por que foi tomada.
+- **Integridade por SHA-256:** um agregado alterado depois da publicação é recusado.
+- **Dados sintéticos na tela:** qualquer pessoa pode abrir o projeto sem a base original.
+""",
+            """
+- **Gate before Silver:** one failure stops the publication of every dataset.
+- **Recorded reason:** each decision keeps why it was made.
+- **SHA-256 integrity:** an aggregate changed after publication is refused.
+- **Synthetic data on screen:** anyone can open the project without the original dataset.
+""",
+        )
+    )
+with limits:
+    st.header(tr("Limitações", "Limitations"), anchor=False)
+    st.markdown(
+        tr(
+            """
+- O pipeline ainda não rodou no Azure Databricks.
+- O dashboard não mostra os resultados da base real.
+- O lineage entre as camadas é parcial.
+- Não há transação única para as quatro tabelas da Gold.
+""",
+            """
+- The pipeline has not run on Azure Databricks yet.
+- The dashboard does not show results from the real dataset.
+- Lineage across layers is partial.
+- There is no single transaction for the four Gold tables.
+""",
+        )
+    )
 
-render_divider()
+st.header(tr("Contato", "Contact"), anchor=False)
+st.markdown(
+    "Samuel Maia: [GitHub](https://github.com/samuelmaia-analytics) · "
+    f"[{tr('Portfólio', 'Portfolio')}](https://www.samuelmaia-analytics.com.br) · "
+    "[LinkedIn](https://www.linkedin.com/in/samuelmaia-analytics/)"
+)
 
-# ========== SEÇÃO 2: PROBLEMA DE NEGÓCIO ==========
-st.markdown("### 📌 Problema de Negócio")
-
-col1, col2 = st.columns([1, 1])
-
-with col1:
-    st.markdown("""
-    **Desafios Corporativos**
-
-    - ❌ Dados compartilhados sem controle de qualidade
-    - ❌ Falta de rastreabilidade sobre quem publica o quê
-    - ❌ Sem forma de validar integridade de agregados
-    - ❌ Acesso irrestrito a artefatos críticos
-    - ❌ Nenhuma garantia de reprodutibilidade
-    """)
-
-with col2:
-    st.markdown("""
-    **Solução Implementada**
-
-    - ✅ Publication Gate aprova toda publicação
-    - ✅ Manifesto SHA-256 valida integridade
-    - ✅ 35 regras de linha e 14 checks de dataset, no total
-    - ✅ Acesso autorizado por artefato
-    - ✅ Demonstração reproduzível (seed=42)
-    """)
-
-render_divider()
-
-# ========== SEÇÃO 3: ARQUITETURA MEDALLION ==========
-st.markdown("### 🏗️ Arquitetura Medallion")
-
-st.markdown("""
-```
-FONTE → BRONZE → SILVER → GOLD → SERVING → ANALYTICS
-  ↓        ↓        ↓       ↓       ↓          ↓
-Raw      Ingest  Quality  Agg   DuckDB   Streamlit
-Data     Schema  Engine   Gate   Parquet   Web UI
-```
-
-**Bronze (Raw)**
-- Ingestão de dados brutos em Parquet + Delta
-- Schema validation obrigatória
-- Isolamento: Demo e Real separados
-
-**Silver (Refined)**
-- Dados limpos, transformados, enriquecidos
-- Data Quality Engine com regras de linha e checks por dataset
-- Publication Gate: aprova ou bloqueia
-- Estados: APPROVED, NEEDS_REVIEW, BLOCKED
-
-**Gold (Aggregated)**
-- Métricas analíticas prontas para consumo
-- Reconciliação de chaves e totais antes da escrita
-- Transação Delta por tabela
-
-**Serving (Governed)**
-- DuckDB em memória + Parquet no disco
-- Acesso via AnalyticsDataService
-- Aprovação e validação de integridade (SHA-256) por agregado
-- Sem SparkSession na camada de apresentação
-
-**Analytics (UI)**
-- Streamlit: interface web interativa
-- Português brasileiro integral
-- Temas claro e escuro
-""")
-
-render_divider()
-
-# ========== SEÇÃO 4: CONTROLES DE GOVERNANÇA ==========
-st.markdown("### 🔐 Controles Implementados")
-
-col1, col2 = st.columns([1, 1])
-
-with col1:
-    st.markdown("""
-    **Data Quality**
-    - Validação de tipos
-    - Verificação de nulos
-    - Intervalo de valores
-    - Integridade referencial
-    - Duplicidade de chaves
-
-    **Rastreabilidade**
-    - Data de ingestão e de publicação
-    - Auditoria local das publicações
-    - Versão de artefatos
-    - Origem dos dados
-    """)
-
-with col2:
-    st.markdown("""
-    **Autorização**
-    - SHA-256 de agregados
-    - Validação de manifesto
-    - Publication Gate explícito
-    - Quarentena de bloqueados
-    - Sem cache inválido
-
-    **Idempotência**
-    - Reexecução sem acumular duplicações
-    - Transação Delta por tabela
-    - Sem atomicidade entre tabelas
-    - Demonstração com seed fixa
-    """)
-
-render_divider()
-
-# ========== SEÇÃO 5: DADOS ==========
-st.markdown("### 📊 Dados Utilizados")
-
-st.markdown("""
-**Neste dashboard**: dados sintéticos inspirados no Instacart
-- 497 pedidos com itens
-- 60 usuários distintos
-- 13.450 itens em pedidos
-- 20 produtos no catálogo
-- 8 departamentos
-
-**Execução local histórica, fora deste dashboard**: Instacart Market Basket Analysis
-- 3.421.083 pedidos
-- 33.819.106 ocorrências de produtos em pedidos
-- Resultados e limites descritos no README
-
-**Determinismo**
-- Seed fixa: 42
-- Mesmos resultados entre execuções
-
-**Isolamento**
-- Dashboard sem dependência do dataset real
-- Demonstração sem dados pessoais
-""")
-
-render_divider()
-
-# ========== SEÇÃO 6: STACK TECNOLÓGICO ==========
-st.markdown("### 🛠️ Stack Tecnológico")
-
-st.markdown("""
-| Camada | Tecnologia | Descrição |
-|--------|-----------|----------|
-| **Orquestração** | Apache Spark 3.5.7, Delta Lake 3.3.2 | Processamento distribuído, ACID |
-| **Qualidade** | Custom Data Quality Engine | Regras de linha e checks por dataset |
-| **Governança** | Manifest + Publication Gate | Autorização de publicação |
-| **Analytics** | DuckDB 1.0+, Parquet | Consultas rápidas, sem Spark |
-| **UI** | Streamlit 1.39.0, Plotly | Interface web interativa |
-| **Testes** | pytest 8.4.2, AppTest | Executado no CI |
-| **Interface** | Playwright | Teste básico das páginas no CI; demais executados localmente |
-| **Linting** | Ruff 0.13.0 | Executado no CI |
-| **Linguagem** | Python 3.11+ | Type hints, SOLID |
-""")
-
-render_divider()
-
-# ========== SEÇÃO 7: DECISÕES ARQUITETURAIS ==========
-st.markdown("### 🎓 Decisões Arquiteturais")
-
-st.markdown("""
-**Medallion vs Data Mesh**
-- Escolha: Medallion por clareza e escalabilidade imediata
-- Fundação para evolução futura a Data Mesh
-
-**Serving Layer com DuckDB**
-- Decisão: Remover SparkSession da UI
-- Benefício: Reduz latência, economiza recursos
-
-**Publication Gate Customizado**
-- Decisão: Não usar ferramentas third-party
-- Benefício: Regras explícitas e decisões registradas
-
-**Dados Sintéticos Determinísticos**
-- Decisão: Seed fixa (42)
-- Benefício: Reprodutibilidade, sem expor dados reais
-
-**Design System Corporativo**
-- Decisão: Paleta única, componentes reutilizáveis
-- Benefício: Consistência visual, manutenibilidade
-""")
-
-render_divider()
-
-# ========== SEÇÃO 8: QUALIDADE E TESTES ==========
-st.markdown("### ✅ Verificações do Projeto")
-
-col1, col2, col3, col4 = st.columns(4)
-
-with col1:
-    st.metric("Testes", "pytest")
-    st.caption("Executado no CI")
-
-with col2:
-    st.metric("Linting", "Ruff")
-    st.caption("Executado no CI")
-
-with col3:
-    st.metric("Interface", "Playwright")
-    st.caption("Teste básico no CI; demais executados localmente")
-
-with col4:
-    st.metric("Databricks", "Pendente")
-    st.caption("Execução ainda não validada")
-
-render_divider()
-
-# ========== SEÇÃO 9: SITUAÇÃO ATUAL ==========
-st.markdown("### 🚀 Situação Atual")
-
-col1, col2 = st.columns([1, 1])
-
-with col1:
-    st.markdown("""
-    **Dashboard de demonstração**
-    - ✅ Dados sintéticos, sem dados pessoais
-    - ✅ Abre sem credenciais
-    - ✅ Executado localmente
-    - ⏳ Hospedagem pública não validada
-    """)
-
-with col2:
-    st.markdown("""
-    **Pipeline**
-    - ✅ Publication Gate antes da Silver
-    - ✅ Auditoria local das publicações
-    - ⏳ Execução no Azure Databricks
-    - ⏳ Lineage integrado entre camadas
-    """)
-
-render_divider()
-
-# ========== SEÇÃO 10: AUTOR ==========
-st.markdown("### 👤 Autor")
-
-st.markdown("""
-**Samuel Maia**
-
-*Data & AI Engineer | Azure Solutions Architect*
-
-Especialização em:
-- Engenharia de Dados: PySpark, Delta Lake, Arquitetura Medallion
-- Analytics Engineering: Modelagem dimensional, SCD, Data Vault
-- Azure: RBAC, ADLS, Databricks, Synapse, Entra ID
-- Microsoft Fabric: OneLake, Lakehouse, Direct Lake
-- IA Generativa: LLMs, Embeddings, RAG, Agentes
-- DevSecOps: GitHub, Actions, CI/CD, SAST/DAST
-- Governança: Publication Gate, integridade por SHA-256 e quarentena
-
-Repositórios e Links:
-- 🌐 GitHub: https://github.com/samuelmaia-analytics
-- 📄 Portfólio: https://www.samuelmaia-analytics.com.br
-- 💼 LinkedIn: (seu LinkedIn)
-""")
-
-render_divider()
-
-# ========== FOOTER ==========
-render_footer(labels)
-
+render_source(
+    tr(
+        "Origem: gerador da demonstração (seed 42) e README do repositório.",
+        "Source: demo generator (seed 42) and repository README.",
+    )
+)

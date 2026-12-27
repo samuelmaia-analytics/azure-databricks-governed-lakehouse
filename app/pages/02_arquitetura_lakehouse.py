@@ -1,4 +1,4 @@
-"""Arquitetura Lakehouse - Visão da Medalha."""
+"""Arquitetura: fluxo dos dados e o que está implementado ou planejado."""
 
 import os
 import sys
@@ -9,164 +9,105 @@ if os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")) not in sys.
 import streamlit as st
 
 from app.design_system import (
-    apply_global_styles,
     get_labels,
-    render_dark_table,
-    render_divider,
-    render_footer,
-    render_header,
-    render_kpi_card,
-    render_medallion_diagram,
-    render_sidebar,
+    render_flow,
+    render_page_intro,
+    render_source,
+    render_table,
+    tr,
 )
-
-
-# ============================================================================
-# CONTEÚDO PRINCIPAL
-# ============================================================================
 
 labels = get_labels(st.session_state.get("lang", "pt_BR"))
 
-apply_global_styles()
-render_sidebar(active="arquitetura")
-
-render_header(
-    "Arquitetura Lakehouse",
-    "Medalha de Dados com Publication Gate e Governança Integral",
-    labels=labels
+render_page_intro(
+    labels["nav_architecture"],
+    tr(
+        "Mostra como o dado passa pelas camadas e o que já existe no repositório.",
+        "Shows how data moves through the layers and what already exists in the repository.",
+    ),
+    tr(
+        "As camadas estão implementadas e já rodaram localmente. "
+        "A execução no Azure Databricks e o lineage integrado ainda são planos.",
+        "The layers are implemented and have run locally. "
+        "Execution on Azure Databricks and integrated lineage are still planned.",
+    ),
 )
 
-st.markdown("---")
-
-render_divider()
-
-st.markdown(f"### {labels.get('medallion_diagram', 'Diagrama Medallion')}")
-render_medallion_diagram()
-
-render_divider()
-
-st.markdown(f"### {labels.get('key_components', 'Componentes principais')}")
-col1, col2 = st.columns(2)
-with col1:
-    render_kpi_card(title="Bronze", value="PySpark + Delta", icon="layers",
-                    delta_text="Ingestão e contratos")
-    render_kpi_card(title="Silver", value="Data Quality", icon="quality",
-                    delta_text="Qualidade e Publication Gate")
-with col2:
-    render_kpi_card(title="Gold", value="PySpark SQL", icon="layers",
-                    delta_text="Agregados analíticos")
-    render_kpi_card(title="Serving", value="DuckDB + Parquet", icon="gate",
-                    delta_text="Serving governado")
-
-render_divider()
-
-st.markdown(f"### {labels.get('governance_controls', 'Controles de governança')}")
-render_dark_table(
-    ["Controle", "Função", "Status"],
+st.header(tr("Qual é o caminho do dado?", "What path does the data take?"), anchor=False)
+render_flow(
     [
-        ["Quarantine", "Dados inválidos", "Implementado"],
-        ["Publication Gate", "Autorização de consumo", "Implementado"],
-        ["Revisão", "Bloqueio até aprovação", "Implementado"],
-        ["Quality Engine", "Regras de validação", "Implementado"],
-        ["Lineage", "Origem e lote na Bronze; decisão na Silver", "Parcial"],
-        ["Audit Trail", "Auditoria local das publicações", "Implementado"],
+        ("Bronze", tr("PySpark e Delta. Dado bruto, com origem e lote.", "PySpark and Delta. Raw data with source and batch."), False),
+        ("Publication Gate", tr("Regras e checks. Aprova, pede revisão ou bloqueia.", "Rules and checks. Approves, asks for review or blocks."), True),
+        ("Silver", tr("Delta. Só conjuntos aprovados.", "Delta. Approved datasets only."), False),
+        ("Gold", tr("Delta. Fatos e dimensões com chave única.", "Delta. Facts and dimensions with unique keys."), False),
+        ("Serving", tr("Parquet e DuckDB. Agregados conferidos por SHA-256.", "Parquet and DuckDB. Aggregates verified by SHA-256."), False),
+    ]
+)
+st.markdown(
+    tr(
+        "Este dashboard não lê essas camadas: ele usa dados sintéticos gerados ao abrir.",
+        "This dashboard does not read these layers: it uses synthetic data generated on load.",
+    )
+)
+
+done = ("ok", tr("Implementado", "Implemented"))
+planned = ("warn", tr("Planejado", "Planned"))
+st.header(tr("O que existe e o que é plano?", "What exists and what is planned?"), anchor=False)
+render_table(
+    [tr("Parte", "Part"), tr("Situação", "Status"), tr("Onde ver", "Where to look")],
+    [
+        [tr("Ingestão Bronze com origem e lote", "Bronze ingestion with source and batch"), done, "src/bronze"],
+        [tr("35 regras de linha e 14 checks de conjunto", "35 row rules and 14 dataset checks"), done, "src/quality"],
+        [tr("Publication Gate e quarentena", "Publication Gate and quarantine"), done, "src/pipelines/stages.py"],
+        [tr("Gold com totais reconciliados", "Gold with reconciled totals"), done, "src/gold"],
+        [tr("Leitura de agregados com SHA-256", "Aggregate reads with SHA-256"), done, "src/serving_layer.py"],
+        [
+            tr("Execução no Azure Databricks", "Execution on Azure Databricks"),
+            planned,
+            tr("Caminhos e configuração prontos, sem execução validada", "Paths and settings are ready, no validated run"),
+        ],
+        [
+            tr("Lineage integrado entre camadas", "Integrated lineage across layers"),
+            planned,
+            tr("Hoje: origem e lote na Bronze, decisão na Silver", "Today: source and batch in Bronze, decision in Silver"),
+        ],
+        [
+            tr("Observabilidade integrada", "Integrated observability"),
+            planned,
+            tr("Hoje: metadados e auditoria local", "Today: metadata and local audit"),
+        ],
     ],
 )
 
-st.markdown("""
-### Componentes Principais
+with st.expander(tr("Ver as escolhas técnicas", "See the technical choices")):
+    st.markdown(
+        tr(
+            """
+**Por que o Gate fica antes da Silver?** Assim, um conjunto com falha não chega às camadas de
+consumo. O custo é que uma falha interrompe a publicação de todos os conjuntos.
 
-**1. Ingestão (Bronze)**
-- Dados brutos ingeridos sem transformação
-- Formato: Parquet + Delta Transaction Log
-- Validação: Schemas, tipos, contratos
-- Isolamento: Demo e Real separados
+**Por que DuckDB no consumo?** O dashboard lê agregados prontos sem abrir uma sessão Spark.
+Consultas livres sobre a Gold continuam no Spark.
 
-**2. Transformação (Silver)**
-- Dados limpos, transformados e enriquecidos
-- Data Quality Engine com regras de linha e checks por dataset
-- Publication Gate: Autorização de consumo
-- Estados: APPROVED, NEEDS_REVIEW, BLOCKED
+**Qual é o limite das transações?** Cada tabela Delta tem sua própria transação. Não há uma
+transação única para as quatro tabelas da Gold.
+""",
+            """
+**Why does the Gate come before Silver?** A dataset with failures does not reach the consumption
+layers. The cost is that one failure stops the publication of every dataset.
 
-**3. Agregação (Gold)**
-- Agregados analíticos prontos para consumo
-- Governança: Manifesto com SHA-256
-- Versionamento semântico (1.0.0, 1.0.1 etc.)
-- Transação Delta por tabela
+**Why DuckDB for consumption?** The dashboard reads ready-made aggregates without opening a Spark
+session. Free queries over Gold stay in Spark.
 
-**4. Serving (Governado)**
-- Storage: DuckDB em memória + Parquet
-- Acesso: Via AnalyticsDataService
-- Segurança: Validação de integridade
-- UI: Streamlit sem SparkSession
-""")
+**What is the transaction limit?** Each Delta table has its own transaction. There is no single
+transaction across the four Gold tables.
+""",
+        )
+    )
 
-render_divider()
-
-# Controles
-st.markdown("""
-### Controles de Governança
-
-| Controle | Função | Status |
-|----------|--------|--------|
-| **Quarantine** | Dados Inválidos | Implementado |
-| **Publication Gate** | Autorização de Consumo | Implementado |
-| **Revisão** | Bloqueio até aprovação | Implementado |
-| **Quality Engine** | Regras de linha e checks por dataset | Implementado |
-| **Lineage** | Origem e lote na Bronze; decisão na Silver | Parcial |
-| **Audit Trail** | Auditoria local das publicações | Implementado |
-
-**Lineage parcial:** a Bronze grava arquivo de origem, lote e data de ingestão. A Silver grava
-data, status e motivo da publicação. O lineage integrado entre as camadas está planejado.
-
-**Dados:** a arquitetura descreve o pipeline do repositório, executado localmente com o Instacart.
-Este dashboard exibe apenas dados sintéticos.
-""")
-
-render_divider()
-
-# Stack
-st.markdown("""
-### Stack Tecnológico
-
-| Camada | Tecnologia | Propósito |
-|--------|-----------|----------|
-| **Ingestão** | PySpark + Delta | Raw data, schema validation |
-| **Transformação** | PySpark + Data Quality | Data cleaning, quality checks |
-| **Agregação** | PySpark SQL | Business metrics, KPIs |
-| **Serving** | DuckDB + Parquet | Analytics-ready, Spark-free |
-| **Apresentação** | Streamlit | Web UI, interativa |
-| **Governança** | Custom (Manifest + Gate) | Authorization, integrity |
-""")
-
-render_divider()
-
-# Decisões técnicas
-st.markdown("""
-### Decisões Técnicas Importantes
-
-**Por que DuckDB no Serving Layer?**
-- Sem dependência de SparkSession
-- Desempenho otimizado para analytics
-- In-memory com persistência em Parquet
-- Ideal para dashboards web leves
-
-**Por que Publication Gate?**
-- Autorizar ou bloquear consumo de dados
-- Verificar a qualidade antes da publicação
-- Rastreabilidade de autorizações
-- Registro do motivo de cada decisão
-
-**Por que exigir revisão?**
-- Impedir a publicação após uma decisão NEEDS_REVIEW
-- Preservar evidências para investigar antes de reprocessar
-
-**Por que Determinismo (seed=42)?**
-- Mesmos dados a cada geração
-- Dados de demo consistentes
-- Facilita testes automatizados
-- Validação de pipelines confiável
-""")
-
-render_divider()
-render_footer(labels)
+render_source(
+    tr(
+        "Origem: código do repositório e README. A execução local usou o Instacart, fora deste dashboard.",
+        "Source: repository code and README. The local run used Instacart data, outside this dashboard.",
+    )
+)

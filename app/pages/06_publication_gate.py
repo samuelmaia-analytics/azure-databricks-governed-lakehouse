@@ -1,10 +1,7 @@
-﻿"""Publication Gate - Governança de artefatos publicados."""
-
-from __future__ import annotations
+"""Publication Gate: decisão, motivo e consequência para cada conjunto."""
 
 import os
 import sys
-from datetime import datetime
 
 if os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")) not in sys.path:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
@@ -12,187 +9,201 @@ if os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")) not in sys.
 import streamlit as st
 
 from app.design_system import (
-    apply_global_styles,
     get_labels,
-    render_dark_table,
-    render_divider,
-    render_footer,
-    render_header,
-    render_kpi_card,
-    render_section_title,
-    render_sidebar,
-    status_badge,
+    render_metrics,
+    render_page_intro,
+    render_source,
+    render_table,
+    tr,
+)
+from app.presentation import (
+    DATASETS,
+    format_number,
+    gate_reason,
+    localized,
+    publication_status,
 )
 from app.services.analytics_service import AnalyticsDataService
+from app.services.demo_quality import demo_datasets, evaluate_quality, simulate_failures
+from src.quality.publication_gate import DEFAULT_POLICY
+
+lang = st.session_state.get("lang", "pt_BR")
+labels = get_labels(lang)
 
 
-def _parse_dt(value) -> datetime | None:
-    if value is None:
-        return None
-    if isinstance(value, datetime):
-        return value
-    if isinstance(value, str):
-        # formatos tolerados: ISO, ou strings já legíveis
-        try:
-            return datetime.fromisoformat(value.replace('Z', '+00:00'))
-        except Exception:
-            return None
-    return None
+@st.cache_resource
+def get_decisions():
+    datasets = demo_datasets()
+    return evaluate_quality(datasets).decisions, simulate_failures(datasets)
 
 
-labels = get_labels(st.session_state.get("lang", "pt_BR"))
+@st.cache_resource
+def get_analytics_service():
+    return AnalyticsDataService(use_demo=True)
 
-apply_global_styles()
-render_sidebar(active="gate")
 
-service = AnalyticsDataService(use_demo=True)
+def number(value: float, decimals: int = 0) -> str:
+    return format_number(value, lang, decimals)
 
-manifests = service.get_manifests_all()
-blocked = service.get_blocked_artifacts()
 
-updated_at = None
-for m in manifests or []:
-    dt = _parse_dt(m.get("created_at"))
-    if dt and (updated_at is None or dt > updated_at):
-        updated_at = dt
-
-render_header(
-    labels.get("publication_gate", "Publication Gate"),
-    labels.get("publication_gate_subtitle", "Autorização e integridade de artefatos governados"),
-    labels=labels,
-    data_updated_at=updated_at,
-)
-
-render_section_title(
-    labels.get("artifacts", "Artefatos"),
-    labels.get("artifacts_subtitle", "Manifests, bloqueios e autorização de consumo"),
-)
-
-col1, col2, col3, col4 = st.columns(4)
-with col1:
-    render_kpi_card(title=labels.get("total_artifacts", "Total"),
-                    value=str(len(manifests or [])), icon="catalog", delta_text="")
-with col2:
-    render_kpi_card(title=labels.get("blocked", "Bloqueados"),
-                    value=str(len(blocked or [])), icon="gate", delta_text="")
-with col3:
-    is_authorized, summary, reason = service.get_governed_summary()
-    render_kpi_card(title=labels.get("access", "Acesso"),
-                    value="Autorizado" if is_authorized else "Bloqueado",
-                    icon="gate", delta_text="")
-with col4:
-    render_kpi_card(title=labels.get("integrity", "Integridade"),
-                    value="SHA-256", icon="quality", delta_text="")
-
-render_divider()
-
-st.markdown(f"### {labels.get('manifests', 'Manifests de artefatos')}")
-
-if not manifests:
-    st.info(labels.get("no_manifests", "Nenhum manifesto registrado."))
-else:
-    rows = []
-    for m in manifests:
-        pub = str(m.get("publication_status", ""))
-        if pub == "APPROVED":
-            badge = "APPROVED"
-        elif pub == "BLOCKED":
-            badge = "BLOCKED"
-        else:
-            badge = "NEEDS_REVIEW"
-
-        sha = str(m.get("sha256", ""))
-        sha_short = (sha[:16] + "…") if sha else ""
-        rows.append(
-            [
-                str(m.get("artifact_id", "")),
-                str(m.get("artifact_type", "")),
-                f"v{m.get('version', '')}",
-                str(m.get("source", "")),
-                badge,
-                sha_short,
-            ]
+def consequence(decision) -> str:
+    if decision.status.value == "APPROVED":
+        return tr("Pode seguir para a Silver", "Can move on to Silver")
+    if decision.invalid_rows:
+        return tr(
+            "Nada é gravado na Silver; as linhas inválidas vão para a quarentena",
+            "Nothing is written to Silver; invalid rows go to quarantine",
         )
+    return tr("Nada é gravado na Silver", "Nothing is written to Silver")
 
-    render_dark_table(["Artefato", "Tipo", "Versão", "Origem", "Status", "SHA-256"], rows)
 
-    with st.expander(labels.get("details", "Detalhes"), expanded=False):
-        for m in manifests:
-            status = str(m.get("publication_status", "NEEDS_REVIEW"))
-            if status == "APPROVED":
-                pill = status_badge("success", status)
-            elif status == "BLOCKED":
-                pill = status_badge("danger", status)
-            else:
-                pill = status_badge("warning", status)
+decisions, simulated = get_decisions()
+approved = sum(decision.status.value == "APPROVED" for decision in decisions.values())
 
-            st.markdown(
-                f"<div class='ds-panel' style='display:flex;justify-content:space-between;align-items:center'>"
-                f"<div><strong>{m.get('artifact_id','')}</strong><div style='color:#B8C8DC;font-size:12px'>"
-                f"{m.get('artifact_type','')} • v{m.get('version','')} • {m.get('source','')}"
-                f"</div></div><div>{pill}</div></div>",
-                unsafe_allow_html=True,
-            )
-            if m.get("publication_reason"):
-                st.warning(f"{labels.get('reason','Razão')}: {m.get('publication_reason')}")
-            st.code(str(m.get("sha256", "")), language="text")
+render_page_intro(
+    labels["nav_gate"],
+    tr(
+        "Decide, a partir das verificações de qualidade, se um conjunto pode sair da Bronze para a Silver.",
+        "Uses the quality checks to decide whether a dataset can move from Bronze to Silver.",
+    ),
+    tr(
+        f"{approved} de {len(decisions)} conjuntos desta demonstração foram aprovados. "
+        "Se um deles não fosse, nenhum seria gravado na Silver.",
+        f"{approved} of {len(decisions)} datasets in this demo were approved. "
+        "If any of them were not, none would be written to Silver.",
+    ),
+)
 
-render_divider()
-
-st.markdown(f"### {labels.get('blocked_artifacts', 'Artefatos bloqueados')}")
-if not blocked:
-    st.success(labels.get("no_blocked", "Nenhum artefato bloqueado."))
-else:
-    rows = []
-    for b in blocked:
-        rows.append([
-            str(b.get("artifact_id", "")),
-            str(b.get("publication_reason", "")),
-            str(b.get("created_at", "")),
-        ])
-    render_dark_table(["Artefato", "Razão", "Bloqueado em"], rows)
-
-render_divider()
-
-st.markdown(f"### {labels.get('access_control', 'Controle de acesso')}")
-
-col_a, col_b = st.columns([1, 2])
-with col_a:
-    st.markdown(status_badge("success", "Autorizado") if is_authorized else status_badge("danger", "Bloqueado"), unsafe_allow_html=True)
-with col_b:
-    st.markdown(f"**{labels.get('reason','Razão')}**: {reason}")
-
-if is_authorized and isinstance(summary, dict):
-    st.markdown(f"#### {labels.get('authorized_metrics', 'Métricas autorizadas')}")
-    # A origem entrega a taxa como fração (0 a 1).
-    reorder_rate = f"{summary.get('reorder_rate', 0):.2%}"
-    if st.session_state.lang == "pt_BR":
-        reorder_rate = reorder_rate.replace(".", ",")
-    c1, c2, c3, c4 = st.columns(4)
-    with c1:
-        render_kpi_card(title=labels.get("orders", "Pedidos"),
-                        value=str(summary.get("total_orders", 0)), icon="catalog", delta_text="")
-    with c2:
-        render_kpi_card(title=labels.get("items", "Itens"),
-                        value=str(summary.get("total_items", 0)), icon="catalog", delta_text="")
-    with c3:
-        render_kpi_card(title=labels.get("reorder_rate", "Taxa de recompra"),
-                        value=reorder_rate, icon="quality", delta_text="")
-    with c4:
-        render_kpi_card(title=labels.get("users", "Usuários"),
-                        value=str(summary.get("total_users", 0)), icon="info", delta_text="")
-
-render_divider()
-
-with st.expander(labels.get("policy", "Política de publicação"), expanded=False):
-    render_dark_table(
-        ["Critério", "Descrição"],
+st.header(tr("O que o Gate decidiu?", "What did the Gate decide?"), anchor=False)
+columns = [tr("Decisão", "Decision"), tr("Motivo", "Reason"), tr("Consequência", "Consequence")]
+render_table(
+    [tr("Conjunto", "Dataset"), *columns],
+    [
         [
-            ["Integridade", "SHA-256 validado"],
-            ["Qualidade", "Regras e limiares do motor de qualidade"],
-            ["Completude", "Sem registros vazios críticos"],
-            ["Autorização", "APPROVED para consumo"],
+            localized(DATASETS[dataset], lang),
+            publication_status(decision.status.value, lang),
+            gate_reason(decision.reason, lang),
+            consequence(decision),
+        ]
+        for dataset, decision in decisions.items()
+    ],
+)
+
+st.header(tr("E se os dados tivessem falhas?", "What if the data had failures?"), anchor=False)
+st.markdown(
+    tr(
+        "Simulação: cada falha foi colocada em uma cópia dos dados, e a decisão veio da mesma função do pipeline.",
+        "Simulation: each failure was added to a copy of the data, and the decision came from the same pipeline function.",
+    )
+)
+scenarios = {
+    "one_invalid_hour": tr("1 pedido com hora 25", "1 order with hour 25"),
+    "ten_invalid_hours": tr("10 pedidos com hora 25", "10 orders with hour 25"),
+    "repeated_item": tr("1 produto repetido em um pedido", "1 product repeated in an order"),
+}
+render_table(
+    [tr("Falha simulada", "Simulated failure"), *columns],
+    [
+        [
+            text,
+            publication_status(simulated[name].status.value, lang),
+            gate_reason(simulated[name].reason, lang),
+            consequence(simulated[name]),
+        ]
+        for name, text in scenarios.items()
+    ],
+)
+
+with st.expander(tr("Ver os critérios da decisão", "See the decision criteria")):
+    limit = f"{number(DEFAULT_POLICY.max_error_rate * 100, 2)}%"
+    render_table(
+        [tr("Situação", "Condition"), columns[0]],
+        [
+            [
+                tr("Nenhuma falha e nenhum aviso", "No failures and no warnings"),
+                publication_status("APPROVED", lang),
+            ],
+            [
+                tr(
+                    f"Linhas com erro até {limit}, avisos ou conjunto vazio",
+                    f"Rows with errors up to {limit}, warnings or an empty dataset",
+                ),
+                publication_status("NEEDS_REVIEW", lang),
+            ],
+            [
+                tr(
+                    f"Linhas com erro acima de {limit}, chave repetida ou referência inexistente",
+                    f"Rows with errors above {limit}, duplicate key or missing reference",
+                ),
+                publication_status("BLOCKED", lang),
+            ],
         ],
     )
 
-render_footer(labels)
+service = get_analytics_service()
+authorized, summary, _ = service.get_governed_summary()
+altered_accepted, _, _ = service.governed_serving.get_artifact(
+    "gold_summary_demo", {**summary, "total_items": summary["total_items"] + 1}
+)
+
+st.header(
+    tr("O conteúdo publicado foi alterado?", "Was the published content changed?"), anchor=False
+)
+st.markdown(
+    tr(
+        "No consumo, um segundo controle compara o SHA-256 do conteúdo com o registrado na publicação.",
+        "At consumption, a second control compares the SHA-256 of the content with the one recorded at publication.",
+    )
+)
+
+
+def access(accepted: bool) -> tuple[str, str]:
+    if accepted:
+        return "ok", tr("Liberado", "Released")
+    return "error", tr("Recusado", "Refused")
+
+
+render_table(
+    [tr("Conteúdo", "Content"), tr("Acesso", "Access")],
+    [
+        [tr("Resumo publicado, sem alteração", "Published summary, unchanged"), access(authorized)],
+        [
+            tr("Simulação: mesmo resumo com 1 item a mais", "Simulation: same summary with 1 extra item"),
+            access(altered_accepted),
+        ],
+    ],
+)
+
+if authorized:
+    with st.expander(tr("Ver os valores liberados", "See the released values")):
+        render_metrics(
+            [
+                (
+                    labels["metric_orders"],
+                    number(summary["total_orders"]),
+                    tr("Pedidos com itens conhecidos.", "Orders with known items."),
+                ),
+                (
+                    labels["metric_items"],
+                    number(summary["total_items"]),
+                    tr("Itens. Um por produto em cada pedido.", "Items. One per product in each order."),
+                ),
+                (
+                    labels["metric_reorder_rate"],
+                    f"{number(summary['reorder_rate'] * 100, 2)}%",
+                    tr("% dos itens, não dos clientes.", "% of items, not of customers."),
+                ),
+                (
+                    labels["metric_items_per_order"],
+                    number(summary["avg_items_per_order"], 1),
+                    tr("Itens. Média por pedido com itens.", "Items. Average per order with items."),
+                ),
+            ]
+        )
+
+render_source(
+    tr(
+        "Origem: gerador da demonstração (seed 42) e regras de decisão em src/quality.",
+        "Source: demo generator (seed 42) and decision rules in src/quality.",
+    )
+)

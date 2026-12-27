@@ -1,6 +1,9 @@
 """UI rendering and structure tests - without AppTest dependencies."""
 
+import re
 import pytest
+
+from app import design_system
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).parent.parent
@@ -114,13 +117,12 @@ class TestDesignSystemIntegration:
             pytest.fail(f"Syntax error in design_system: {e}")
 
     def test_design_system_defines_colors(self):
-        """Verify design_system defines color palette."""
-        design_sys = PROJECT_ROOT / "app" / "design_system.py"
-        with open(design_sys, "r", encoding="utf-8") as f:
-            content = f.read()
-
-        assert "COLORS" in content, "Should define COLORS dictionary"
-        assert "primary" in content, "Should define primary color"
+        """Both themes define the same valid colors, including the single accent color."""
+        light, dark = design_system.COLORS_LIGHT, design_system.COLORS_DARK
+        assert light.keys() == dark.keys(), "Themes should define the same colors"
+        for palette in (light, dark):
+            assert "accent" in palette, "Should define the accent (primary) color"
+            assert all(re.fullmatch(r"#[0-9A-F]{6}", color) for color in palette.values())
 
     def test_design_system_defines_labels_pt_br(self):
         """Verify design_system defines Portuguese labels."""

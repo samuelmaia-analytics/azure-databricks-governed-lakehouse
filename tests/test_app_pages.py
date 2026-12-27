@@ -59,7 +59,7 @@ def test_page_01_has_render_function():
     with open(page_file, "r", encoding="utf-8") as f:
         content = f.read()
     # Aceitar ambas: função render() ou código top-level com st.markdown/render_header
-    assert ("def render():" in content or "render_header(" in content), (
+    assert any(name in content for name in ("def render():", "render_header(", "render_page_intro(")), (
         "Página 01 deve ter função render() ou usar render_header top-level"
     )
 
@@ -70,7 +70,7 @@ def test_page_02_has_render_function():
     with open(page_file, "r", encoding="utf-8") as f:
         content = f.read()
     # Aceitar ambas: função render() ou código top-level com st.markdown/render_header
-    assert ("def render():" in content or "render_header(" in content), (
+    assert any(name in content for name in ("def render():", "render_header(", "render_page_intro(")), (
         "Página 02 deve ter função render() ou usar render_header top-level"
     )
 

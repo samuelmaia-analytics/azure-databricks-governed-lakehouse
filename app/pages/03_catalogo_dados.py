@@ -1,179 +1,210 @@
-﻿"""Catálogo de Dados - Metadados e governança de artefatos."""
-
-from __future__ import annotations
+"""Catálogo: conjuntos e agregados da demonstração, com busca e filtro."""
 
 import os
 import sys
-from datetime import datetime
 
 if os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")) not in sys.path:
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 
+import unicodedata
+
 import streamlit as st
 
 from app.design_system import (
-    apply_global_styles,
     get_labels,
-    render_dark_table,
-    render_divider,
-    render_footer,
-    render_header,
-    render_kpi_card,
-    render_section_title,
-    render_sidebar,
-    status_badge,
+    render_page_intro,
+    render_source,
+    render_table,
+    status_text,
+    tr,
 )
+from app.presentation import DATASETS, format_number, localized, publication_status
 from app.services.analytics_service import AnalyticsDataService
+from app.services.demo_quality import demo_datasets, evaluate_quality
+from src.quality.checks import UNIQUENESS_CHECKS
+
+lang = st.session_state.get("lang", "pt_BR")
+labels = get_labels(lang)
+
+DESCRIPTIONS = {
+    "orders": ("Uma linha por pedido.", "One row per order."),
+    "products": ("Uma linha por produto do catálogo.", "One row per catalog product."),
+    "aisles": ("Uma linha por corredor.", "One row per aisle."),
+    "departments": ("Uma linha por departamento.", "One row per department."),
+    "order_products_prior": (
+        "Uma linha por produto em cada pedido do histórico.",
+        "One row per product in each prior order.",
+    ),
+    "order_products_train": (
+        "Uma linha por produto em cada pedido de treino.",
+        "One row per product in each train order.",
+    ),
+    "gold_summary_demo": (
+        "Totais e taxas exibidos na Visão Executiva.",
+        "Totals and rates shown in the Executive Overview.",
+    ),
+    "orders_by_eval_set_demo": (
+        "Pedidos com itens, por conjunto prior ou train.",
+        "Orders with items, by prior or train set.",
+    ),
+}
+ARTIFACTS = {
+    "gold_summary_demo": ("Resumo de indicadores", "Indicator summary"),
+    "orders_by_eval_set_demo": ("Pedidos por conjunto", "Orders by set"),
+}
+COLUMNS = {
+    "order_id": ("Identificador do pedido", "Order identifier"),
+    "user_id": ("Identificador do usuário", "User identifier"),
+    "eval_set": ("Conjunto: prior, train ou test", "Set: prior, train or test"),
+    "order_number": ("Sequência do pedido para o usuário", "Order sequence for the user"),
+    "order_dow": ("Dia da semana, de 0 a 6", "Day of week, 0 to 6"),
+    "order_hour_of_day": ("Hora do pedido, de 0 a 23", "Order hour, 0 to 23"),
+    "days_since_prior_order": ("Dias desde o pedido anterior", "Days since the prior order"),
+    "product_id": ("Identificador do produto", "Product identifier"),
+    "product_name": ("Nome do produto", "Product name"),
+    "aisle_id": ("Identificador do corredor", "Aisle identifier"),
+    "aisle": ("Nome do corredor", "Aisle name"),
+    "department_id": ("Identificador do departamento", "Department identifier"),
+    "department": ("Nome do departamento", "Department name"),
+    "add_to_cart_order": ("Posição do produto no carrinho", "Product position in the cart"),
+    "reordered": ("1 se o usuário já comprou o produto", "1 if the user bought the product before"),
+}
 
 
-def _parse_dt(value) -> datetime | None:
-    if value is None:
-        return None
-    if isinstance(value, datetime):
-        return value
-    if isinstance(value, str):
-        try:
-            return datetime.fromisoformat(value.replace('Z', '+00:00'))
-        except Exception:
-            return None
-    return None
+@st.cache_resource
+def get_catalog():
+    datasets = demo_datasets()
+    manifests = AnalyticsDataService(use_demo=True).get_manifests_all()
+    return datasets, evaluate_quality(datasets).decisions, manifests
 
 
-labels = get_labels(st.session_state.get("lang", "pt_BR"))
+def number(value: float) -> str:
+    return format_number(value, lang)
 
-apply_global_styles()
-render_sidebar(active="catalogo")
 
-service = AnalyticsDataService(use_demo=True)
-manifests = service.get_manifests_all() or []
+def plain(text: str) -> str:
+    """Compara sem maiúsculas nem acentos."""
+    decomposed = unicodedata.normalize("NFKD", text.casefold())
+    return "".join(char for char in decomposed if not unicodedata.combining(char))
 
-updated_at = None
-for m in manifests:
-    dt = _parse_dt(m.get("created_at"))
-    if dt and (updated_at is None or dt > updated_at):
-        updated_at = dt
 
-render_header(
-    labels.get("catalog", "Catálogo de Dados"),
-    labels.get("catalog_subtitle", "Metadados, linhagem, contratos e governança"),
-    labels=labels,
-    data_updated_at=updated_at,
+def clear_filters() -> None:
+    st.session_state["catalog_search"] = ""
+    st.session_state["catalog_kind"] = "all"
+
+
+datasets, decisions, manifests = get_catalog()
+keys = {check.dataset: check.columns for check in UNIQUENESS_CHECKS}
+products = datasets["products"]
+departments = products["department_id"].nunique()
+
+items = [
+    {
+        "id": name,
+        "kind": "dataset",
+        "title": localized(DATASETS[name], lang),
+        "status": decisions[name].status.value,
+        "search": [name, *DATASETS[name], *DESCRIPTIONS[name], *frame.columns],
+    }
+    for name, frame in datasets.items()
+] + [
+    {
+        "id": manifest["artifact_id"],
+        "kind": "artifact",
+        "title": localized(ARTIFACTS[manifest["artifact_id"]], lang),
+        "status": manifest["publication_status"],
+        "manifest": manifest,
+        "search": [
+            manifest["artifact_id"],
+            *ARTIFACTS[manifest["artifact_id"]],
+            *DESCRIPTIONS[manifest["artifact_id"]],
+        ],
+    }
+    for manifest in manifests
+]
+
+render_page_intro(
+    labels["nav_catalog"],
+    tr(
+        "Descreve cada conjunto de dados da demonstração: conteúdo, chave, colunas e situação no Gate.",
+        "Describes each dataset in the demo: content, key, columns and Gate status.",
+    ),
+    tr(
+        f"São {len(datasets)} conjuntos e {len(manifests)} agregados publicados. O cadastro tem "
+        f"{number(len(products))} produtos em {departments} departamentos.",
+        f"There are {len(datasets)} datasets and {len(manifests)} published aggregates. The catalog "
+        f"has {number(len(products))} products in {departments} departments.",
+    ),
 )
 
-render_section_title(
-    labels.get("catalog_overview", "Visão geral"),
-    labels.get("catalog_overview_subtitle", "Resumo do catálogo e filtros"),
-)
-
-if not manifests:
-    st.info(labels.get("no_artifacts", "Nenhum artefato registrado no catálogo."))
-    render_footer(labels)
-    raise SystemExit(0)
-
-total = len(manifests)
-approved = len([m for m in manifests if m.get("publication_status") == "APPROVED"])
-blocked = len([m for m in manifests if m.get("publication_status") == "BLOCKED"])
-needs_review = len([m for m in manifests if m.get("publication_status") == "NEEDS_REVIEW"])
-
-col1, col2, col3, col4 = st.columns(4)
-with col1:
-    render_kpi_card(title=labels.get("total_artifacts", "Total de artefatos"),
-                    value=str(total), icon="catalog", delta_text="")
-with col2:
-    pct = f"{int((approved / total) * 100)}%" if total else "0%"
-    render_kpi_card(title=labels.get("approved", "Aprovados"),
-                    value=f"{approved} ({pct})", icon="gate", delta_text="")
-with col3:
-    render_kpi_card(title=labels.get("blocked", "Bloqueados"),
-                    value=str(blocked), icon="gate", delta_text="")
-with col4:
-    render_kpi_card(title=labels.get("needs_review", "Em revisão"),
-                    value=str(needs_review), icon="quality", delta_text="")
-
-render_divider()
-
-st.markdown(f"### {labels.get('filters', 'Filtros')}")
-
-colf1, colf2 = st.columns([2, 1])
-with colf1:
-    status_filter = st.multiselect(
-        labels.get("filter_status", "Filtrar por status"),
-        ["APPROVED", "BLOCKED", "NEEDS_REVIEW"],
-        default=["APPROVED"],
-        key="catalog_status_filter",
+search_column, kind_column = st.columns([2, 1])
+with search_column:
+    search = st.text_input(
+        tr("Buscar por nome, descrição ou coluna", "Search by name, description or column"),
+        key="catalog_search",
+        placeholder=tr("Exemplo: produto", "Example: product"),
     )
-with colf2:
-    types = sorted({m.get("artifact_type", "") for m in manifests if m.get("artifact_type")})
-    artifact_type_filter = st.selectbox(
-        labels.get("filter_type", "Filtrar por tipo"),
-        [labels.get("all", "Todos")] + types,
-        key="catalog_type_filter",
-    )
+with kind_column:
+    kinds = {
+        "all": tr("Todos", "All"),
+        "dataset": tr("Conjuntos de dados", "Datasets"),
+        "artifact": tr("Agregados publicados", "Published aggregates"),
+    }
+    kind = st.selectbox(tr("Tipo", "Type"), list(kinds), format_func=kinds.get, key="catalog_kind")
 
-filtered = manifests
-if status_filter:
-    filtered = [m for m in filtered if m.get("publication_status") in status_filter]
-if artifact_type_filter != labels.get("all", "Todos"):
-    filtered = [m for m in filtered if m.get("artifact_type") == artifact_type_filter]
+found = [
+    item
+    for item in items
+    if kind in ("all", item["kind"])
+    and any(plain(search.strip()) in plain(text) for text in item["search"])
+]
 
-render_divider()
-
-st.markdown(f"### {labels.get('artifacts_list', 'Artefatos registrados')}")
-
-if not filtered:
-    st.info(labels.get("no_match", "Nenhum artefato corresponde aos filtros selecionados."))
+if found:
+    st.caption(tr(f"Mostrando {len(found)} de {len(items)}", f"Showing {len(found)} of {len(items)}"))
 else:
-    rows = []
-    for m in filtered:
-        sha = str(m.get("sha256", ""))
-        sha_short = (sha[:12] + "…") if sha else ""
-        rows.append(
-            [
-                str(m.get("artifact_id", "")),
-                str(m.get("artifact_type", "")),
-                f"v{m.get('version', '')}",
-                str(m.get("publication_status", "")),
-                str(m.get("source", "")),
-                sha_short,
-                str(m.get("created_at", "")) or "",
-            ]
+    st.markdown(
+        tr(
+            "**Nenhum item encontrado.** Tente um nome mais curto, como “pedido”, ou uma coluna, "
+            "como “order_id”. Também é possível limpar a busca e o tipo.",
+            "**No items found.** Try a shorter name, such as “order”, or a column, such as "
+            "“order_id”. You can also clear the search and the type.",
         )
-
-    render_dark_table(
-        ["ID", "Tipo", "Versão", "Status", "Origem", "SHA-256", "Criado em"],
-        rows,
     )
+    st.button(tr("Limpar filtros", "Clear filters"), on_click=clear_filters)
 
-render_divider()
-
-st.markdown(f"### {labels.get('artifact_details', 'Detalhes')}")
-
-for m in manifests:
-    status = str(m.get("publication_status", "NEEDS_REVIEW"))
-    if status == "APPROVED":
-        pill = status_badge("success", status)
-    elif status == "BLOCKED":
-        pill = status_badge("danger", status)
-    else:
-        pill = status_badge("warning", status)
-
-    title = f"{m.get('artifact_id','')} (v{m.get('version','')})"
-    with st.expander(title, expanded=False):
+for item in found:
+    with st.expander(f"{item['title']} · {item['id']}"):
+        status = status_text(*publication_status(item["status"], lang))
         st.markdown(
-            f"<div class='ds-panel' style='display:flex;justify-content:space-between;align-items:center'>"
-            f"<div><strong>{m.get('artifact_id','')}</strong><div style='color:#B8C8DC;font-size:12px'>"
-            f"{m.get('artifact_type','')} • v{m.get('version','')} • {m.get('source','')}"
-            f"</div></div><div>{pill}</div></div>",
+            f"{localized(DESCRIPTIONS[item['id']], lang)} {tr('Situação', 'Status')}: {status}",
             unsafe_allow_html=True,
         )
+        if item["kind"] == "dataset":
+            frame = datasets[item["id"]]
+            st.markdown(
+                tr(
+                    f"{number(len(frame))} linhas. Chave: {', '.join(keys[item['id']])}.",
+                    f"{number(len(frame))} rows. Key: {', '.join(keys[item['id']])}.",
+                )
+            )
+            render_table(
+                [tr("Coluna", "Column"), tr("Descrição", "Description")],
+                [[column, localized(COLUMNS[column], lang)] for column in frame.columns],
+            )
+        else:
+            manifest = item["manifest"]
+            render_table(
+                [tr("Campo", "Field"), tr("Valor", "Value")],
+                [
+                    [tr("Versão", "Version"), manifest["version"]],
+                    [tr("Origem", "Source"), manifest["source"]],
+                    ["SHA-256", manifest["sha256"]],
+                ],
+            )
 
-        if m.get("publication_reason"):
-            st.markdown(status_badge("danger", f"{labels.get('blocked_reason','Razão')}: {m.get('publication_reason')}"), unsafe_allow_html=True)
-
-        st.markdown(f"**{labels.get('sha256','SHA-256')}**")
-        st.code(str(m.get("sha256", "")), language="text")
-
-        st.markdown(f"**{labels.get('metadata','Metadados')}**")
-        st.json(m)
-
-render_footer(labels)
+render_source(
+    tr(
+        "Origem: gerador da demonstração (seed 42). As contagens são calculadas a partir desses dados.",
+        "Source: demo generator (seed 42). Counts are computed from this data.",
+    )
+)

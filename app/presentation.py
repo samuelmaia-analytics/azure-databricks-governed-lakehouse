@@ -1,5 +1,7 @@
 """Presentation-only labels and formatters for the dashboard UI."""
 
+import re
+
 EVAL_SET_LABELS = {
     "prior": "Histórico",
     "train": "Treino",
@@ -92,6 +94,14 @@ def format_integer(value):
     return "Sem dados" if value is None else f"{int(value):,}".replace(",", ".")
 
 
+def format_number(value, lang="pt_BR", decimals=0):
+    """1.234,5 em português e 1,234.5 em inglês."""
+    formatted = f"{value:,.{decimals}f}"
+    if lang == "pt_BR":
+        formatted = formatted.replace(",", "_").replace(".", ",").replace("_", ".")
+    return formatted
+
+
 def format_decimal(value):
     if value is None:
         return "Sem dados"
@@ -110,3 +120,96 @@ def format_percentage(value):
 
 def format_hour(value):
     return "Sem dados" if value is None else f"{int(value):02d}:00"
+
+
+# Pares (português, inglês) dos nomes usados pelos dados e pelas verificações.
+DATASETS = {
+    "orders": ("Pedidos", "Orders"),
+    "products": ("Produtos", "Products"),
+    "aisles": ("Corredores", "Aisles"),
+    "departments": ("Departamentos", "Departments"),
+    "order_products_prior": ("Itens do histórico", "Prior order items"),
+    "order_products_train": ("Itens de treino", "Train order items"),
+}
+
+VERIFICATIONS = {
+    "order_id_not_null": ("Pedido preenchido", "Order ID is present"),
+    "order_id_positive": ("Pedido com ID positivo", "Order ID is positive"),
+    "user_id_not_null": ("Usuário preenchido", "User ID is present"),
+    "user_id_positive": ("Usuário com ID positivo", "User ID is positive"),
+    "eval_set_allowed": ("Conjunto prior, train ou test", "Set is prior, train or test"),
+    "order_number_min": ("Número do pedido a partir de 1", "Order number starts at 1"),
+    "order_dow_range": ("Dia da semana entre 0 e 6", "Day of week from 0 to 6"),
+    "order_hour_range": ("Hora entre 0 e 23", "Hour from 0 to 23"),
+    "days_since_prior_order_nonnegative": (
+        "Intervalo ausente ou a partir de 0",
+        "Interval missing or at least 0",
+    ),
+    "product_id_not_null": ("Produto preenchido", "Product ID is present"),
+    "product_id_positive": ("Produto com ID positivo", "Product ID is positive"),
+    "product_name_not_null": ("Nome do produto preenchido", "Product name is present"),
+    "product_name_not_blank": ("Nome do produto não vazio", "Product name is not blank"),
+    "aisle_id_not_null": ("Corredor preenchido", "Aisle ID is present"),
+    "aisle_id_positive": ("Corredor com ID positivo", "Aisle ID is positive"),
+    "aisle_not_null": ("Nome do corredor preenchido", "Aisle name is present"),
+    "aisle_not_blank": ("Nome do corredor não vazio", "Aisle name is not blank"),
+    "department_id_not_null": ("Departamento preenchido", "Department ID is present"),
+    "department_id_positive": ("Departamento com ID positivo", "Department ID is positive"),
+    "department_not_null": ("Nome do departamento preenchido", "Department name is present"),
+    "department_not_blank": ("Nome do departamento não vazio", "Department name is not blank"),
+    "add_to_cart_order_min": ("Posição no carrinho a partir de 1", "Cart position starts at 1"),
+    "reordered_allowed": ("Recompra igual a 0 ou 1", "Reordered is 0 or 1"),
+    "aisle_exists": ("Corredor existe no cadastro", "Aisle exists in its table"),
+    "department_exists": ("Departamento existe no cadastro", "Department exists in its table"),
+    "product_exists": ("Produto existe no cadastro", "Product exists in its table"),
+    "order_exists": ("Pedido existe no cadastro", "Order exists in its table"),
+    "order_eval_set_matches": ("Pedido pertence ao mesmo conjunto", "Order belongs to the same set"),
+    "primary_key_unique": ("Chave sem repetição", "Key has no duplicates"),
+}
+
+PUBLICATION_STATUS = {
+    "APPROVED": ("ok", "Aprovado", "Approved"),
+    "NEEDS_REVIEW": ("warn", "Requer revisão", "Needs review"),
+    "BLOCKED": ("error", "Bloqueado", "Blocked"),
+}
+
+GATE_REASONS = {
+    "Nenhuma falha ou aviso informado": ("Nenhuma falha encontrada", "No failures found"),
+    "Há registros inválidos dentro do limite de revisão": (
+        "Há linhas inválidas, dentro do limite de revisão",
+        "Invalid rows found, within the review limit",
+    ),
+    "Há registros com WARNING": ("Há linhas com aviso", "Some rows have warnings"),
+    "Dataset vazio requer revisão": ("O conjunto está vazio", "The dataset is empty"),
+}
+
+
+def localized(pair, lang="pt_BR"):
+    return pair[0] if lang == "pt_BR" else pair[1]
+
+
+def publication_status(value, lang="pt_BR"):
+    """Par (tipo, texto) do status; um valor desconhecido aparece como está, em alerta."""
+    kind, *texts = PUBLICATION_STATUS.get(value, ("warn", value, value))
+    return kind, localized(texts, lang)
+
+
+def gate_reason(reason, lang="pt_BR"):
+    """Escreve no idioma escolhido o motivo registrado pelo Gate, sem mudar seu conteúdo."""
+
+    def translate(part):
+        if part in GATE_REASONS:
+            return localized(GATE_REASONS[part], lang)
+        if rate := re.fullmatch(r"Taxa de erro ([\d.]+)% excede ([\d.]+)%", part):
+            found, limit = (f"{format_number(float(n), lang, 2)}%" for n in rate.groups())
+            return localized(
+                (f"{found} das linhas com erro; o limite é {limit}",
+                 f"{found} of rows have errors; the limit is {limit}"),
+                lang,
+            )
+        name = part.partition(": ")[2]
+        if name in VERIFICATIONS:
+            return localized(("Não passou em", "Did not pass"), lang) + f": {localized(VERIFICATIONS[name], lang)}"
+        return part
+
+    return "; ".join(translate(part) for part in reason.split("; "))

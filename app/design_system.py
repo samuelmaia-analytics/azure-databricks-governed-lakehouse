@@ -1,58 +1,49 @@
-"""Design system corporativo (Streamlit) — Lakehouse Governado.
+"""Design system do dashboard: cores, tipografia, componentes e preferências.
 
-Objetivo: alta fidelidade visual (tema escuro) e componentes reutilizáveis.
-
-Regras:
-- Sem inventar dados: componentes são visuais; valores vêm dos serviços existentes.
-- Sem dependência de imagens estáticas do dashboard: SVGs são apenas ícones/diagrama.
+Uma cor de destaque; verde, amarelo e vermelho só indicam status e sempre com texto.
+Os componentes não calculam valores: tudo o que mostram vem das páginas e dos serviços.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from pathlib import Path
-from typing import Dict, Optional, Literal
+import html
+import json
+from typing import Literal
 
+import plotly.graph_objects as go
 import streamlit as st
 import streamlit.components.v1 as components
-import html
-
 
 # ============================================================================
-# PALETA (obrigatória)
+# Paleta
 # ============================================================================
 
-COLORS_LIGHT: Dict[str, str] = {
-    # Base (tema claro - mantém opção, mas dark é prioridade)
-    "bg": "#F1F5F9",
-    "sidebar": "#FFFFFF",
+COLORS_LIGHT: dict[str, str] = {
+    "bg": "#FFFFFF",
+    "sidebar": "#F5F7F9",
     "card": "#FFFFFF",
-    "surface": "#F8FAFC",
-    "border": "#CBD5E1",
-    "blue": "#0078D4",
-    "teal": "#00D9D0",
-    "text": "#0F172A",
-    "text_muted": "#475569",
-    "success": "#22C55E",
+    "surface": "#E9EEF3",
+    "border": "#C9D2DB",
+    "accent": "#0B62B0",
+    "text": "#17212C",
+    "text_muted": "#51606F",
     "success_text": "#166534",
-    "warning": "#F59E0B",
-    "danger": "#EF4444",
+    "warning_text": "#7A4F00",
+    "danger_text": "#B3261E",
 }
 
-COLORS_DARK: Dict[str, str] = {
-    "bg": "#081322",
-    "sidebar": "#0B1729",
-    "card": "#102031",
-    "surface": "#16283D",
-    "border": "#35465C",
-    "blue": "#0078D4",
-    "teal": "#00D9D0",
-    "text": "#F1F5F9",
-    "text_muted": "#B8C8DC",
-    "success": "#22C55E",
-    "success_text": "#22C55E",
-    "warning": "#F59E0B",
-    "danger": "#EF4444",
+COLORS_DARK: dict[str, str] = {
+    "bg": "#0F1720",
+    "sidebar": "#131D28",
+    "card": "#17212C",
+    "surface": "#22303E",
+    "border": "#3A4958",
+    "accent": "#5BA7EE",
+    "text": "#E8EDF2",
+    "text_muted": "#A9B6C4",
+    "success_text": "#5CC98A",
+    "warning_text": "#E5B454",
+    "danger_text": "#F0938A",
 }
 
 
@@ -60,41 +51,49 @@ COLORS_DARK: Dict[str, str] = {
 # Labels (PT-BR / EN)
 # ============================================================================
 
-LABELS_PT_BR: Dict[str, str] = {
-    "demo": "Demonstração",
-    "synthetic": "Dados Sintéticos (seed=42)",
-    "updated_at": "Atualizado em",
-    "demo_mode": "Modo Demonstração",
-    "executive_kpis": "Indicadores Executivos",
-    "executive_kpis_sub": "Principais métricas de negócio do ambiente de demonstração.",
-    "last_30_days": "Últimos 30 dias",
+LABELS_PT_BR: dict[str, str] = {
+    "nav_analysis": "Análise",
+    "nav_trust": "Confiança nos dados",
+    "nav_platform": "Plataforma",
+    "nav_project": "Projeto",
+    "nav_home": "Início",
+    "nav_overview": "Visão Executiva",
+    "nav_quality": "Qualidade",
+    "nav_gate": "Publication Gate",
+    "nav_architecture": "Arquitetura",
+    "nav_catalog": "Catálogo",
+    "nav_about": "Sobre",
+    "metric_orders": "Pedidos com itens",
+    "metric_items": "Itens em pedidos",
+    "metric_reorder_rate": "Taxa de recompra",
+    "metric_items_per_order": "Itens por pedido",
 }
 
-LABELS_EN: Dict[str, str] = {
-    "demo": "Demo",
-    "synthetic": "Synthetic Data (seed=42)",
-    "updated_at": "Updated at",
-    "demo_mode": "Demo Mode",
-    "executive_kpis": "Executive KPIs",
-    "executive_kpis_sub": "Key business metrics for the demo environment.",
-    "last_30_days": "Last 30 days",
+LABELS_EN: dict[str, str] = {
+    "nav_analysis": "Analysis",
+    "nav_trust": "Data trust",
+    "nav_platform": "Platform",
+    "nav_project": "Project",
+    "nav_home": "Home",
+    "nav_overview": "Executive Overview",
+    "nav_quality": "Quality",
+    "nav_gate": "Publication Gate",
+    "nav_architecture": "Architecture",
+    "nav_catalog": "Catalog",
+    "nav_about": "About",
+    "metric_orders": "Orders with items",
+    "metric_items": "Items in orders",
+    "metric_reorder_rate": "Reorder rate",
+    "metric_items_per_order": "Items per order",
 }
 
 
-def get_labels(lang: str) -> Dict[str, str]:
+def get_labels(lang: str) -> dict[str, str]:
     return LABELS_PT_BR if (lang or "pt_BR") == "pt_BR" else LABELS_EN
 
 
-def get_colors(theme: str) -> Dict[str, str]:
-    colors = COLORS_LIGHT if (theme or "dark") == "light" else COLORS_DARK
-    # Nomes usados pelos gráficos e textos das páginas.
-    return {
-        **colors,
-        "bg_primary": colors["card"],
-        "bg_secondary": colors["card"],
-        "text_primary": colors["text"],
-        "text_secondary": colors["text_muted"],
-    }
+def get_colors(theme: str) -> dict[str, str]:
+    return COLORS_LIGHT if theme == "light" else COLORS_DARK
 
 
 def _h(value) -> str:
@@ -103,675 +102,263 @@ def _h(value) -> str:
 
 
 # ============================================================================
-# Assets (SVG local)
-# ============================================================================
-
-_ASSETS_DIR = Path(__file__).parent / "assets"
-_ICONS_DIR = _ASSETS_DIR / "icons"
-_DIAGRAMS_DIR = _ASSETS_DIR / "diagrams"
-
-
-def load_svg_icon(name: str) -> str:
-    """Carrega SVG local como string (sem rede)."""
-    path = _ICONS_DIR / f"{name}.svg"
-    try:
-        return path.read_text(encoding="utf-8")
-    except FileNotFoundError:
-        return ""
-
-
-def load_svg_diagram(name: str) -> str:
-    path = _DIAGRAMS_DIR / f"{name}.svg"
-    return path.read_text(encoding="utf-8")
-
-
-# ============================================================================
 # CSS / Theme
 # ============================================================================
 
-_GLOBAL_CSS = """
+# Base visual do app: aplicada uma vez, no ponto de entrada, para todas as páginas.
+_BASE_CSS = """
 <style>
 :root {{
-  --bg: {bg};
-  --sidebar: {sidebar};
-  --card: {card};
-  --surface: {surface};
-  --border: {border};
-  --blue: {blue};
-  --teal: {teal};
-  --text: {text};
-  --text-muted: {text_muted};
-  --success: {success};
-  --success-text: {success_text};
-  --warning: {warning};
-  --danger: {danger};
-
-  --radius-lg: 16px;
-  --radius-md: 12px;
-  --radius-sm: 10px;
+  --bg: {bg}; --sidebar: {sidebar}; --card: {card}; --surface: {surface}; --border: {border};
+  --accent: {accent}; --text: {text}; --text-muted: {text_muted};
+  --success-text: {success_text}; --warning-text: {warning_text}; --danger-text: {danger_text};
 }}
 
-* {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Arial, sans-serif; }}
-html, body {{ background: var(--bg) !important; }}
+/* O tema nativo é fixo em config.toml; estas regras seguem a escolha Claro/Escuro. */
+.stApp, [data-testid="stHeader"] {{ background: var(--bg); color: var(--text); }}
+[data-testid="stDecoration"] {{ display: none; }}
+.block-container {{ max-width: 1120px; padding: 3rem 1.5rem 3rem; }}
+.stApp h1, .stApp h2, .stApp h3, .stApp [data-testid="stMarkdownContainer"],
+.stApp [data-testid="stWidgetLabel"], .stApp [data-testid="stMetricValue"],
+.stApp [data-testid="stExpander"] summary, .stApp table {{ color: var(--text); }}
+.stApp h1 {{ font-size: 2rem; padding: 0 0 .25rem; }}
+.stApp h2 {{ font-size: 1.35rem; padding: 1.5rem 0 .5rem; }}
+.stApp [data-testid="stCaptionContainer"], .stApp [data-testid="stCaptionContainer"] *,
+.stApp [data-testid="stMetricLabel"] * {{ color: var(--text-muted); }}
+.stApp [data-testid="stExpander"] details {{ border-color: var(--border); }}
+.stApp [data-testid="stExpander"] summary:hover {{ color: var(--accent); }}
+.stApp th, .stApp td {{ border-color: var(--border) !important; color: var(--text) !important; }}
+.stApp button svg, [data-testid="stSidebarCollapsedControl"] svg {{ color: var(--text); fill: var(--text); }}
 
-/* Main padding / width */
-section.main > div {{ padding-top: 0.6rem; }}
-.block-container {{ max-width: 100% !important; padding-left: 1.25rem; padding-right: 1.25rem; }}
-
-/* Sidebar width ~260px */
-section[data-testid="stSidebar"] {{
-  width: 260px !important;
-  min-width: 260px !important;
-  background: var(--sidebar) !important;
-  border-right: 1px solid rgba(255,255,255,0.06);
+/* Indicadores: rótulo e valor nunca são cortados */
+[data-testid="stMetricLabel"] *, [data-testid="stMetricValue"] * {{ white-space: normal; overflow: visible; }}
+@media (max-width: 1000px) {{
+  [data-testid="stColumn"] {{ min-width: 100%; }}
+  [data-testid="stColumn"]:has([data-testid="stMetric"]) {{ min-width: calc(50% - 1rem); }}
 }}
 
-/* Sidebar content spacing */
-section[data-testid="stSidebar"] .block-container {{ padding-top: 1rem; }}
+/* Menu nativo */
+[data-testid="stSidebar"] {{ background: var(--sidebar); border-right: 1px solid var(--border); }}
+[data-testid="stSidebarNavLink"] span, [data-testid="stNavSectionHeader"] {{ color: var(--text) !important; }}
+[data-testid="stNavSectionHeader"] {{ color: var(--text-muted) !important; }}
+[data-testid="stSidebarNavLink"][aria-current="page"], [data-testid="stSidebarNavLink"]:hover {{ background: var(--surface); }}
+[data-testid="stSidebarNavSeparator"] {{ border-color: var(--border); }}
+/* Em 768 px o Streamlit abre o menu sobre o conteúdo; aqui ele fica ao lado. */
+@media (width: 768px) {{ [data-testid="stMain"] {{ position: static; }} }}
 
-/* Remove default multipage nav (quando aparecer) */
-[data-testid="stSidebarNav"] {{ display: none; }}
+/* Seletores: a lista aberta fica fora de .stApp */
+div[data-baseweb="select"] > div {{ background: var(--surface); border-color: var(--border); color: var(--text); }}
+div[data-baseweb="select"] svg {{ fill: var(--text); }}
+[data-baseweb="popover"] ul, [data-baseweb="popover"] li {{ background: var(--card); color: var(--text); }}
+[data-baseweb="popover"] li:hover, [data-baseweb="popover"] li[aria-selected="true"] {{ background: var(--surface); }}
 
-/* Links */
-a, a:visited {{ color: var(--text-muted); text-decoration: none; }}
-a:hover {{ color: var(--text); }}
+/* Links e foco */
+.stApp [data-testid="stMarkdownContainer"] a {{ color: var(--accent); text-decoration: underline; }}
+[data-testid="stPageLink-NavLink"] {{ padding-left: 0; }}
+[data-testid="stPageLink-NavLink"] * {{ white-space: normal; overflow: visible; }}
+[data-testid="stPageLink-NavLink"] p {{ color: var(--accent); font-weight: 600; text-decoration: underline; }}
+.stApp :focus-visible {{ outline: 2px solid var(--accent); outline-offset: -2px; }}
+div[data-baseweb="select"]:focus-within {{ outline: 2px solid var(--accent); border-radius: 8px; }}
 
-/* Header */
-.ds-header {{
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  border: 1px solid rgba(255,255,255,0.08);
-  background: linear-gradient(135deg, rgba(11,23,41,0.70) 0%, rgba(0,120,212,0.55) 55%, rgba(0,217,208,0.15) 100%), #081322;
-  box-shadow: 0 14px 34px rgba(0,0,0,0.35);
-  padding: 22px 22px 18px 22px;
-  margin-bottom: 14px;
+/* Campos e botões */
+.stApp [data-baseweb="input"], .stApp [data-baseweb="base-input"], .stApp input {{ background: var(--surface); color: var(--text); }}
+.stApp [data-baseweb="input"] {{ border-color: var(--border); }}
+.stApp input::placeholder {{ color: var(--text-muted); opacity: 1; }}
+.stApp [data-testid="stBaseButton-secondary"] {{ background: var(--surface); border-color: var(--border); color: var(--text); }}
+.stApp [data-testid="stMarkdownContainer"] code {{ background: var(--surface); color: var(--text); overflow-wrap: anywhere; white-space: normal; }}
+
+/* Tabelas: em telas estreitas cada linha vira um bloco, sem rolagem lateral */
+.stApp table.app-table {{ width: 100%; border-collapse: collapse; margin: .25rem 0 1rem; font-size: .95rem; }}
+.stApp table.app-table th, .stApp table.app-table td {{ border: 0; border-bottom: 1px solid var(--border); padding: .55rem .75rem .55rem 0; text-align: left; vertical-align: top; overflow-wrap: anywhere; }}
+.stApp table.app-table thead th {{ color: var(--text-muted) !important; font-weight: 600; overflow-wrap: normal; }}
+.stApp table.app-table tbody th {{ font-weight: 600; }}
+@media (max-width: 1000px) {{
+  .stApp table.app-table thead {{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }}
+  .stApp table.app-table tr {{ display: block; padding: .5rem 0; border-bottom: 1px solid var(--border); }}
+  .stApp table.app-table tbody th, .stApp table.app-table td {{ display: block; border: 0; padding: .1rem 0; }}
+  .stApp table.app-table td::before {{ content: attr(data-label) ": "; color: var(--text-muted); }}
 }}
 
-.ds-header h1 {{
-  margin: 0;
-  color: var(--text);
-  font-size: 40px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
+/* Componentes próprios */
+.app-notice {{ font-size: .85rem; color: var(--text-muted); margin: 0; }}
+.app-lead {{ border-left: 3px solid var(--accent); padding: .1rem 0 .1rem 1rem; margin: .75rem 0 1rem; font-size: 1.1rem; line-height: 1.5; }}
+.app-status {{ font-weight: 600; }}
+.app-status.ok {{ color: var(--success-text); }}
+.app-status.warn {{ color: var(--warning-text); }}
+.app-status.error {{ color: var(--danger-text); }}
+.stApp ol.app-flow {{ display: flex; gap: 2rem; list-style: none; margin: .5rem 0 1rem; padding: 0; }}
+.stApp ol.app-flow li {{ position: relative; flex: 1; margin: 0; padding: .9rem 1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--card); font-size: .95rem; }}
+.stApp ol.app-flow li.key {{ border: 2px solid var(--accent); }}
+.stApp ol.app-flow li strong {{ display: block; margin-bottom: .25rem; font-size: 1rem; }}
+.stApp ol.app-flow li:not(:last-child)::after {{ content: "→"; position: absolute; right: -1.6rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); }}
+@media (max-width: 1000px) {{
+  .stApp ol.app-flow {{ flex-direction: column; }}
+  .stApp ol.app-flow li:not(:last-child)::after {{ content: "↓"; right: auto; left: 1rem; top: auto; bottom: -1.75rem; transform: none; }}
 }}
-
-.ds-header p {{
-  margin: 6px 0 0 0;
-  color: rgba(241,245,249,0.86);
-  font-size: 13.5px;
-  line-height: 1.55;
-  max-width: 980px;
-}}
-
-.ds-header-waves {{
-  position: absolute;
-  right: -140px;
-  top: -40px;
-  width: 520px;
-  height: 240px;
-  opacity: 0.92;
-  pointer-events: none;
-}}
-
-.ds-chips {{
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
-}}
-
-.ds-chip {{
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: rgba(8,19,34,0.35);
-  border: 1px solid rgba(255,255,255,0.08);
-  color: rgba(241,245,249,0.90);
-  font-size: 12px;
-  font-weight: 600;
-}}
-
-.ds-chip svg {{ color: var(--teal); }}
-
-/* Header CTA (Streamlit button) */
-button[kind="secondary"] {{
-  background: rgba(8,19,34,0.10) !important;
-  border: 1px solid rgba(0,217,208,0.42) !important;
-  color: var(--text) !important;
-}}
-
-button[kind="secondary"]:hover {{
-  border-color: rgba(0,217,208,0.75) !important;
-  background: rgba(0,120,212,0.18) !important;
-}}
-
-/* Section title */
-.ds-section {{ display:flex; align-items:flex-end; justify-content: space-between; margin: 10px 0 12px; }}
-.ds-section h2 {{ margin:0; font-size: 22px; color: var(--text); font-weight: 800; letter-spacing: -0.2px; }}
-.ds-section .sub {{ margin:0; color: var(--text-muted); font-size: 12.5px; }}
-
-/* KPI cards */
-.ds-kpi-grid {{ display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }}
-@media (max-width: 1200px) {{ .ds-kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
-@media (max-width: 720px)  {{ .ds-kpi-grid {{ grid-template-columns: 1fr; }} }}
-
-.ds-kpi {{
-  background: linear-gradient(180deg, rgba(16,32,49,0.92) 0%, rgba(11,23,41,0.82) 100%), #081322;
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: var(--radius-md);
-  padding: 16px 16px 14px;
-  box-shadow: 0 10px 22px rgba(0,0,0,0.25);
-}}
-
-.ds-kpi-top {{ display:flex; align-items:flex-start; justify-content: space-between; gap: 12px; }}
-.ds-kpi-left {{ display:flex; gap: 12px; align-items:flex-start; }}
-.ds-kpi-icon {{ width: 34px; height: 34px; display:flex; align-items:center; justify-content:center; border-radius: 12px; background: rgba(22,40,61,0.90); border: 1px solid rgba(255,255,255,0.08); }}
-.ds-kpi-icon svg {{ color: var(--teal); }}
-
-.ds-kpi-label {{ color: rgba(241,245,249,0.86); font-size: 12px; font-weight: 800; }}
-.ds-kpi-value {{ color: var(--text); font-size: 34px; font-weight: 900; letter-spacing: -0.3px; margin-top: 2px; }}
-
-.ds-kpi-delta {{ margin-top: 8px; font-size: 12px; display:flex; align-items:center; gap:8px; }}
-.ds-pill {{ padding: 2px 8px; border-radius: 999px; font-weight: 900; }}
-.ds-pill.pos {{ background: rgba(34,197,94,0.12); color: var(--success); }}
-.ds-pill.neg {{ background: rgba(239,68,68,0.12); color: var(--danger); }}
-.ds-pill.neu {{ background: rgba(255,255,255,0.10); color: rgba(241,245,249,0.75); }}
-
-.ds-spark {{ width: 70px; height: 32px; opacity: 0.95; }}
-
-/* Elevated panels */
-.ds-panel {{ background: #102031; color: var(--text); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius-md); padding: 16px; box-shadow: 0 10px 22px rgba(0,0,0,0.22); }}
-
-/* Dark tables */
-.ds-table {{ background: #102031; width:100%; border-collapse: separate; border-spacing: 0; overflow:hidden; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); }}
-.ds-table thead th {{ background: rgba(22,40,61,0.95); color: var(--text); font-size: 12.5px; letter-spacing: 0.3px; text-transform: none; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }}
-.ds-table tbody td {{ padding: 10px 12px; color: rgba(241,245,249,0.90); font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.06); }}
-.ds-table tbody tr:hover td {{ background: rgba(0,120,212,0.08); }}
-
-/* Inputs */
-div[data-baseweb="select"] > div {{ background: var(--surface) !important; border: 1px solid var(--border) !important; color: var(--text) !important; }}
-div[data-baseweb="select"] svg {{ fill: var(--text) !important; }}
-[data-baseweb="tag"] {{ background: var(--blue) !important; color: #FFFFFF !important; }}
-[data-baseweb="tag"] svg {{ fill: #FFFFFF !important; }}
-
-/* Plotly container fix */
-.js-plotly-plot .plotly .modebar {{ background: rgba(8,19,34,0.45) !important; }}
-
-/* Superfícies escuras nos dois temas: o texto delas permanece claro */
-.ds-header, .ds-kpi, .ds-panel, .ds-table {{ --text: #F1F5F9; --text-muted: #B8C8DC; }}
-
-/* O Streamlit segue o tema do sistema; estas regras seguem o tema do app */
-.stApp {{ background: var(--bg) !important; color: var(--text); }}
-[data-testid="stHeader"] {{ background: transparent !important; }}
-.stApp h1, .stApp h2, .stApp h3, .stApp h4,
-.stApp [data-testid="stMarkdownContainer"],
-.stApp [data-testid="stWidgetLabel"],
-.stApp [data-testid="stMetricLabel"],
-.stApp [data-testid="stMetricValue"],
-.stApp [data-testid="stExpander"] summary,
-.stApp [data-testid="stMarkdownContainer"] th {{ color: var(--text) !important; }}
-.stApp [data-testid="stCaptionContainer"],
-.stApp [data-testid="stCaptionContainer"] * {{ color: var(--text-muted) !important; opacity: 1; }}
-.stApp [data-testid="stMetricDelta"], .stApp [data-testid="stMetricDelta"] * {{ color: var(--success-text) !important; }}
-.stApp [data-testid="stMarkdownContainer"] a {{ color: var(--text) !important; }}
-.stApp a.ds-nav-item {{ text-decoration: none !important; }}
-.stApp pre, .stApp code {{ background: var(--surface) !important; color: var(--text) !important; }}
-.stApp [data-testid="stExpander"] details, .stApp [data-testid="stExpander"] summary {{ background: transparent !important; }}
-
-/* O JSON usa cores do tema do sistema; o fundo precisa acompanhar */
-[data-testid="stJson"] {{ background: #FFFFFF; padding: 8px; border-radius: var(--radius-sm); }}
-@media (prefers-color-scheme: light) {{ [data-testid="stJson"] [style*="rgb(38, 139, 210)"] {{ color: #0B5CAD !important; }} }}
-@media (prefers-color-scheme: dark) {{ [data-testid="stJson"] {{ background: #0E1117; }} }}
-
-/* Eixos e legendas dos gráficos */
-.js-plotly-plot .xtick text, .js-plotly-plot .ytick text,
-.js-plotly-plot .xtitle, .js-plotly-plot .ytitle, .js-plotly-plot .gtitle,
-.js-plotly-plot .legendtext {{ fill: var(--text) !important; }}
-
 </style>
 """
 
-# Backward-compatible alias used by older pages.
-GLOBAL_CSS_BASE = _GLOBAL_CSS
+
+# Valores aceitos no endereço; o primeiro de cada lista é o padrão.
+PREFERENCES = {"lang": ("pt_BR", "en"), "theme": ("dark", "light")}
 
 
 def ensure_session_defaults() -> None:
-    st.session_state.setdefault("theme", "dark")
-    st.session_state.setdefault("lang", "pt_BR")
-    st.session_state.setdefault("demo_ui", True)
+    """Uma sessão nova lê o endereço (?lang=en&theme=light); valor não previsto é ignorado."""
+    for key, options in PREFERENCES.items():
+        if key not in st.session_state:
+            value = st.query_params.get(key)
+            st.session_state[key] = value if value in options else options[0]
 
 
-def apply_global_styles() -> None:
-    ensure_session_defaults()
-    colors = get_colors(st.session_state.theme)
-    st.markdown(_GLOBAL_CSS.format(**colors), unsafe_allow_html=True)
+def remember_preferences(page: str) -> None:
+    """Grava no endereço as escolhas diferentes do padrão, para sobreviverem ao recarregar.
 
-
-def configure_page(title: str, layout: str = "wide") -> None:
-    """Configuração base da página."""
-    ensure_session_defaults()
-    st.set_page_config(
-        page_title=f"Lakehouse Governado — {title}",
-        page_icon="📊",
-        layout=layout,
-        initial_sidebar_state="expanded",
-    )
-    apply_global_styles()
-
-
-# ============================================================================
-# Sidebar
-# ============================================================================
-
-
-@dataclass(frozen=True)
-class NavItem:
-    label: str
-    href: str
-    icon: str  # icon name
-    active_key: str
-
-
-def _nav_link(item: NavItem, active: str) -> str:
-    icon_svg = load_svg_icon(item.icon).replace('currentColor', 'currentColor')
-    is_active = (item.active_key == active)
-    cls = "ds-nav-item active" if is_active else "ds-nav-item"
-    return (
-        f"<a class='{cls}' href='{item.href}'>"
-        f"<span class='ds-nav-ic'>{icon_svg}</span>"
-        f"<span class='ds-nav-txt'>{item.label}</span>"
-        f"</a>"
-    )
-
-
-def render_sidebar(active: str) -> None:
-    """Sidebar institucional ~260px, com grupos, ícones SVG e preferências."""
-    ensure_session_defaults()
-
-    lang = st.session_state.get("lang", "pt_BR")
-
-    # Preferências (Idioma / Tema) — precisa existir em todas as páginas
-    st.sidebar.markdown(
-        "### Preferências" if lang == "pt_BR" else "### Preferences",
-        unsafe_allow_html=True,
-    )
-
-    col1, col2 = st.sidebar.columns(2)
-
-    with col1:
-        lang_options = {"Português": "pt_BR", "English": "en"}
-        selected_lang = st.selectbox(
-            "Idioma",
-            list(lang_options.keys()),
-            index=0 if st.session_state.lang == "pt_BR" else 1,
-            key="lang_select",
-            label_visibility="collapsed",
-        )
-        if st.session_state.lang != lang_options[selected_lang]:
-            st.session_state.lang = lang_options[selected_lang]
-            st.rerun()
-
-    with col2:
-        theme_options = {"Claro": "light", "Escuro": "dark"}
-        selected_theme = st.selectbox(
-            "Tema",
-            list(theme_options.keys()),
-            index=0 if st.session_state.theme == "light" else 1,
-            key="theme_select",
-            label_visibility="collapsed",
-        )
-        if st.session_state.theme != theme_options[selected_theme]:
-            st.session_state.theme = theme_options[selected_theme]
-            st.rerun()
-
-    # Cabeçalho do produto
-    logo = load_svg_icon("logo")
-    st.sidebar.markdown(
-        f"""
-<div class="ds-sidebrand">
-  <div class="ds-sidebrand-row">
-    <div class="ds-sidebrand-logo">{logo}</div>
-    <div>
-      <div class="ds-sidebrand-title">{_h("Lakehouse Governado" if lang == "pt_BR" else "Governed Lakehouse")}</div>
-      <div class="ds-sidebrand-sub">{_h("Dados • Governança • Publicação" if lang == "pt_BR" else "Data • Governance • Publishing")}</div>
-    </div>
-  </div>
-</div>
-""",
-        unsafe_allow_html=True,
-    )
-
-    # CSS do menu (inline para evitar dependências externas)
-    st.sidebar.markdown(
-        """
-<style>
-.ds-sidebrand { padding: 8px 6px 16px 6px; }
-.ds-sidebrand-row { display:flex; gap: 10px; align-items:center; }
-.ds-sidebrand-title { color: var(--text); font-weight: 900; font-size: 16px; }
-.ds-sidebrand-sub { color: var(--text-muted); font-size: 11px; margin-top: 2px; }
-
-.ds-nav { display:flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-.ds-nav-item { display:flex; align-items:center; gap: 10px; padding: 10px 10px; border-radius: 10px; border: 1px solid transparent; color: var(--text); background: rgba(16,32,49,0.10); }
-.ds-nav-item:hover { border-color: rgba(0,217,208,0.20); background: rgba(0,120,212,0.10); }
-.ds-nav-item.active { border-color: rgba(0,217,208,0.45); background: rgba(0,120,212,0.20); }
-.ds-nav-ic { width:18px; height:18px; display:flex; align-items:center; justify-content:center; color: var(--teal); }
-.ds-nav-txt { font-size: 13px; font-weight: 800; }
-
-.ds-nav-group { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
-.ds-nav-group-title { color: var(--text-muted); font-size: 11px; font-weight: 900; letter-spacing: 0.25px; margin: 0 0 10px 4px; text-transform: uppercase; }
-
-.ds-nav-item.disabled { opacity: 0.7; cursor: not-allowed; }
-.ds-nav-item.disabled:hover { border-color: transparent; background: rgba(16,32,49,0.10); }
-
-.ds-side-footer { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); color: var(--text-muted); font-size: 11px; }
-.ds-side-footer a { color: var(--text-muted); }
-</style>
-""",
-        unsafe_allow_html=True,
-    )
-
-    # Itens existentes (não inventar páginas)
-    if lang == "pt_BR":
-        core_items = [
-            NavItem("Visão Executiva", "/?p=01_visao_executiva", "home", "visao"),
-            NavItem("Arquitetura Lakehouse", "/?p=02_arquitetura_lakehouse", "architecture", "arquitetura"),
-            NavItem("Catálogo de Dados", "/?p=03_catalogo_dados", "catalog", "catalogo"),
-            NavItem("Qualidade de Dados", "/?p=04_qualidade_dados", "quality", "qualidade"),
-            NavItem("Publication Gate", "/?p=06_publication_gate", "gate", "gate"),
-            NavItem("Sobre o Projeto", "/?p=05_sobre", "info", "sobre"),
-        ]
-    else:
-        core_items = [
-            NavItem("Executive Overview", "/?p=01_visao_executiva", "home", "visao"),
-            NavItem("Lakehouse Architecture", "/?p=02_arquitetura_lakehouse", "architecture", "arquitetura"),
-            NavItem("Data Catalog", "/?p=03_catalogo_dados", "catalog", "catalogo"),
-            NavItem("Data Quality", "/?p=04_qualidade_dados", "quality", "qualidade"),
-            NavItem("Publication Gate", "/?p=06_publication_gate", "gate", "gate"),
-            NavItem("About", "/?p=05_sobre", "info", "sobre"),
-        ]
-
-    html_nav = "<div class='ds-nav'>" + "".join(_nav_link(i, active) for i in core_items) + "</div>"
-    st.sidebar.markdown(html_nav, unsafe_allow_html=True)
-
-    # Grupos adicionais (apenas visuais, sem links)
-    group_title_governance = "GOVERNANÇA" if lang == "pt_BR" else "GOVERNANCE"
-    group_title_platform = "PLATAFORMA" if lang == "pt_BR" else "PLATFORM"
-
-    st.sidebar.markdown(
-        f"""
-<div class="ds-nav-group">
-  <div class="ds-nav-group-title">{group_title_governance}</div>
-  <div class="ds-nav">
-    <div class="ds-nav-item disabled"><span class="ds-nav-ic">{load_svg_icon('quality')}</span><span class="ds-nav-txt">{_h('Controles e Políticas' if lang == 'pt_BR' else 'Controls & Policies')}</span></div>
-    <div class="ds-nav-item disabled"><span class="ds-nav-ic">{load_svg_icon('layers')}</span><span class="ds-nav-txt">{_h('Lineage e Impactos' if lang == 'pt_BR' else 'Lineage & Impacts')}</span></div>
-    <div class="ds-nav-item disabled"><span class="ds-nav-ic">{load_svg_icon('catalog')}</span><span class="ds-nav-txt">{_h('Contratos de Dados' if lang == 'pt_BR' else 'Data Contracts')}</span></div>
-  </div>
-</div>
-""",
-        unsafe_allow_html=True,
-    )
-
-    st.sidebar.markdown(
-        f"""
-<div class="ds-nav-group">
-  <div class="ds-nav-group-title">{group_title_platform}</div>
-  <div class="ds-nav">
-    <a class="ds-nav-item" href="/?p=05_sobre"><span class="ds-nav-ic">{load_svg_icon('info')}</span><span class="ds-nav-txt">{_h('Sobre o Projeto' if lang == 'pt_BR' else 'About')}</span></a>
-    <div class="ds-nav-item disabled"><span class="ds-nav-ic">{load_svg_icon('layers')}</span><span class="ds-nav-txt">{_h('Stack Tecnológico' if lang == 'pt_BR' else 'Technology Stack')}</span></div>
-  </div>
-</div>
-""",
-        unsafe_allow_html=True,
-    )
-
-    # Contexto (demo)
-    labels = get_labels(st.session_state.lang)
-    st.sidebar.markdown(
-        f"""
-<div class="ds-side-footer">
-  <div><strong>{_h('Ambiente' if lang == 'pt_BR' else 'Environment')}:</strong> {_h(labels['demo'])}</div>
-  <div><strong>{_h('Dados' if lang == 'pt_BR' else 'Data')}:</strong> {_h(labels['synthetic'])}</div>
-  <div style="margin-top: 10px;">
-    <a href="https://github.com/samuelmaia-analytics" target="_blank">GitHub</a> •
-    <a href="https://www.samuelmaia-analytics.com.br" target="_blank">Portfólio</a>
-  </div>
-</div>
-""",
-        unsafe_allow_html=True,
-    )
-
-
-# ============================================================================
-# Header
-# ============================================================================
-
-
-def render_header(title: str, subtitle: str, *, show_demo_button: bool = True, labels: dict[str, str] | None = None, data_updated_at=None, **_ignored: object) -> None:
-    ensure_session_defaults()
-    labels = labels or get_labels(st.session_state.lang)
-    lang = st.session_state.get("lang", "pt_BR")
-
-    # Waves SVG (decorativo)
-    waves = """
-<svg class="ds-header-waves" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260" fill="none">
-  <path d="M40 210C150 140 220 250 330 180C420 130 460 70 560 40" stroke="#00D9D0" stroke-opacity="0.55" stroke-width="2"/>
-  <path d="M70 230C180 150 250 260 360 190C450 140 490 80 590 50" stroke="#0078D4" stroke-opacity="0.55" stroke-width="2"/>
-  <path d="M10 190C120 120 190 230 300 160C390 110 430 50 530 20" stroke="#00D9D0" stroke-opacity="0.35" stroke-width="2"/>
-  <path d="M120 250C250 170 300 260 420 210C500 175 540 120 600 90" stroke="#0078D4" stroke-opacity="0.35" stroke-width="2"/>
-</svg>
-"""
-
-    # Nunca usar horario de renderizacao como "Atualizado em".
-    chip_time = ""
-    if data_updated_at is not None:
-        try:
-            updated_str = data_updated_at.strftime("%d/%m/%Y %H:%M:%S")
-        except Exception:
-            updated_str = str(data_updated_at)
-        chip_time = f"<span class='ds-chip'>{load_svg_icon('calendar')} {_h(labels['updated_at'])}: {_h(updated_str)}</span>"
-
-    chip_demo = f"<span class='ds-chip'>{load_svg_icon('layers')} {_h(labels['demo'])}</span>"
-    chip_data = f"<span class='ds-chip'>{load_svg_icon('catalog')} {_h(labels['synthetic'])}</span>"
-
-    # Indicador de estado (informativo). NUNCA simula mudanca de ambiente.
-    demo_state_chip = ""
-    if show_demo_button:
-        state_label = "Ativo" if lang == "pt_BR" else "Active"
-        demo_state_chip = f"<span class='ds-chip'>{load_svg_icon('gate')} {_h(labels['demo_mode'])}: {state_label}</span>"
-
-    left_html = f"""
-<div class="ds-header">
-  {waves}
-  <h1>{_h(title)}</h1>
-  <p>{_h(subtitle)}</p>
-  <div class="ds-chips">{chip_demo}{chip_data}{chip_time}{demo_state_chip}</div>
-</div>
-"""
-
-    st.markdown(left_html, unsafe_allow_html=True)
-
-# ============================================================================
-# Componentes (cards / badges / plotly)
-# ============================================================================
-
-
-def render_section_title(title: str, subtitle: str = "", right_slot_html: str = "") -> None:
-    sub = f"<p class='sub'>{_h(subtitle)}</p>" if subtitle else ""
-    right = right_slot_html or ""
-    st.markdown(
-        f"<div class='ds-section'><div><h2>{_h(title)}</h2>{sub}</div><div>{right}</div></div>",
-        unsafe_allow_html=True,
-    )
-
-def _sparkline_svg(values: list[float]) -> str:
-    if not values:
-        values = [0, 0]
-    vmin = min(values)
-    vmax = max(values)
-    span = (vmax - vmin) or 1.0
-    pts = []
-    for i, v in enumerate(values):
-        x = (i / max(1, len(values) - 1)) * 68
-        y = 28 - ((v - vmin) / span) * 22
-        pts.append((x, y))
-    d = "M " + " L ".join(f"{x:.1f} {y:.1f}" for x, y in pts)
-    return (
-        "<svg class='ds-spark' viewBox='0 0 70 32' xmlns='http://www.w3.org/2000/svg'>"
-        "<path d='" + d + "' fill='none' stroke='" + COLORS_DARK["teal"] + "' stroke-width='2.2' stroke-linecap='round'/>"
-        "</svg>"
-    )
-
-
-def render_kpi_card(
-    *,
-    title: str,
-    value: str,
-    icon: str,
-    delta_text: str,
-    delta_kind: Literal["pos", "neg", "neu"] = "neu",
-    spark_values: Optional[list[float]] = None,
-) -> None:
-    icon_svg = load_svg_icon(icon)
-
-    # Sparkline: somente quando houver dados reais (sem fallback artificial)
-    spark = _sparkline_svg(spark_values) if spark_values else ""
-    spark_block = f"<div>{spark}</div>" if spark else "<div style='width:70px;height:32px'></div>"
-
-    pill_cls = {"pos": "pos", "neg": "neg", "neu": "neu"}.get(delta_kind, "neu")
-    delta_html = (
-        f"<div class=\"ds-kpi-delta\"><span class=\"ds-pill {pill_cls}\">{_h(delta_text)}</span></div>"
-        if delta_text
-        else ""
-    )
-
-    st.markdown(
-        f"""
-<div class="ds-kpi">
-  <div class="ds-kpi-top">
-    <div class="ds-kpi-left">
-      <div class="ds-kpi-icon">{icon_svg}</div>
-      <div>
-        <div class="ds-kpi-label">{_h(title)}</div>
-        <div class="ds-kpi-value">{_h(value)}</div>
-      </div>
-    </div>
-    {spark_block}
-  </div>
-  {delta_html}
-</div>
-""",
-        unsafe_allow_html=True,
-    )
-
-def status_badge(status: Literal["success", "warning", "danger"], text: str) -> str:
-    colors = {
-        "success": "rgba(34,197,94,0.18)",
-        "warning": "rgba(245,158,11,0.18)",
-        "danger": "rgba(239,68,68,0.18)",
-    }
-    fg = {
-        "success": COLORS_DARK["success"],
-        "warning": COLORS_DARK["warning"],
-        "danger": COLORS_DARK["danger"],
-    }
-    safe_text = _h(text)
-    return (
-        f"<span style='display:inline-flex;align-items:center;gap:8px;"
-        f"padding:4px 10px;border-radius:999px;font-size:12px;font-weight:900;"
-        f"background:linear-gradient({colors[status]},{colors[status]}),#102031;"
-        f"color:{fg[status]};border:1px solid rgba(255,255,255,0.10)'>"
-        f"{safe_text}</span>"
-    )
-
-def plotly_apply_theme(fig) -> None:
-    """Aplica tema Plotly coerente com a paleta aprovada."""
-    colors = get_colors(st.session_state.get("theme", "dark"))
-    fig.update_layout(
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor=colors["card"],
-        font=dict(color=colors["text"], family="Segoe UI, Inter, system-ui", size=12),
-        margin=dict(l=20, r=20, t=36, b=20),
-        legend=dict(
-            bgcolor="rgba(0,0,0,0)",
-            font=dict(color=colors["text_muted"]),
-            orientation="h",
-            yanchor="bottom",
-            y=-0.18,
-        ),
-        xaxis=dict(
-            gridcolor="rgba(255,255,255,0.06)",
-            zerolinecolor="rgba(255,255,255,0.12)",
-            linecolor="rgba(255,255,255,0.10)",
-            tickfont=dict(color=colors["text_muted"]),
-        ),
-        yaxis=dict(
-            gridcolor="rgba(255,255,255,0.06)",
-            zerolinecolor="rgba(255,255,255,0.12)",
-            linecolor="rgba(255,255,255,0.10)",
-            tickfont=dict(color=colors["text_muted"]),
-        ),
-    )
-
-
-def render_medallion_diagram() -> None:
-    """Diagrama Medallion (SVG local)."""
-    svg = load_svg_diagram("medallion")
-    components.html(f"<div class='ds-panel'>{svg}</div>", height=280, scrolling=False)
-
-def render_dark_table(headers: list[str], rows: list[list[str]]) -> None:
-    thead = "".join(f"<th>{_h(h)}</th>" for h in headers)
-    body_rows = []
-    for r in rows:
-        tds = "".join(f"<td>{_h(c)}</td>" for c in r)
-        body_rows.append(f"<tr>{tds}</tr>")
-    tbody = "".join(body_rows)
-    st.markdown(
-        f"<table class='ds-table'><thead><tr>{thead}</tr></thead><tbody>{tbody}</tbody></table>",
-        unsafe_allow_html=True,
-    )
-
-
-def render_divider() -> None:
-    """Divisor visual padrão do design system."""
-    st.markdown('<div class="ds-divider"></div>', unsafe_allow_html=True)
-
-
-
-def render_footer(labels: dict[str, str] | None = None, **_ignored: object) -> None:
-    """Rodapé institucional simples (sem dados sensíveis)."""
-    labels = get_labels(st.session_state.get("lang", "pt_BR"))
-    st.markdown(
-        f'<div class="ds-footer">{_h(labels.get("footer", "Lakehouse Governado"))}</div>',
-        unsafe_allow_html=True,
-    )
-
-
-
-def render_metric_card(
-    title: str,
-    value: str,
-    icon: str = "",
-    subtitle: str = "",
-    variant: str = "primary",
-    spark_values: Optional[list[float]] = None,
-) -> None:
-    """Compat: wrapper para páginas legadas que chamam `render_metric_card`.
-
-    Contrato legado (posicional): (title, value, icon, subtitle, variant)
-    - Não inventa tendências: `spark_values` só é exibido quando informado.
-    - `variant` é aceito por compatibilidade, mas não muda lógica de dados.
+    ``st.query_params`` criaria uma entrada no histórico a cada página e prenderia o botão
+    Voltar; ``replaceState`` atualiza a entrada atual. O nome da página muda o conteúdo do
+    componente, o que faz o script rodar de novo a cada troca.
     """
-    _ = variant  # preserva contrato sem alterar comportamento
-    icon_name = (icon or "info").replace(".svg", "")
-    render_kpi_card(
-        title=title,
-        value=value,
-        icon=icon_name,
-        delta_text=subtitle,
-        delta_kind="neu",
-        spark_values=spark_values,
+    chosen = {
+        key: st.session_state[key]
+        for key, options in PREFERENCES.items()
+        if st.session_state[key] in options[1:]
+    }
+    components.html(
+        f"""<script>
+        // {json.dumps(page)}
+        const url = new URL(parent.location.href);
+        {json.dumps(list(PREFERENCES))}.forEach((key) => url.searchParams.delete(key));
+        Object.entries({json.dumps(chosen)}).forEach(([key, value]) => url.searchParams.set(key, value));
+        parent.history.replaceState(parent.history.state, "", url);
+        </script>""",
+        height=0,
     )
 
+
+def tr(pt_text: str, en_text: str) -> str:
+    """Texto no idioma escolhido."""
+    return pt_text if st.session_state.get("lang", "pt_BR") == "pt_BR" else en_text
+
+
+def apply_base_styles() -> None:
+    st.markdown(_BASE_CSS.format(**get_colors(st.session_state.theme)), unsafe_allow_html=True)
+
+
+def _preference(state_key: str, label: str, options: dict[str, str]) -> None:
+    """A escolha fica fora do seletor, que é recriado quando o rótulo muda de idioma."""
+    widget_key = f"{state_key}_select"
+
+    def save() -> None:
+        st.session_state[state_key] = st.session_state[widget_key]
+
+    st.session_state[widget_key] = st.session_state[state_key]
+    st.selectbox(label, list(options), key=widget_key, format_func=options.get, on_change=save)
+
+
+def render_preferences() -> None:
+    """Idioma, tema e links externos, comuns a todas as páginas."""
+    with st.sidebar:
+        _preference("lang", tr("Idioma", "Language"), {"pt_BR": "Português", "en": "English"})
+        _preference(
+            "theme",
+            tr("Tema", "Theme"),
+            {"light": tr("Claro", "Light"), "dark": tr("Escuro", "Dark")},
+        )
+        st.markdown(
+            "[GitHub](https://github.com/samuelmaia-analytics) · "
+            f"[{tr('Portfólio', 'Portfolio')}](https://www.samuelmaia-analytics.com.br)"
+        )
+
+
+def render_synthetic_notice() -> None:
+    """Única indicação permanente da origem dos dados, igual em todas as páginas."""
+    st.markdown(
+        f'<p class="app-notice">{_h(tr("Demonstração com dados sintéticos", "Demo with synthetic data"))}</p>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_page_intro(title: str, purpose: str, conclusion: str) -> None:
+    """Abertura comum: título, propósito em uma frase e conclusão principal."""
+    st.title(title, anchor=False)
+    st.markdown(_h(purpose))
+    st.markdown(f'<p class="app-lead">{_h(conclusion)}</p>', unsafe_allow_html=True)
+
+
+def status_text(kind: Literal["ok", "warn", "error"], text: str) -> str:
+    """Status sempre escrito; a cor apenas reforça."""
+    return f'<span class="app-status {kind}">{_h(text)}</span>'
+
+
+def render_flow(steps: list[tuple[str, str, bool]]) -> None:
+    """Etapas em sequência: nome, função e se é o ponto de controle."""
+    items = "".join(
+        f'<li{" class=key" if key else ""}><strong>{_h(name)}</strong>{_h(text)}</li>'
+        for name, text, key in steps
+    )
+    st.markdown(f'<ol class="app-flow">{items}</ol>', unsafe_allow_html=True)
+
+
+def render_table(headers: list[str], rows: list[list]) -> None:
+    """Tabela de texto. Uma célula de status é o par (tipo, texto) de ``status_text``."""
+
+    def cell(value) -> str:
+        return status_text(*value) if isinstance(value, tuple) else _h(value)
+
+    head = "".join(f'<th scope="col">{_h(header)}</th>' for header in headers)
+    body = "".join(
+        f'<tr><th scope="row">{cell(row[0])}</th>'
+        + "".join(
+            f'<td data-label="{_h(header)}">{cell(value)}</td>'
+            for header, value in zip(headers[1:], row[1:], strict=True)
+        )
+        + "</tr>"
+        for row in rows
+    )
+    st.markdown(
+        f'<table class="app-table"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_metrics(items: list[tuple[str, str, str]]) -> None:
+    """Até quatro indicadores em destaque: rótulo, valor e recorte."""
+    for column, (label, value, note) in zip(st.columns(len(items)), items, strict=True):
+        with column:
+            st.metric(label, value)
+            st.caption(note)
+
+
+def render_source(text: str) -> None:
+    """Origem dos números, no fim da página."""
+    st.markdown(f'<p class="app-notice ds-footer">{_h(text)}</p>', unsafe_allow_html=True)
+
+
+def render_bar_chart(
+    labels: list[str], values: list[float], *, x_title: str, y_title: str, texts: list[str],
+    key: str, horizontal: bool = False,
+) -> None:
+    """Modelo único dos gráficos: uma série, uma cor e valores escritos nas barras."""
+    colors = get_colors(st.session_state.get("theme", "dark"))
+    x, y = (values, labels) if horizontal else (labels, values)
+    fig = go.Figure(
+        go.Bar(
+            x=x, y=y, orientation="h" if horizontal else "v", text=texts, textposition="outside",
+            marker=dict(color=colors["accent"], cornerradius=4), cliponaxis=False,
+            hovertemplate="%{y}: %{x}<extra></extra>" if horizontal else "%{x}: %{y}<extra></extra>",
+        )
+    )
+    value_axis = dict(gridcolor=colors["border"], zeroline=False, rangemode="tozero")
+    name_axis = dict(type="category", showgrid=False)
+    fig.update_layout(
+        height=320, bargap=0.25, margin=dict(l=8, r=32, t=24, b=8), showlegend=False,
+        paper_bgcolor=colors["bg"], plot_bgcolor=colors["bg"],
+        font=dict(color=colors["text"], size=13),
+        xaxis={**(value_axis if horizontal else name_axis), "title": x_title, "automargin": True},
+        yaxis={**(name_axis if horizontal else value_axis), "title": y_title, "automargin": True},
+    )
+    if horizontal:
+        fig.update_yaxes(autorange="reversed")
+    st.plotly_chart(
+        fig, use_container_width=True, theme=None, key=key, config={"displayModeBar": False}
+    )

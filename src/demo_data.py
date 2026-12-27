@@ -5,6 +5,7 @@ It has ZERO dependency on real indicators or external data.
 Suitable for public demo without requiring Instacart dataset.
 """
 
+from collections import Counter
 from datetime import datetime, timedelta
 from random import Random
 
@@ -15,7 +16,11 @@ class DeterministicDemoGenerator:
     # FIXED CONFIGURATION - never changes
     SEED = 42
     NUM_USERS = 60
-    NUM_PRODUCTS = 20
+    NUM_PRODUCTS = 100
+    NUM_AISLES = 20
+    NUM_DEPARTMENTS = 10
+    # Um pedido nunca tem mais itens do que o catálogo: cada produto entra uma vez.
+    MIN_ITEMS, MAX_ITEMS = 5, 20
     NUM_ORDERS = 500
     
     def __init__(self):
@@ -41,14 +46,15 @@ class DeterministicDemoGenerator:
             products.append({
                 "product_id": product_id,
                 "product_name": f"Product {product_id:03d}",
-                "aisle_id": self.rng.randint(1, 20),
-                "department_id": self.rng.randint(1, 10),
+                "aisle_id": self.rng.randint(1, self.NUM_AISLES),
+                "department_id": self.rng.randint(1, self.NUM_DEPARTMENTS),
             })
         return products
     
     def generate_orders(self, users: list[dict]) -> list[dict]:
         """Generate synthetic orders with valid references."""
         orders = []
+        orders_by_user = {}
         
         for order_id in range(1, self.NUM_ORDERS + 1):
             user_id = self.rng.choice([u["user_id"] for u in users])
@@ -68,16 +74,20 @@ class DeterministicDemoGenerator:
                 item_count = 0
             else:
                 items_available = True
-                item_count = self.rng.randint(5, 50)
+                item_count = self.rng.randint(self.MIN_ITEMS, self.MAX_ITEMS)
+            
+            # Pedidos numerados na sequência do usuário; o primeiro não tem intervalo anterior.
+            order_number = orders_by_user[user_id] = orders_by_user.get(user_id, 0) + 1
+            days_since_prior = None if order_number == 1 else self.rng.randint(0, 30)
             
             orders.append({
                 "order_id": order_id,
                 "user_id": user_id,
                 "eval_set": eval_set,
-                "order_number": self.rng.randint(1, 100),
+                "order_number": order_number,
                 "order_dow": self.rng.randint(0, 6),
                 "order_hour_of_day": self.rng.randint(0, 23),
-                "days_since_prior_order": self.rng.randint(0, 30) if self.rng.random() > 0.3 else None,
+                "days_since_prior_order": days_since_prior,
                 "item_count": item_count,
                 "items_available": items_available,
             })
@@ -85,26 +95,26 @@ class DeterministicDemoGenerator:
         return orders
     
     def generate_order_items(self, orders: list[dict], products: list[dict]) -> list[dict]:
-        """Generate synthetic order items with integrity constraints."""
+        """Generate items with unique (order_id, product_id) and reorders from user history."""
         items = []
         product_ids = [p["product_id"] for p in products]
+        bought = {}
         
         for order in orders:
-            if not order["items_available"] or order["item_count"] == 0:
+            if not order["items_available"]:
                 # Test set has no items
                 continue
             
-            num_items = order["item_count"]
-            for position in range(1, num_items + 1):
-                # Reorder rate: ~40% chance
-                reordered = 1 if self.rng.random() < 0.4 else 0
-                
+            history = bought.setdefault(order["user_id"], set())
+            chosen = self.rng.sample(product_ids, order["item_count"])
+            for position, product_id in enumerate(chosen, start=1):
                 items.append({
                     "order_id": order["order_id"],
-                    "product_id": self.rng.choice(product_ids),
+                    "product_id": product_id,
                     "add_to_cart_order": position,
-                    "reordered": reordered,
+                    "reordered": int(product_id in history),
                 })
+            history.update(chosen)
         
         return items
     
@@ -131,7 +141,9 @@ class DeterministicDemoGenerator:
         # Return as FRACTIONS (0-1 range), not as percentages
         reorder_rate = (reordered_items / total_items) if total_items > 0 else 0.0
         avg_items_per_order = total_items / total_orders if total_orders > 0 else 0.0
-        repurchase_rate = 1.0  # Placeholder - would require complex user analysis
+        orders_per_user = Counter(o["user_id"] for o in available_orders)
+        repeat_users = sum(1 for count in orders_per_user.values() if count > 1)
+        repurchase_rate = repeat_users / total_users if total_users > 0 else 0.0
         
         return {
             "total_orders": total_orders,
@@ -157,7 +169,6 @@ class DeterministicDemoGenerator:
         summary = self.calculate_aggregates(orders, items, users, products)
         
         # Eval set distribution from actual synthetic data
-        from collections import Counter
         eval_counts = Counter(o["eval_set"] for o in orders if o["items_available"])
         orders_by_eval_set = [{"eval_set": k, "count": v} for k, v in sorted(eval_counts.items())]
         
@@ -182,6 +193,14 @@ class DeterministicDemoGenerator:
             "orders_by_eval_set": orders_by_eval_set,
             "products_snapshot": products_snapshot,
             "orders_snapshot": orders,
+            "items_snapshot": items,
+            "aisles_snapshot": [
+                {"aisle_id": i, "aisle": f"Aisle {i:02d}"} for i in range(1, self.NUM_AISLES + 1)
+            ],
+            "departments_snapshot": [
+                {"department_id": i, "department": f"Department {i:02d}"}
+                for i in range(1, self.NUM_DEPARTMENTS + 1)
+            ],
             "users_summary": users_summary,
             "_source": "DEMO_SYNTHETIC_DETERMINISTIC",
         }

@@ -1,4 +1,6 @@
 """Test data isolation: synthetic demo independent of real indicators."""
+from collections import Counter
+
 from src.demo_data import generate_demo_aggregates
 
 
@@ -85,6 +87,28 @@ class TestDataIsolation:
         # Average items per order should be positive
         assert summary["avg_items_per_order"] > 0, \
             f"Average items per order should be positive, got {summary['avg_items_per_order']}"
+
+    def test_items_follow_gold_key_and_user_history(self):
+        """Same rules as Gold: unique (order_id, product_id) and coherent reorders."""
+        result = generate_demo_aggregates()
+        items = result["items_snapshot"]
+        keys = {(item["order_id"], item["product_id"]) for item in items}
+        assert len(keys) == len(items) == result["gold_summary"]["total_items"]
+
+        sizes = Counter(item["order_id"] for item in items)
+        bought, sequence = {}, Counter()
+        items_by_order = {order_id: [] for order_id in sizes}
+        for item in items:
+            items_by_order[item["order_id"]].append(item)
+        for order in result["orders_snapshot"]:
+            sequence[order["user_id"]] += 1
+            assert order["order_number"] == sequence[order["user_id"]]
+            assert (order["days_since_prior_order"] is None) == (order["order_number"] == 1)
+            assert order["item_count"] == sizes[order["order_id"]]
+            history = bought.setdefault(order["user_id"], set())
+            current = items_by_order.get(order["order_id"], [])
+            assert all(item["reordered"] == (item["product_id"] in history) for item in current)
+            history.update(item["product_id"] for item in current)
 
 
 class TestPublicationGateValidation:
