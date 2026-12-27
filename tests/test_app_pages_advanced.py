@@ -12,7 +12,7 @@ class TestUIConsistency:
     @pytest.fixture(scope="class")
     def pages_dir(self):
         """Get pages directory."""
-        return PROJECT_ROOT / "app" / "pages"
+        return PROJECT_ROOT / "app" / "views"
 
     def test_all_pages_use_consistent_imports(self, pages_dir):
         """Verify all pages use consistent imports."""
@@ -82,7 +82,7 @@ class TestUINavigation:
 
     def test_pages_directory_exists(self):
         """Verify pages directory structure."""
-        pages_dir = PROJECT_ROOT / "app" / "pages"
+        pages_dir = PROJECT_ROOT / "app" / "views"
         assert pages_dir.exists(), "Pages directory should exist"
 
         # Count expected pages (0[1-6]_*.py)
@@ -95,7 +95,7 @@ class TestPageStructure:
 
     def test_page_01_visao_executiva_structure(self):
         """Verify visao_executiva page has expected components."""
-        page_file = PROJECT_ROOT / "app" / "pages" / "01_visao_executiva.py"
+        page_file = PROJECT_ROOT / "app" / "views" / "01_visao_executiva.py"
         with open(page_file, "r", encoding="utf-8") as f:
             content = f.read()
 
@@ -106,7 +106,7 @@ class TestPageStructure:
 
     def test_page_02_arquitetura_exists(self):
         """Verify architecture page exists."""
-        page_file = PROJECT_ROOT / "app" / "pages" / "02_arquitetura_lakehouse.py"
+        page_file = PROJECT_ROOT / "app" / "views" / "02_arquitetura_lakehouse.py"
         assert page_file.exists(), "Architecture page should exist"
 
         with open(page_file, "r", encoding="utf-8") as f:
@@ -116,7 +116,7 @@ class TestPageStructure:
 
     def test_page_03_catalogo_exists(self):
         """Verify catalog page exists."""
-        page_file = PROJECT_ROOT / "app" / "pages" / "03_catalogo_dados.py"
+        page_file = PROJECT_ROOT / "app" / "views" / "03_catalogo_dados.py"
         assert page_file.exists(), "Catalog page should exist"
 
         with open(page_file, "r", encoding="utf-8") as f:
@@ -126,7 +126,7 @@ class TestPageStructure:
 
     def test_page_04_qualidade_exists(self):
         """Verify quality page exists."""
-        page_file = PROJECT_ROOT / "app" / "pages" / "04_qualidade_dados.py"
+        page_file = PROJECT_ROOT / "app" / "views" / "04_qualidade_dados.py"
         assert page_file.exists(), "Quality page should exist"
 
         with open(page_file, "r", encoding="utf-8") as f:
@@ -136,7 +136,7 @@ class TestPageStructure:
 
     def test_page_05_sobre_exists(self):
         """Verify about page exists."""
-        page_file = PROJECT_ROOT / "app" / "pages" / "05_sobre.py"
+        page_file = PROJECT_ROOT / "app" / "views" / "05_sobre.py"
         assert page_file.exists(), "About page should exist"
 
         with open(page_file, "r", encoding="utf-8") as f:
@@ -146,7 +146,7 @@ class TestPageStructure:
 
     def test_page_06_publication_gate_exists(self):
         """Verify publication gate page exists."""
-        page_file = PROJECT_ROOT / "app" / "pages" / "06_publication_gate.py"
+        page_file = PROJECT_ROOT / "app" / "views" / "06_publication_gate.py"
         with open(page_file, "r", encoding="utf-8") as f:
             content = f.read()
 
@@ -158,7 +158,7 @@ class TestDataPresentation:
 
     def test_metrics_use_formatting_functions(self):
         """Verify pages use metric components or formatting."""
-        page_file = PROJECT_ROOT / "app" / "pages" / "01_visao_executiva.py"
+        page_file = PROJECT_ROOT / "app" / "views" / "01_visao_executiva.py"
         with open(page_file, "r", encoding="utf-8") as f:
             content = f.read()
 
@@ -168,7 +168,7 @@ class TestDataPresentation:
 
     def test_pages_avoid_raw_output(self):
         """Verify pages use specific components for data."""
-        pages_dir = PROJECT_ROOT / "app" / "pages"
+        pages_dir = PROJECT_ROOT / "app" / "views"
         pages = sorted([f for f in pages_dir.glob("0[1-6]_*.py")])
 
         for page_file in pages:
@@ -184,7 +184,7 @@ class TestLocalization:
 
     def test_pages_support_portuguese(self):
         """Verify pages support Portuguese language."""
-        pages_dir = PROJECT_ROOT / "app" / "pages"
+        pages_dir = PROJECT_ROOT / "app" / "views"
         pages = sorted([f for f in pages_dir.glob("0[1-6]_*.py")])
 
         # At least first page should use design_system or have Portuguese
@@ -215,7 +215,7 @@ class TestAccessibility:
 
     def test_pages_avoid_color_only_indication(self):
         """Verify pages use text/icons along with color."""
-        page_file = PROJECT_ROOT / "app" / "pages" / "01_visao_executiva.py"
+        page_file = PROJECT_ROOT / "app" / "views" / "01_visao_executiva.py"
 
         with open(page_file, "r", encoding="utf-8") as f:
             content = f.read()

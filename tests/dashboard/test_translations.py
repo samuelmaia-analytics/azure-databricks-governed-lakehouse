@@ -14,7 +14,7 @@ from src.quality.rules import RULES
 
 APP_DIR = Path(__file__).resolve().parents[2] / "app"
 ENTRY = APP_DIR / "streamlit_app.py"
-SCRIPTS = [ENTRY, *sorted((APP_DIR / "pages").glob("0*.py"))]
+SCRIPTS = [ENTRY, *sorted((APP_DIR / "views").glob("0*.py"))]
 SOURCES = [*SCRIPTS, APP_DIR / "home.py", APP_DIR / "design_system.py"]
 
 # Nomes próprios e termos técnicos escritos do mesmo modo nos dois idiomas.

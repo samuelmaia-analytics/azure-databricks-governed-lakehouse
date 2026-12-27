@@ -24,8 +24,12 @@ labels = get_labels(st.session_state.lang)
 
 
 def page(name: str, label: str) -> st.Page:
-    """O endereço segue o nome do arquivo, sem o número: /visao_executiva."""
-    return st.Page(f"pages/{name}.py", title=labels[label], url_path=name[3:])
+    """O endereço segue o nome do arquivo, sem o número: /visao_executiva.
+
+    Até o primeiro ``st.navigation``, o Streamlit executa direto o arquivo de ``pages/`` com o
+    nome do endereço. Por isso lá só existem atalhos, que chamam este ponto de entrada.
+    """
+    return st.Page(f"views/{name}.py", title=labels[label], url_path=name[3:])
 
 
 pages = {

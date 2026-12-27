@@ -7,6 +7,13 @@ Pré-requisito: app Streamlit rodando em http://127.0.0.1:8504.
 
 from __future__ import annotations
 
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
 import pytest
 
 STREAMLIT_URL = "http://127.0.0.1:8504"
@@ -25,7 +32,7 @@ PAGES = {
 @pytest.fixture(autouse=True)
 def local_requests_only(page):
     def route_request(route):
-        if route.request.url.startswith(f"{STREAMLIT_URL}/"):
+        if route.request.url.startswith("http://127.0.0.1:"):
             route.continue_()
         else:
             route.abort()
@@ -97,6 +104,44 @@ def choose(page, label, option):
 
 def background(page):
     return page.get_by_test_id("stApp").evaluate("node => getComputedStyle(node).backgroundColor")
+
+
+@pytest.fixture
+def new_server(tmp_path):
+    """Servidor recém-ligado: a navegação só é registrada no primeiro acesso."""
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    with (tmp_path / "streamlit.log").open("wb") as log:
+        process = subprocess.Popen(
+            [sys.executable, "-m", "streamlit", "run", "app/streamlit_app.py", f"--server.port={port}",
+             "--server.headless=true", "--server.address=127.0.0.1"],
+            cwd=Path(__file__).resolve().parents[2], stdout=log, stderr=log,
+        )
+        try:
+            for _ in range(60):
+                try:
+                    urllib.request.urlopen(f"http://127.0.0.1:{port}/_stcore/health", timeout=2)
+                    break
+                except OSError:
+                    time.sleep(0.5)
+            yield f"http://127.0.0.1:{port}"
+        finally:
+            process.terminate()
+            process.wait(timeout=20)
+
+
+class TestFirstAccess:
+    def test_direct_link_opens_with_menu_theme_and_language(self, page, new_server):
+        """Um link direto pode ser o primeiro acesso depois de o servidor ligar."""
+        page.goto(f"{new_server}/execucoes?lang=en&theme=light")
+        page.get_by_role("heading", name="Runs", level=1).or_(
+            page.get_by_role("heading", name="Execuções", level=1)
+        ).wait_for()
+        page.locator(".ds-footer").wait_for()
+        assert page.get_by_test_id("stSidebarNav").get_by_role("link", name="Home", exact=True).count() == 1
+        assert background(page) == "rgb(255, 255, 255)"
+        assert page.get_by_role("dialog").count() == 0
 
 
 class TestRuns:

@@ -19,43 +19,43 @@ def app_root():
 
 def test_page_01_visao_executiva_exists(app_root):
     """Validar que página de Visão Executiva existe."""
-    page_file = app_root / "pages" / "01_visao_executiva.py"
+    page_file = app_root / "views" / "01_visao_executiva.py"
     assert page_file.exists(), f"Página {page_file} não existe"
 
 
 def test_page_02_arquitetura_lakehouse_exists(app_root):
     """Validar que página de Arquitetura existe."""
-    page_file = app_root / "pages" / "02_arquitetura_lakehouse.py"
+    page_file = app_root / "views" / "02_arquitetura_lakehouse.py"
     assert page_file.exists(), f"Página {page_file} não existe"
 
 
 def test_page_03_catalogo_dados_exists(app_root):
     """Validar que página de Catálogo existe."""
-    page_file = app_root / "pages" / "03_catalogo_dados.py"
+    page_file = app_root / "views" / "03_catalogo_dados.py"
     assert page_file.exists(), f"Página {page_file} não existe"
 
 
 def test_page_04_qualidade_dados_exists(app_root):
     """Validar que página de Qualidade existe."""
-    page_file = app_root / "pages" / "04_qualidade_dados.py"
+    page_file = app_root / "views" / "04_qualidade_dados.py"
     assert page_file.exists(), f"Página {page_file} não existe"
 
 
 def test_page_05_sobre_exists(app_root):
     """Validar que página Sobre existe."""
-    page_file = app_root / "pages" / "05_sobre.py"
+    page_file = app_root / "views" / "05_sobre.py"
     assert page_file.exists(), f"Página {page_file} não existe"
 
 
 def test_page_06_publication_gate_exists(app_root):
     """Validar que página Publication Gate existe."""
-    page_file = app_root / "pages" / "06_publication_gate.py"
+    page_file = app_root / "views" / "06_publication_gate.py"
     assert page_file.exists(), f"Página {page_file} não existe"
 
 
 def test_page_01_has_render_function():
     """Validar que página 01 tem conteúdo top-level ou função render()."""
-    page_file = PROJECT_ROOT / "app" / "pages" / "01_visao_executiva.py"
+    page_file = PROJECT_ROOT / "app" / "views" / "01_visao_executiva.py"
     with open(page_file, "r", encoding="utf-8") as f:
         content = f.read()
     # Aceitar ambas: função render() ou código top-level com st.markdown/render_header
@@ -66,7 +66,7 @@ def test_page_01_has_render_function():
 
 def test_page_02_has_render_function():
     """Validar que página 02 tem conteúdo top-level ou função render()."""
-    page_file = PROJECT_ROOT / "app" / "pages" / "02_arquitetura_lakehouse.py"
+    page_file = PROJECT_ROOT / "app" / "views" / "02_arquitetura_lakehouse.py"
     with open(page_file, "r", encoding="utf-8") as f:
         content = f.read()
     # Aceitar ambas: função render() ou código top-level com st.markdown/render_header
@@ -77,7 +77,7 @@ def test_page_02_has_render_function():
 
 def test_page_03_has_render_function():
     """Validar que página 03 tem conteúdo top-level ou função render()."""
-    page_file = PROJECT_ROOT / "app" / "pages" / "03_catalogo_dados.py"
+    page_file = PROJECT_ROOT / "app" / "views" / "03_catalogo_dados.py"
     with open(page_file, "r", encoding="utf-8") as f:
         content = f.read()
     # Aceitar ambas: função render() ou código top-level
@@ -88,7 +88,7 @@ def test_page_03_has_render_function():
 
 def test_page_04_has_render_function():
     """Validar que página 04 tem conteúdo top-level ou função render()."""
-    page_file = PROJECT_ROOT / "app" / "pages" / "04_qualidade_dados.py"
+    page_file = PROJECT_ROOT / "app" / "views" / "04_qualidade_dados.py"
     with open(page_file, "r", encoding="utf-8") as f:
         content = f.read()
     # Aceitar ambas: função render() ou código top-level
@@ -99,7 +99,7 @@ def test_page_04_has_render_function():
 
 def test_page_05_has_render_function():
     """Validar que página 05 tem conteúdo top-level ou função render()."""
-    page_file = PROJECT_ROOT / "app" / "pages" / "05_sobre.py"
+    page_file = PROJECT_ROOT / "app" / "views" / "05_sobre.py"
     with open(page_file, "r", encoding="utf-8") as f:
         content = f.read()
     # Aceitar ambas: função render() ou código top-level
@@ -110,7 +110,7 @@ def test_page_05_has_render_function():
 
 def test_page_06_has_render_function():
     """Validar que página 06 tem conteúdo top-level ou função render()."""
-    page_file = PROJECT_ROOT / "app" / "pages" / "06_publication_gate.py"
+    page_file = PROJECT_ROOT / "app" / "views" / "06_publication_gate.py"
     with open(page_file, "r", encoding="utf-8") as f:
         content = f.read()
     # Aceitar ambas: função render() ou código top-level
@@ -121,7 +121,7 @@ def test_page_06_has_render_function():
 
 def test_all_pages_have_streamlit_import():
     """Validar que todas as páginas importam streamlit."""
-    pages_dir = PROJECT_ROOT / "app" / "pages"
+    pages_dir = PROJECT_ROOT / "app" / "views"
     for page_file in pages_dir.glob("0[1-6]_*.py"):
         with open(page_file, "r", encoding="utf-8") as f:
             content = f.read()
@@ -130,7 +130,7 @@ def test_all_pages_have_streamlit_import():
 
 def test_pages_no_spark_initialization():
     """Validar que páginas não inicializam Spark diretamente."""
-    pages_dir = PROJECT_ROOT / "app" / "pages"
+    pages_dir = PROJECT_ROOT / "app" / "views"
     for page_file in pages_dir.glob("0[1-6]_*.py"):
         with open(page_file, "r", encoding="utf-8") as f:
             content = f.read()
@@ -143,7 +143,7 @@ def test_pages_no_spark_initialization():
 
 def test_pages_use_analytics_service():
     """Validar que páginas usam AnalyticsDataService ou design_system."""
-    pages_dir = PROJECT_ROOT / "app" / "pages"
+    pages_dir = PROJECT_ROOT / "app" / "views"
     for page_file in pages_dir.glob("0[1-6]_*.py"):
         with open(page_file, "r", encoding="utf-8") as f:
             content = f.read()

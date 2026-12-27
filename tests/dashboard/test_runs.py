@@ -15,7 +15,7 @@ from src.pipelines.history import CATEGORIES, record_run
 from tests.pipelines.test_lineage import make_config
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGE = next((ROOT / "app").glob("*/07_execucoes.py"))
+PAGE = ROOT / "app" / "views" / "07_execucoes.py"
 
 
 def html(page):
