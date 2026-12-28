@@ -21,6 +21,7 @@ except Exception:  # pragma: no cover
 
 
 SERVING_DIR = Path(__file__).parent.parent / "serving"
+RELEASE_FILE = "release.manifest.json"  # One file approves all aggregates of a release.
 
 
 @dataclass
@@ -34,6 +35,7 @@ class ServingMetadata:
     record_count: int
     is_valid: bool = True
     source_versions: dict[str, int] = field(default_factory=dict)  # Gold Delta versions
+    gold_run_id: str | None = None  # Pipeline run that wrote those versions
 
 
 class ServingLayer:
@@ -44,21 +46,31 @@ class ServingLayer:
         self.directory = directory
         self.db = duckdb.connect(':memory:') if duckdb is not None else None
 
-    def create_aggregate(self, name: str, metadata: ServingMetadata, data: list[dict]) -> bool:
-        """Publish the manifest last, after the content-addressed Parquet exists."""
-        if self.db is None or not re.fullmatch(r"[a-z][a-z0-9_]*", name):
-            return False
+    def publish(self, artifacts: dict[str, tuple[ServingMetadata, list[dict]]]) -> None:
+        """Write every Parquet, then promote all of them by replacing one manifest.
 
-        try:
-            import pandas as pd
+        Any failure raises before the manifest changes, so readers keep the previous
+        release. Aggregates left out of ``artifacts`` are no longer served.
+        """
+        if self.db is None:
+            raise RuntimeError("Serving publication requires duckdb")
+        if not artifacts:
+            raise ValueError("Serving publication requires at least one aggregate")
+        for name in artifacts:
+            if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
+                raise ValueError(f"Invalid aggregate name: {name}")
 
-            self.directory.mkdir(parents=True, exist_ok=True)
-            with TemporaryDirectory(dir=self.directory) as staging:
-                parquet = Path(staging) / "artifact.parquet"
-                self.db.from_df(pd.DataFrame(data)).write_parquet(str(parquet))
+        import pandas as pd
+
+        self.directory.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=self.directory) as staging:
+            manifests = {}
+            for name, (metadata, rows) in artifacts.items():
+                parquet = Path(staging) / f"{name}.parquet"
+                self.db.from_df(pd.DataFrame(rows)).write_parquet(str(parquet))
                 with parquet.open("rb") as stream:
                     digest = hashlib.file_digest(stream, "sha256").hexdigest()
-                manifest = {
+                manifests[name] = {
                     **asdict(metadata),
                     "artifact_id": name,
                     "publication_status": (
@@ -67,13 +79,12 @@ class ServingLayer:
                     ).value,
                     "sha256": digest,
                 }
-                manifest_file = Path(staging) / "manifest.json"
-                manifest_file.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-                parquet.replace(self.directory / f"{name}.{digest}.parquet")
-                manifest_file.replace(self.directory / f"{name}.manifest.json")
-        except (OSError, ValueError, duckdb.Error):
-            return False
-        return True
+            for name, manifest in manifests.items():
+                target = self.directory / f"{name}.{manifest['sha256']}.parquet"
+                (Path(staging) / f"{name}.parquet").replace(target)
+            release = Path(staging) / RELEASE_FILE
+            release.write_text(json.dumps({"artifacts": manifests}, indent=2), encoding="utf-8")
+            release.replace(self.directory / RELEASE_FILE)
 
     def load_aggregate(self, name: str) -> Optional[list[dict]]:
         """Return only rows from the exact bytes approved by the manifest."""
@@ -99,9 +110,9 @@ class ServingLayer:
     def _approved_manifest(self, name: str) -> Optional[dict]:
         if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
             return None
-        manifest = json.loads(
-            (self.directory / f"{name}.manifest.json").read_text(encoding="utf-8")
-        )
+        release = json.loads((self.directory / RELEASE_FILE).read_text(encoding="utf-8"))
+        artifacts = release.get("artifacts") if isinstance(release, dict) else None
+        manifest = artifacts.get(name) if isinstance(artifacts, dict) else None
         if not isinstance(manifest, dict):
             return None
         digest = manifest.get("sha256")
@@ -125,43 +136,6 @@ class ServingLayer:
     def close(self) -> None:
         if self.db is not None:
             self.db.close()
-
-
-def compute_gold_summary(gold_tables_data: dict) -> dict:
-    """Compute dashboard KPIs from Gold data.
-
-    Args:
-        gold_tables_data: Dict with 'orders', 'items', 'products', 'users' keys
-
-    Returns:
-        Dictionary with KPIs
-    """
-    orders = gold_tables_data.get("gold_fact_orders", [])
-    items = gold_tables_data.get("gold_fact_order_items", [])
-    products = gold_tables_data.get("gold_dim_product", [])
-    users = gold_tables_data.get("gold_user_behavior", [])
-
-    total_items = len(items)
-    reordered_items = sum(1 for i in items if i.get("reordered"))
-    total_orders = len(orders)
-    total_users = len(set(u.get("user_id") for u in users))
-    total_products = len(products)
-
-    # Calculate average items per order
-    if total_orders > 0:
-        avg_items = total_items / total_orders
-    else:
-        avg_items = 0.0
-
-    return {
-        "total_orders": total_orders,
-        "total_items": total_items,
-        "total_users": total_users,
-        "total_products": total_products,
-        "reordered_items": reordered_items,
-        "reorder_rate": reordered_items / total_items if total_items else 0.0,
-        "avg_items_per_order": avg_items,
-    }
 
 
 def compute_orders_by_eval_set(orders: list[dict]) -> list[dict]:

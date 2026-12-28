@@ -48,15 +48,23 @@ A política de retenção dessas evidências ainda exige operação/configuraç�
 ## Consumo local da Serving
 
 O dashboard usa dados sintéticos por padrão. No modo real, cada agregado é
-publicado como `<nome>.<sha256>.parquet` e promovido pela substituição atômica
-de `<nome>.manifest.json`. O leitor exige `APPROVED` e confere o SHA-256
-dos bytes do Parquet antes de entregar os dados. O manifesto anterior continua
-válido se a publicação falhar antes da promoção. Para impedir alterações de
-manifestos por consumidores, mantenha permissões de escrita restritas ao
-processo de publicação.
+publicado como `<nome>.<sha256>.parquet`, e os três são promovidos juntos pela
+substituição de um único arquivo, `release.manifest.json`. O leitor exige `APPROVED`
+e confere o SHA-256 dos bytes do Parquet antes de entregar os dados. Para impedir
+alterações do manifesto por consumidores, mantenha permissões de escrita restritas
+ao processo de publicação.
 
-Os pares antigos `<nome>.json` e `<nome>.parquet` são preservados, mas precisam
-ser republicados pelo fluxo Gold → Serving para serem lidos no modo real.
-Cada agregado tem seu próprio manifesto: a versão dos três agregados pode
-divergir durante uma publicação parcial. A retenção dos Parquet de versões
-anteriores deve considerar leitores ainda ativos.
+A publicação termina com erro, e a versão anterior continua disponível, quando:
+
+- falta uma tabela Gold ou uma delas está vazia;
+- as quatro tabelas Gold vêm de execuções diferentes ou sem origem registrada
+  (`MixedRuns`); reexecute a Gold para corrigir;
+- a gravação de algum arquivo falha.
+
+Se a versão anterior não puder mais ser usada, suspenda o consumo manualmente.
+
+Os arquivos antigos `<nome>.json`, `<nome>.parquet` e `<nome>.manifest.json` são
+preservados, mas não são mais lidos: republique pelo fluxo Gold → Serving para usar
+o modo real. Quem lê os agregados um por um durante uma publicação ainda pode ver
+versões diferentes; `gold_run_id`, no manifesto de cada agregado, permite conferir.
+A retenção dos Parquet de versões anteriores deve considerar leitores ainda ativos.

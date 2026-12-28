@@ -59,11 +59,12 @@ class MixedBatches(RuntimeError):
 
 
 class MixedRuns(RuntimeError):
-    """Silver datasets do not share one pipeline run; None marks an unrecorded origin."""
+    """Tables of a layer do not share one pipeline run; None marks an unrecorded origin."""
 
-    def __init__(self, runs):
+    def __init__(self, runs, layer="silver"):
         self.runs = runs
-        super().__init__("Silver datasets come from different runs; run Silver again")
+        name = layer.capitalize()
+        super().__init__(f"{name} datasets come from different runs; run {name} again")
 
 
 class PublicationWriteFailure(RuntimeError):
@@ -125,15 +126,15 @@ def require_single_batch(datasets):
 def layer_runs(spark, config, layer, versions):
     """Return the run recorded for each version; None when it was not recorded."""
     runs = {}
-    for name in DATASETS:
+    for name in versions:
         history = table_history(spark, config.dataset(layer, name))
         runs[name] = (recorded_lineage(history, versions[name]) or {}).get("run_id")
     return runs
 
 
-def require_single_run(runs):
+def require_single_run(runs, layer="silver"):
     if None in runs.values() or len(set(runs.values())) != 1:
-        raise MixedRuns(runs)
+        raise MixedRuns(runs, layer)
 
 
 def written_rows(spark, config, layer, run_id):
