@@ -7,7 +7,8 @@ from datetime import datetime
 from pathlib import Path
 
 RUNS_FILE = Path(__file__).resolve().parents[1] / "data" / "pipeline_runs.json"
-STAGES = ("bronze", "silver", "gold")
+PIPELINE = ("bronze", "silver", "gold")  # O que a execução completa percorre.
+STAGES = (*PIPELINE, "serving")
 
 
 def load_runs(path: Path = RUNS_FILE) -> dict:
@@ -20,7 +21,8 @@ def load_runs(path: Path = RUNS_FILE) -> dict:
 
 def stage_situation(run: dict, stage: str) -> str:
     """DONE, STOPPED, NOT_STARTED ou NOT_REQUESTED, conforme o que foi registrado."""
-    if run["requested_stage"] not in ("full", stage):
+    requested = PIPELINE if run["requested_stage"] == "full" else (run["requested_stage"],)
+    if stage not in requested:
         return "NOT_REQUESTED"
     if stage in run["details"]["stages"]:
         return "DONE"

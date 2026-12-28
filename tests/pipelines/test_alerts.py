@@ -33,7 +33,7 @@ def run(number, stage="full", failed=None, seconds=10.0, gold=None, runtime="LOC
 
 
 def kinds(runs, now=0.0, max_hours=None):
-    return [text.partition(":")[0] for text in alerts.find_alerts(runs, now, max_hours)]
+    return [alert.text.partition(":")[0] for alert in alerts.find_alerts(runs, now, max_hours)]
 
 
 def test_healthy_history_has_no_alerts():
@@ -42,7 +42,9 @@ def test_healthy_history_has_no_alerts():
 
 
 def test_failure_names_the_stage_category_and_run():
-    (text,) = alerts.find_alerts([run(1), run(2, failed="silver")], 0)
+    (alert,) = alerts.find_alerts([run(1), run(2, failed="silver")], 0)
+    text = alert.text
+    assert (alert.kind, alert.stage) == ("FAILED_STAGE", "silver")
     assert text.startswith("FALHA") and "silver" in text
     assert "GATE_REJECTED" in text and "run-2" in text
 
@@ -136,7 +138,9 @@ def test_history_is_read_as_the_pipeline_records_it(spark, tmp_path):
         ["bronze", "silver"],
     ]
     assert runs[1]["gold_run_id"] == "a"
-    (text,) = alerts.find_alerts(runs, 0)
+    (alert,) = alerts.find_alerts(runs, 0)
+    text = alert.text
+    assert (alert.kind, alert.stage) == ("FAILED_STAGE", "silver")
     assert "etapa silver" in text and "execução c" in text
 
 

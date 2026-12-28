@@ -208,6 +208,31 @@ FAILURE_REASONS = {
 }
 
 
+# Alertas do comando src.pipelines.alerts: nome, significado e o que fazer.
+ALERTS = {
+    "FAILED_STAGE": (
+        ("Falha", "Failure"),
+        ("A última tentativa dessa etapa não terminou", "The latest attempt of this stage did not finish"),
+        ("Corrigir a causa e executar a etapa de novo", "Fix the cause and run the stage again"),
+    ),
+    "OUTDATED_SERVING": (
+        ("Serving atrasada", "Outdated Serving"),
+        ("Há uma Gold mais nova que a publicada", "There is a newer Gold than the published one"),
+        ("Publicar a Serving de novo", "Publish the Serving again"),
+    ),
+    "SLOW_RUN": (
+        ("Lentidão", "Slowness"),
+        ("Levou mais que o dobro do normal", "It took more than twice the usual time"),
+        ("Conferir o volume e a memória", "Check volume and memory"),
+    ),
+    "MISSING_RUN": (
+        ("Sem execução", "No recent run"),
+        ("Nada rodou dentro do prazo", "Nothing ran within the deadline"),
+        ("Conferir o agendamento", "Check the schedule"),
+    ),
+}
+
+
 def run_result(status, category, lang="pt_BR"):
     """Par (tipo, texto) do resultado de uma execução."""
     if status == "SUCCESS":

@@ -5,6 +5,7 @@ Usage: python -m src.demo_runs. It runs in a temporary folder and rewrites one J
 
 import csv
 import json
+import os
 import tempfile
 from datetime import timezone
 from pathlib import Path
@@ -13,6 +14,7 @@ from src.bronze.ingest import DATASETS, ingest_dataset
 from src.common.runtime import PROJECT_ROOT, RuntimeConfig
 from src.common.spark import get_spark_session
 from src.demo_data import generate_demo_aggregates
+from src.pipelines.alerts import find_alerts, load_runs
 from src.pipelines.history import history_path
 from src.pipelines.run import PipelineFailure, run_pipeline
 
@@ -57,10 +59,11 @@ def expect(status, stage, config, spark):
 
 
 def record_scenarios(spark, config):
-    """Two provoked refusals, each followed by the run that corrects it."""
+    """Two provoked refusals, each followed by the run that corrects it, and the Serving."""
     sources = demo_sources()
     write_sources(config, sources)
     expect("SUCCESS", "full", config, spark)
+    expect("SUCCESS", "serving", config, spark)
 
     orders = [
         {**order, "order_hour_of_day": 25} if index < INVALID_ORDERS else order
@@ -75,17 +78,23 @@ def record_scenarios(spark, config):
     ingest_dataset(spark, "orders", config.raw, config.bronze, "another-batch")
     expect("MIXED_BATCHES", "silver", config, spark)
     expect("SUCCESS", "full", config, spark)
+    expect("SUCCESS", "serving", config, spark)
 
 
 def export_history(spark, config):
-    """Copy the history table as recorded; only times and details change representation."""
+    """Copy the history as recorded, plus the alerts the command would show after each run."""
+    checked = load_runs(spark, config)
     rows = spark.read.format("delta").load(history_path(config)).orderBy("started_at").collect()
     runs = []
-    for row in rows:
+    for position, row in enumerate(rows, start=1):
         run = row.asDict()
         for field in ("started_at", "finished_at"):
             run[field] = run[field].astimezone(timezone.utc).isoformat(timespec="seconds")
-        runs.append({**run, "details": json.loads(run["details"])})
+        alerts = [
+            {"kind": alert.kind, "stage": alert.stage}
+            for alert in find_alerts(checked[:position], now=0)
+        ]
+        runs.append({**run, "details": json.loads(run["details"]), "alerts": alerts})
     return {"spark": spark.version, "runs": runs}
 
 
@@ -93,6 +102,7 @@ def main():
     spark = get_spark_session("Demo runs")
     try:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            os.environ["SERVING_PATH"] = str(Path(folder) / "serving")
             config = RuntimeConfig.from_env({"RUNTIME_ENV": "LOCAL", "DATA_BASE_PATH": folder})
             record_scenarios(spark, config)
             content = export_history(spark, config)

@@ -2,14 +2,14 @@
  "spark": "3.5.7",
  "runs": [
   {
-   "run_id": "56f82436a76f4ba784f7fc2009a4f898",
+   "run_id": "7293cd9120d144e88b2d2c89935269ce",
    "runtime": "LOCAL",
    "requested_stage": "full",
    "status": "SUCCESS",
-   "started_at": "2026-12-27T20:02:42+00:00",
-   "finished_at": "2026-12-27T20:03:24+00:00",
-   "duration_seconds": 41.405,
-   "batch_id": "e0c13c41-bcbd-4a98-b818-417ce185e275",
+   "started_at": "2026-12-28T12:24:10+00:00",
+   "finished_at": "2026-12-28T12:25:00+00:00",
+   "duration_seconds": 50.149,
+   "batch_id": "37255d33-8a70-4daf-8f58-a0294ac9ba42",
    "failed_stage": null,
    "error_type": null,
    "error_category": null,
@@ -407,7 +407,7 @@
     },
     "stages": {
      "bronze": {
-      "batch_id": "e0c13c41-bcbd-4a98-b818-417ce185e275",
+      "batch_id": "37255d33-8a70-4daf-8f58-a0294ac9ba42",
       "datasets_written": 6,
       "rows": {
        "aisles": 20,
@@ -429,7 +429,7 @@
       "status": "SUCCESS"
      },
      "silver": {
-      "batch_id": "e0c13c41-bcbd-4a98-b818-417ce185e275",
+      "batch_id": "37255d33-8a70-4daf-8f58-a0294ac9ba42",
       "gates": {
        "aisles": "APPROVED",
        "departments": "APPROVED",
@@ -451,32 +451,67 @@
     },
     "timings": {
      "bronze": {
-      "finished_at": "2026-12-27T20:02:55.588+00:00",
-      "seconds": 12.671,
-      "started_at": "2026-12-27T20:02:42.918+00:00"
+      "finished_at": "2026-12-28T12:24:26.138+00:00",
+      "seconds": 15.969,
+      "started_at": "2026-12-28T12:24:10.168+00:00"
      },
      "gold": {
-      "finished_at": "2026-12-27T20:03:24.322+00:00",
-      "seconds": 14.505,
-      "started_at": "2026-12-27T20:03:09.817+00:00"
+      "finished_at": "2026-12-28T12:25:00.318+00:00",
+      "seconds": 17.204,
+      "started_at": "2026-12-28T12:24:43.113+00:00"
      },
      "silver": {
-      "finished_at": "2026-12-27T20:03:09.817+00:00",
-      "seconds": 14.229,
-      "started_at": "2026-12-27T20:02:55.589+00:00"
+      "finished_at": "2026-12-28T12:24:43.113+00:00",
+      "seconds": 16.976,
+      "started_at": "2026-12-28T12:24:26.138+00:00"
      }
     }
-   }
+   },
+   "alerts": []
   },
   {
-   "run_id": "ff79bb2de28a43ddaadf4252ba6aa690",
+   "run_id": "16a25817f2de4cba9855195857b42903",
+   "runtime": "LOCAL",
+   "requested_stage": "serving",
+   "status": "SUCCESS",
+   "started_at": "2026-12-28T12:25:06+00:00",
+   "finished_at": "2026-12-28T12:25:09+00:00",
+   "duration_seconds": 3.437,
+   "batch_id": null,
+   "failed_stage": null,
+   "error_type": null,
+   "error_category": null,
+   "details": {
+    "stages": {
+     "serving": {
+      "gold_run_id": "7293cd9120d144e88b2d2c89935269ce",
+      "rows": {
+       "gold_summary": 1,
+       "orders_by_eval_set": 3,
+       "product_summary": 100
+      },
+      "status": "SUCCESS"
+     }
+    },
+    "timings": {
+     "serving": {
+      "finished_at": "2026-12-28T12:25:09.534+00:00",
+      "seconds": 3.437,
+      "started_at": "2026-12-28T12:25:06.097+00:00"
+     }
+    }
+   },
+   "alerts": []
+  },
+  {
+   "run_id": "cada6cf83a964f6fabd4fe1ce6e50168",
    "runtime": "LOCAL",
    "requested_stage": "full",
    "status": "FAILED",
-   "started_at": "2026-12-27T20:03:28+00:00",
-   "finished_at": "2026-12-27T20:03:41+00:00",
-   "duration_seconds": 12.806,
-   "batch_id": "a2017d16-cc6d-4d9f-9eaf-df56437ac67e",
+   "started_at": "2026-12-28T12:25:12+00:00",
+   "finished_at": "2026-12-28T12:25:26+00:00",
+   "duration_seconds": 14.621,
+   "batch_id": "e2aae507-20c8-4cdd-9853-cf3fe24df059",
    "failed_stage": "silver",
    "error_type": "GateRejected",
    "error_category": "GATE_REJECTED",
@@ -905,7 +940,7 @@
     },
     "stages": {
      "bronze": {
-      "batch_id": "a2017d16-cc6d-4d9f-9eaf-df56437ac67e",
+      "batch_id": "e2aae507-20c8-4cdd-9853-cf3fe24df059",
       "datasets_written": 6,
       "rows": {
        "aisles": 20,
@@ -920,27 +955,33 @@
     },
     "timings": {
      "bronze": {
-      "finished_at": "2026-12-27T20:03:34.159+00:00",
-      "seconds": 5.53,
-      "started_at": "2026-12-27T20:03:28.630+00:00"
+      "finished_at": "2026-12-28T12:25:18.392+00:00",
+      "seconds": 6.156,
+      "started_at": "2026-12-28T12:25:12.236+00:00"
      },
      "silver": {
-      "finished_at": "2026-12-27T20:03:41.435+00:00",
-      "seconds": 7.276,
-      "started_at": "2026-12-27T20:03:34.159+00:00"
+      "finished_at": "2026-12-28T12:25:26.856+00:00",
+      "seconds": 8.465,
+      "started_at": "2026-12-28T12:25:18.392+00:00"
      }
     }
-   }
+   },
+   "alerts": [
+    {
+     "kind": "FAILED_STAGE",
+     "stage": "silver"
+    }
+   ]
   },
   {
-   "run_id": "317121b288c04a7c9e8a514316acfeb8",
+   "run_id": "04e32399dc9843e2862acdb4aa3c5bc1",
    "runtime": "LOCAL",
    "requested_stage": "full",
    "status": "SUCCESS",
-   "started_at": "2026-12-27T20:03:43+00:00",
-   "finished_at": "2026-12-27T20:04:16+00:00",
-   "duration_seconds": 32.739,
-   "batch_id": "894c29b7-5cbb-4cce-95f8-d461584e4fb6",
+   "started_at": "2026-12-28T12:25:29+00:00",
+   "finished_at": "2026-12-28T12:26:06+00:00",
+   "duration_seconds": 36.494,
+   "batch_id": "107ffaab-13de-48ba-8e9a-99912e91e057",
    "failed_stage": null,
    "error_type": null,
    "error_category": null,
@@ -1338,7 +1379,7 @@
     },
     "stages": {
      "bronze": {
-      "batch_id": "894c29b7-5cbb-4cce-95f8-d461584e4fb6",
+      "batch_id": "107ffaab-13de-48ba-8e9a-99912e91e057",
       "datasets_written": 6,
       "rows": {
        "aisles": 20,
@@ -1360,7 +1401,7 @@
       "status": "SUCCESS"
      },
      "silver": {
-      "batch_id": "894c29b7-5cbb-4cce-95f8-d461584e4fb6",
+      "batch_id": "107ffaab-13de-48ba-8e9a-99912e91e057",
       "gates": {
        "aisles": "APPROVED",
        "departments": "APPROVED",
@@ -1382,31 +1423,37 @@
     },
     "timings": {
      "bronze": {
-      "finished_at": "2026-12-27T20:03:49.557+00:00",
-      "seconds": 5.603,
-      "started_at": "2026-12-27T20:03:43.953+00:00"
+      "finished_at": "2026-12-28T12:25:35.961+00:00",
+      "seconds": 6.301,
+      "started_at": "2026-12-28T12:25:29.660+00:00"
      },
      "gold": {
-      "finished_at": "2026-12-27T20:04:16.692+00:00",
-      "seconds": 15.03,
-      "started_at": "2026-12-27T20:04:01.661+00:00"
+      "finished_at": "2026-12-28T12:26:06.153+00:00",
+      "seconds": 16.047,
+      "started_at": "2026-12-28T12:25:50.107+00:00"
      },
      "silver": {
-      "finished_at": "2026-12-27T20:04:01.661+00:00",
-      "seconds": 12.105,
-      "started_at": "2026-12-27T20:03:49.557+00:00"
+      "finished_at": "2026-12-28T12:25:50.107+00:00",
+      "seconds": 14.146,
+      "started_at": "2026-12-28T12:25:35.961+00:00"
      }
     }
-   }
+   },
+   "alerts": [
+    {
+     "kind": "OUTDATED_SERVING",
+     "stage": null
+    }
+   ]
   },
   {
-   "run_id": "ea3fb464c3e740c5bfeeb3795b0716b7",
+   "run_id": "726677ee89f04adbb01685c89a550674",
    "runtime": "LOCAL",
    "requested_stage": "silver",
    "status": "FAILED",
-   "started_at": "2026-12-27T20:04:20+00:00",
-   "finished_at": "2026-12-27T20:04:21+00:00",
-   "duration_seconds": 1.177,
+   "started_at": "2026-12-28T12:26:09+00:00",
+   "finished_at": "2026-12-28T12:26:10+00:00",
+   "duration_seconds": 1.238,
    "batch_id": null,
    "failed_stage": "silver",
    "error_type": "MixedBatches",
@@ -1414,43 +1461,53 @@
    "details": {
     "batches": {
      "aisles": [
-      "894c29b7-5cbb-4cce-95f8-d461584e4fb6"
+      "107ffaab-13de-48ba-8e9a-99912e91e057"
      ],
      "departments": [
-      "894c29b7-5cbb-4cce-95f8-d461584e4fb6"
+      "107ffaab-13de-48ba-8e9a-99912e91e057"
      ],
      "order_products_prior": [
-      "894c29b7-5cbb-4cce-95f8-d461584e4fb6"
+      "107ffaab-13de-48ba-8e9a-99912e91e057"
      ],
      "order_products_train": [
-      "894c29b7-5cbb-4cce-95f8-d461584e4fb6"
+      "107ffaab-13de-48ba-8e9a-99912e91e057"
      ],
      "orders": [
       "another-batch"
      ],
      "products": [
-      "894c29b7-5cbb-4cce-95f8-d461584e4fb6"
+      "107ffaab-13de-48ba-8e9a-99912e91e057"
      ]
     },
     "stages": {},
     "timings": {
      "silver": {
-      "finished_at": "2026-12-27T20:04:21.288+00:00",
-      "seconds": 1.177,
-      "started_at": "2026-12-27T20:04:20.112+00:00"
+      "finished_at": "2026-12-28T12:26:10.697+00:00",
+      "seconds": 1.238,
+      "started_at": "2026-12-28T12:26:09.459+00:00"
      }
     }
-   }
+   },
+   "alerts": [
+    {
+     "kind": "FAILED_STAGE",
+     "stage": "silver"
+    },
+    {
+     "kind": "OUTDATED_SERVING",
+     "stage": null
+    }
+   ]
   },
   {
-   "run_id": "67307b2e4e324c9faf4a68b4a87d6830",
+   "run_id": "e7cdb318f7a74e28952af58d40712897",
    "runtime": "LOCAL",
    "requested_stage": "full",
    "status": "SUCCESS",
-   "started_at": "2026-12-27T20:04:23+00:00",
-   "finished_at": "2026-12-27T20:04:56+00:00",
-   "duration_seconds": 32.526,
-   "batch_id": "3552b901-c661-47ff-b266-3c8fbc6d3c3b",
+   "started_at": "2026-12-28T12:26:13+00:00",
+   "finished_at": "2026-12-28T12:26:46+00:00",
+   "duration_seconds": 33.103,
+   "batch_id": "e779fe58-0ac4-4b68-9830-852c12eb9730",
    "failed_stage": null,
    "error_type": null,
    "error_category": null,
@@ -1848,7 +1905,7 @@
     },
     "stages": {
      "bronze": {
-      "batch_id": "3552b901-c661-47ff-b266-3c8fbc6d3c3b",
+      "batch_id": "e779fe58-0ac4-4b68-9830-852c12eb9730",
       "datasets_written": 6,
       "rows": {
        "aisles": 20,
@@ -1870,7 +1927,7 @@
       "status": "SUCCESS"
      },
      "silver": {
-      "batch_id": "3552b901-c661-47ff-b266-3c8fbc6d3c3b",
+      "batch_id": "e779fe58-0ac4-4b68-9830-852c12eb9730",
       "gates": {
        "aisles": "APPROVED",
        "departments": "APPROVED",
@@ -1892,22 +1949,62 @@
     },
     "timings": {
      "bronze": {
-      "finished_at": "2026-12-27T20:04:29.303+00:00",
-      "seconds": 5.604,
-      "started_at": "2026-12-27T20:04:23.701+00:00"
+      "finished_at": "2026-12-28T12:26:19.067+00:00",
+      "seconds": 5.887,
+      "started_at": "2026-12-28T12:26:13.180+00:00"
      },
      "gold": {
-      "finished_at": "2026-12-27T20:04:56.226+00:00",
-      "seconds": 15.044,
-      "started_at": "2026-12-27T20:04:41.181+00:00"
+      "finished_at": "2026-12-28T12:26:46.282+00:00",
+      "seconds": 15.076,
+      "started_at": "2026-12-28T12:26:31.207+00:00"
      },
      "silver": {
-      "finished_at": "2026-12-27T20:04:41.181+00:00",
-      "seconds": 11.878,
-      "started_at": "2026-12-27T20:04:29.303+00:00"
+      "finished_at": "2026-12-28T12:26:31.207+00:00",
+      "seconds": 12.14,
+      "started_at": "2026-12-28T12:26:19.067+00:00"
      }
     }
-   }
+   },
+   "alerts": [
+    {
+     "kind": "OUTDATED_SERVING",
+     "stage": null
+    }
+   ]
+  },
+  {
+   "run_id": "f3f9dd2390db4f07a6546dc2a2de03c1",
+   "runtime": "LOCAL",
+   "requested_stage": "serving",
+   "status": "SUCCESS",
+   "started_at": "2026-12-28T12:26:48+00:00",
+   "finished_at": "2026-12-28T12:26:51+00:00",
+   "duration_seconds": 2.935,
+   "batch_id": null,
+   "failed_stage": null,
+   "error_type": null,
+   "error_category": null,
+   "details": {
+    "stages": {
+     "serving": {
+      "gold_run_id": "e7cdb318f7a74e28952af58d40712897",
+      "rows": {
+       "gold_summary": 1,
+       "orders_by_eval_set": 3,
+       "product_summary": 100
+      },
+      "status": "SUCCESS"
+     }
+    },
+    "timings": {
+     "serving": {
+      "finished_at": "2026-12-28T12:26:51.672+00:00",
+      "seconds": 2.935,
+      "started_at": "2026-12-28T12:26:48.738+00:00"
+     }
+    }
+   },
+   "alerts": []
   }
  ]
 }
