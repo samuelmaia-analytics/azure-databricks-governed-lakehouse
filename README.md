@@ -1,6 +1,6 @@
 ﻿# Azure Databricks Governed Lakehouse
 
-Dados podem atravessar um pipeline sem critérios claros para chegar ao consumo, e joins ou métricas sem granularidade definida podem distorcer análises. Este projeto implementa um Lakehouse governado em PySpark e Delta Lake: qualidade e um Publication Gate controlam a Silver, enquanto um modelo dimensional Gold organiza produtos, itens, pedidos e comportamento por usuário. Na execução real local, seis datasets Silver e quatro tabelas Gold foram publicados e validados, com zero perdas ou multiplicações nas reconciliações Gold e **186 testes automatizados passando**.
+Dados podem atravessar um pipeline sem critérios claros para chegar ao consumo, e joins ou métricas sem granularidade definida podem distorcer análises. Este projeto implementa um Lakehouse governado em PySpark e Delta Lake: qualidade e um Publication Gate controlam a Silver, enquanto um modelo dimensional Gold organiza produtos, itens, pedidos e comportamento por usuário. Na execução real local, seis datasets Silver e quatro tabelas Gold foram publicados e validados, com zero perdas ou multiplicações nas reconciliações Gold. Em 28/12/2026, **559 testes automatizados e 43 de navegador** passaram no CI.
 
 ## Arquitetura em movimento
 
@@ -17,8 +17,8 @@ A animação mostra uma execução aprovada e outra recusada. Ela ilustra a orde
 - **Engenharia de Dados e Engenharia Analítica:** PySpark, Apache Spark, Delta Lake, schemas explícitos, arquitetura Lakehouse e modelagem dimensional.
 - **Qualidade e Governança de Dados:** regras de linha, integridade referencial, unicidade, Quarantine, Publication Gate e reconciliação por granularidade.
 - **Validação histórica local:** 3.421.083 pedidos, 33.819.106 ocorrências de produtos em pedidos, seis datasets Silver e quatro tabelas Gold, sem perdas ou multiplicações nas reconciliações documentadas; 186 testes aprovados naquela etapa.
-- **Revisão de governança posterior:** 192 testes sintéticos aprovados, incluindo integração de quarentena e relatório de falha parcial, sem reexecução do dataset completo.
-- **Cloud e CI/CD:** pipeline executado no Azure Databricks e no Databricks Free Edition com dados sintéticos, em execuções manuais; não há implantação contínua. GitHub Actions executa Ruff e pytest.
+- **Testes atuais:** 559 testes com dados sintéticos e 43 de navegador aprovados no CI em 28/12/2026. Eles não processam a base completa do Instacart.
+- **Cloud e CI/CD:** pipeline executado no Azure Databricks e no Databricks Free Edition com dados sintéticos, em execuções manuais; não há implantação contínua. GitHub Actions executa Ruff, pytest e os testes de navegador.
 
 ## O problema
 
@@ -71,7 +71,7 @@ A execução real e a validação do projeto comprovaram:
 - **0 registros perdidos na publicação Silver**: Bronze Rows = Silver Rows nos seis datasets.
 - **4 tabelas Gold publicadas em Delta**, com chaves únicas, schemas verificados e igualdade exata na releitura.
 - **0 registros perdidos e 0 multiplicados** nas reconciliações Gold.
-- **186 testes automatizados passando**, incluindo 31 testes Gold.
+- **186 testes automatizados aprovados naquela etapa**, incluindo 31 testes Gold.
 - **35 regras de qualidade de linha**, **8 checks de integridade referencial** e **6 checks de unicidade** implementados.
 
 | Dataset | Registros Bronze | Registros Silver | Gate |
@@ -335,12 +335,14 @@ O diretório `data/gold/` contém as quatro tabelas Delta locais; os dados reais
 
 ## Testes
 
-Na revisão de governança de 24/10/2026, a suíte sintética completa passou com **192 testes**
-em Python 3.11 e Java 17. Esse resultado inclui as validações de quarentena integrada e
-relatório de falha parcial. Os números de 186 abaixo pertencem à execução histórica
-documentada com os dados reais; esta revisão não reexecutou o dataset completo nem a nuvem.
+Em 28/12/2026, o CI aprovou **559 testes** com dados sintéticos e **43 testes de navegador**, em
+Python 3.11 e Java 17. Outros 8 conferem os totais reais do Instacart e só rodam onde essa Gold
+existe, porque ela não vai para o GitHub. O CI não processa a base completa nem roda no Databricks.
 
-**Validação histórica: 186 testes automatizados passando, incluindo 31 Gold.** Os testes protegem os comportamentos e as regras do pipeline: interpretação dos arquivos, preservação dos dados, classificação de falhas e recusa de publicação quando o Gate não aprova.
+Na validação histórica com a base completa, eram 186 testes, incluindo 31 da Gold. Na revisão de
+governança de 24/10/2026, eram 192.
+
+Os testes protegem os comportamentos e as regras do pipeline: interpretação dos arquivos, preservação dos dados, classificação de falhas e recusa de publicação quando o Gate não aprova.
 
 A cobertura inclui schemas, ingestão Bronze, parsing CSV, caminhos Windows com espaços, leitura/escrita Delta Lake, Data Quality, integridade referencial, unicidade, Quarantine, Publication Gate e publicação Silver.
 
