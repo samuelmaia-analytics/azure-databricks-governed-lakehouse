@@ -2,6 +2,16 @@
 
 Dados podem atravessar um pipeline sem critérios claros para chegar ao consumo, e joins ou métricas sem granularidade definida podem distorcer análises. Este projeto implementa um Lakehouse governado em PySpark e Delta Lake: qualidade e um Publication Gate controlam a Silver, enquanto um modelo dimensional Gold organiza produtos, itens, pedidos e comportamento por usuário. Na execução real local, seis datasets Silver e quatro tabelas Gold foram publicados e validados, com zero perdas ou multiplicações nas reconciliações Gold e **186 testes automatizados passando**.
 
+## Arquitetura em movimento
+
+![Animação do fluxo: os arquivos são recebidos, copiados e conferidos; dados aprovados seguem para análise, e linhas com erro são separadas](docs/architecture/executive/architecture.gif)
+
+A animação mostra uma execução aprovada e outra recusada. Ela ilustra a ordem das etapas, não o tempo nem o volume.
+
+- **Detalhes técnicos:** [diagrama com tecnologias, regras e limites atuais](docs/architecture/technical/architecture.png) e [versão animada, de 8 MB](docs/architecture/technical/architecture.gif).
+- **Versão interativa:** baixe o [HTML executivo](docs/architecture/executive/architecture.html) ou o [técnico](docs/architecture/technical/architecture.html) e abra no navegador; funciona sem internet.
+- **Edição e atualização:** [guia dos diagramas](docs/architecture/README.md).
+
 ## Resumo técnico e evidências
 
 - **Engenharia de Dados e Engenharia Analítica:** PySpark, Apache Spark, Delta Lake, schemas explícitos, arquitetura Lakehouse e modelagem dimensional.
