@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 import json
+from pathlib import Path
 from typing import Literal
 
 import plotly.graph_objects as go
@@ -203,6 +204,7 @@ div[data-baseweb="select"]:focus-within {{ outline: 2px solid var(--accent); bor
 
 
 # Valores aceitos no endereço; o primeiro de cada lista é o padrão.
+ARCHITECTURE_HEIGHT = 800
 PREFERENCES = {"lang": ("pt_BR", "en"), "theme": ("dark", "light")}
 
 
@@ -300,6 +302,14 @@ def render_flow(steps: list[tuple[str, str, bool]]) -> None:
         for name, text, key in steps
     )
     st.markdown(f'<ol class="app-flow">{items}</ol>', unsafe_allow_html=True)
+
+
+def render_architecture(lang: str) -> None:
+    """Diagrama gravado por scripts/generate_architecture_diagrams.py, no idioma e tema da página."""
+    path = Path(__file__).with_name("assets") / "diagrams" / f"architecture.{lang}.html"
+    theme = st.session_state.get("theme", "dark")
+    page = path.read_text(encoding="utf-8").replace('data-theme="light"', f'data-theme="{theme}"', 1)
+    components.html(page, height=ARCHITECTURE_HEIGHT, scrolling=True)
 
 
 def render_table(headers: list[str], rows: list[list]) -> None:

@@ -19,10 +19,11 @@ from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from architecture_spec import DIAGRAMS  # noqa: E402
+from architecture_spec import DASHBOARD, DIAGRAMS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs" / "architecture"
+DASHBOARD_OUTPUT = ROOT / "app" / "assets" / "diagrams"
 TEMPLATE = Path(__file__).with_name("architecture_template.html")
 FONT = "'Segoe UI', 'Source Sans 3', Arial, sans-serif"
 GIF_WIDTH = 1280
@@ -66,6 +67,33 @@ LEGEND = (
     ("control", "Comando ou registro"),
     ("inactive", "Existe no código, não ativada"),
 )
+LEGEND_EN = {
+    "Dados": "Data",
+    "Comando ou registro": "Command or record",
+    "Aprovado": "Approved",
+    "Erro ou recusa": "Error or refusal",
+}
+# Textos da página HTML.
+LABELS = {
+    "pt": {
+        "html_lang": "pt-BR", "controls": "Controles da animação", "play": "Iniciar",
+        "pause": "Pausar", "restart": "Reiniciar", "previous": "Etapa anterior",
+        "next": "Próxima etapa", "speed": "Velocidade", "slow": "Lenta", "normal": "Normal",
+        "fast": "Rápida", "dark": "Tema escuro", "light": "Tema claro",
+        "reduced": "Movimento reduzido", "diagram": "Diagrama", "details": "Detalhes",
+        "hint": "Selecione um componente do diagrama para ver o que ele faz.",
+        "steps": "Etapas em texto", "of": "de", "where": "Onde está: ", "open": "ver detalhes",
+    },
+    "en": {
+        "html_lang": "en", "controls": "Animation controls", "play": "Play",
+        "pause": "Pause", "restart": "Restart", "previous": "Previous step",
+        "next": "Next step", "speed": "Speed", "slow": "Slow", "normal": "Normal",
+        "fast": "Fast", "dark": "Dark theme", "light": "Light theme",
+        "reduced": "Reduced motion", "diagram": "Diagram", "details": "Details",
+        "hint": "Select a component in the diagram to see what it does.",
+        "steps": "Steps as text", "of": "of", "where": "Where: ", "open": "see details",
+    },
+}
 
 
 def place(diagram):
@@ -167,9 +195,10 @@ def build_svg(diagram):
         '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" '
         'markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" '
         'fill="var(--line)"/></marker></defs>',
-        text(35, 48, diagram["title"], 30, weight=700),
-        text(35, 80, diagram["subtitle"], 19, "muted"),
     ]
+    if not diagram.get("embed"):  # No dashboard, a página já traz o título.
+        parts.append(text(35, 48, diagram["title"], 30, weight=700))
+        parts.append(text(35, 80, diagram["subtitle"], 19, "muted"))
     for group in diagram["groups"]:
         x, y, w, h = group["box"]
         parts.append(
@@ -190,10 +219,12 @@ def build_svg(diagram):
     parts += [node_svg(node, boxes[node["id"]], diagram["node"]) for node in diagram["nodes"]]
     parts.append('<g id="particles"></g><g id="pill"></g>')
 
+    margin = 10 if diagram.get("embed") else 19
+    translate = LEGEND_EN if diagram.get("lang") == "en" else {}
     bar = height - 126
     title, caption = diagram["static_caption"]
     parts.append(
-        f'<rect x="19" y="{bar}" width="{width - 38}" height="68" rx="10" fill="var(--panel)" '
+        f'<rect x="{margin}" y="{bar}" width="{width - 2 * margin}" height="68" rx="10" fill="var(--panel)" '
         'stroke="var(--border)"/>'
         '<g id="caption">'
         + text(40, bar + 28, title, 20, weight=700, extra=' id="caption-title"')
@@ -205,6 +236,7 @@ def build_svg(diagram):
     for kind, label in LEGEND:
         if kind not in used:
             continue
+        label = translate.get(label, label)
         parts.append(
             f'<path d="M{x} {y - 5}h44" stroke="var(--line)" stroke-width="2.2" fill="none" '
             f'stroke-dasharray="{DASHES[kind] or "none"}" marker-end="url(#arrow)"/>'
@@ -212,6 +244,7 @@ def build_svg(diagram):
         parts.append(text(x + 54, y, label, 16, "muted"))
         x += 54 + len(label) * 8.5 + 40
     for tone, label in (("ok", "Aprovado"), ("bad", "Erro ou recusa")):
+        label = translate.get(label, label)
         parts.append(f'<circle cx="{x + 7}" cy="{y - 5}" r="7" fill="var(--{tone})"/>')
         parts.append(text(x + 22, y, label, 16, "muted"))
         x += 22 + len(label) * 8.5 + 32
@@ -237,7 +270,9 @@ def static_svg(diagram, theme="light"):
 
 def html_page(diagram):
     boxes = place(diagram)
+    labels = LABELS[diagram.get("lang", "pt")]
     data = {
+        "labels": labels,
         "nodes": {
             node["id"]: {
                 "title": node["title"],
@@ -266,6 +301,8 @@ def html_page(diagram):
         "THEMES": themes,
         "SVG": svg_document(diagram, build_svg(diagram), ' id="stage" role="group"'),
         "STEPS": steps,
+        "EMBED": " data-embed" if diagram.get("embed") else "",
+        **{f"L_{key}": escape(value) for key, value in labels.items()},
         "DATA": json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"),
     }
     template = TEMPLATE.read_text(encoding="utf-8")
@@ -378,6 +415,10 @@ def text_outputs(diagram):
     }
 
 
+def dashboard_outputs():
+    return {f"architecture.{lang}.html": html_page(item) for lang, item in DASHBOARD.items()}
+
+
 def render_images(diagram, folder):
     """PNG a partir do SVG; GIF quadro a quadro, com o mesmo desenho e tempo do HTML."""
     from PIL import Image
@@ -423,6 +464,10 @@ def main():
     parser.add_argument("--text-only", action="store_true", help="Não gera PNG nem GIF.")
     parser.add_argument("--only", choices=[diagram["id"] for diagram in DIAGRAMS])
     args = parser.parse_args()
+    DASHBOARD_OUTPUT.mkdir(exist_ok=True)
+    for name, content in dashboard_outputs().items():
+        (DASHBOARD_OUTPUT / name).write_text(content, encoding="utf-8", newline="\n")
+    print(f"Gerado: {DASHBOARD_OUTPUT.relative_to(ROOT)}")
     for diagram in DIAGRAMS:
         if args.only not in (None, diagram["id"]):
             continue

@@ -5,6 +5,8 @@ Tipos de ligação: "data" (dados), "control" (comando ou registro) e "inactive"
 código, mas não está ativada).
 """
 
+from typing import NamedTuple
+
 TECHNICAL = {
     "id": "technical",
     "title": "Governed Lakehouse · visão técnica",
@@ -340,4 +342,190 @@ EXECUTIVE = {
     ],
 }
 
+
+class Text(NamedTuple):
+    """Texto do dashboard nos dois idiomas."""
+
+    pt: str
+    en: str
+
+
+def in_language(value, lang):
+    """Copia a descrição com os textos de um só idioma."""
+    if isinstance(value, Text):
+        return getattr(value, lang)
+    if isinstance(value, dict):
+        return {key: in_language(item, lang) for key, item in value.items()}
+    if isinstance(value, list | tuple):
+        return type(value)(in_language(item, lang) for item in value)
+    return value
+
+
+_APPROVED = ("decision", Text("Aprovado", "Approved"), "ok")
+_BLOCKED = ("decision", Text("Bloqueado", "Blocked"), "bad")
+
+# Versão compacta da página Arquitetura: mesmos fluxos da executiva, com o nome de cada camada.
+_DASHBOARD = {
+    "title": Text("Caminho do dado", "Data path"),
+    "subtitle": Text(
+        "Fluxo animado de uma execução aprovada e outra recusada",
+        "Animated flow of an approved run and a refused one",
+    ),
+    "static_caption": (Text("Como ler", "How to read"), Text("Siga as setas.", "Follow the arrows.")),
+    "size": (1200, 488),
+    "node": {"w": 204, "h": 138, "title": 19, "tech": 16, "line": 16},
+    "columns": (10, 254, 498, 742, 986),
+    "rows": (18, 206),
+    "groups": [],
+    "bands": [
+        {
+            "box": (10, 206, 448, 138),
+            "title": Text("Por que conferir?", "Why check?"),
+            "text": Text(
+                "Códigos repetidos, produtos inexistentes|e valores impossíveis podem levar a|"
+                "decisões erradas.",
+                "Repeated codes, missing products and|impossible values can lead to|wrong decisions.",
+            ),
+        },
+    ],
+    "nodes": [
+        {
+            "id": "source", "at": (0, 0), "icon": "file", "tone": "accent",
+            "title": Text("Arquivos", "Files"), "tech": "CSV",
+            "lines": [Text("Pedidos, itens", "Orders, items"), Text("e produtos", "and products")],
+            "detail": Text(
+                "Arquivos de origem. O pipeline só lê e nunca altera os originais.",
+                "Source files. The pipeline only reads them and never changes the originals.",
+            ),
+            "code": "data/raw",
+        },
+        {
+            "id": "copy", "at": (1, 0), "icon": "table", "tone": "bronze",
+            "title": Text("Cópia", "Copy"), "tech": "Bronze",
+            "lines": [Text("Dado bruto, com", "Raw data with"), Text("origem e lote", "source and batch")],
+            "detail": Text(
+                "PySpark e Delta. Guarda o dado bruto com tipos definidos, arquivo de origem e lote.",
+                "PySpark and Delta. Keeps raw data with defined types, source file and batch.",
+            ),
+            "code": "src/bronze",
+        },
+        {
+            "id": "check", "at": (2, 0), "icon": "checks", "tone": "accent",
+            "title": Text("Conferência", "Checking"), "tech": "Data Quality",
+            "lines": [Text("Regras de linha", "Row rules and"), Text("e de conjunto", "dataset checks")],
+            "detail": Text(
+                "Procura valores impossíveis, chaves repetidas e referências a registros que não existem.",
+                "Looks for impossible values, repeated keys and references to records that do not exist.",
+            ),
+            "code": "src/quality",
+        },
+        {
+            "id": "decision", "at": (3, 0), "icon": "shield", "tone": "accent",
+            "title": Text("Decisão", "Decision"), "tech": "Publication Gate",
+            "lines": [Text("Aprova, pede revisão", "Approves, asks for"), Text("ou bloqueia", "review or blocks")],
+            "detail": Text(
+                "Decide por critérios fixos. Se um conjunto não for aprovado, nenhum avança, e a "
+                "versão anterior continua disponível.",
+                "Decides by fixed criteria. If one dataset is not approved, none moves on, and the "
+                "previous version stays available.",
+            ),
+            "code": "src/quality/publication_gate.py",
+        },
+        {
+            "id": "trusted", "at": (4, 0), "icon": "table", "tone": "gold",
+            "title": Text("Aprovados", "Approved"), "tech": Text("Silver e Gold", "Silver and Gold"),
+            "lines": [Text("Fatos e dimensões", "Facts and dimensions"),
+                      Text("com chave única", "with unique keys")],
+            "detail": Text(
+                "Delta. A Silver recebe só conjuntos aprovados. A Gold organiza fatos e dimensões e "
+                "confere chaves e totais antes de gravar.",
+                "Delta. Silver only receives approved datasets. Gold organizes facts and dimensions "
+                "and checks keys and totals before writing.",
+            ),
+            "code": "src/silver, src/gold",
+        },
+        {
+            "id": "summary", "at": (4, 1), "icon": "package", "tone": "accent",
+            "title": Text("Resumos", "Summaries"), "tech": "Serving",
+            "lines": [Text("Agregados com", "Aggregates with"), Text("SHA-256", "SHA-256")],
+            "detail": Text(
+                "Parquet e DuckDB. Um comando separado publica os agregados, que podem ser lidos sem "
+                "Spark. Este dashboard ainda não os lê.",
+                "Parquet and DuckDB. A separate command publishes the aggregates, which can be read "
+                "without Spark. This dashboard does not read them yet.",
+            ),
+            "code": "src/gold_to_serving.py",
+        },
+        {
+            "id": "fix", "at": (2, 1), "icon": "alert", "tone": "bad",
+            "title": Text("Separados", "Set aside"), "tech": "Quarantine",
+            "lines": [Text("Linhas com erro,", "Rows with errors,"), Text("para investigar", "to investigate")],
+            "detail": Text(
+                "Guarda as linhas que falharam nas regras, separadas por tentativa.",
+                "Keeps the rows that failed the rules, separated by attempt.",
+            ),
+            "code": "src/quality/quarantine.py",
+        },
+        {
+            "id": "history", "at": (3, 1), "icon": "clock", "tone": "accent",
+            "title": Text("Histórico", "History"), "tech": Text("Execuções", "Runs"),
+            "lines": [Text("Resultado e alertas", "Result and alerts"),
+                      Text("de cada execução", "of each run")],
+            "detail": Text(
+                "Cada execução deixa um registro. Um comando manual consulta o histórico e aponta "
+                "falhas e atrasos.",
+                "Each run leaves a record. A manual command reads the history and points out failures "
+                "and delays.",
+            ),
+            "code": "src/pipelines/history.py",
+        },
+    ],
+    "edges": EXECUTIVE["edges"],
+    "scenes": [
+        {"title": Text("Copiar", "Copy"), "seconds": 3, "nodes": {"source": "accent", "copy": "accent"},
+         "edges": {"receive": "accent"},
+         "text": Text("Os arquivos viram tabelas, com a origem e o lote anotados.",
+                      "Files become tables, with source and batch recorded.")},
+        {"title": Text("Conferir", "Check"), "seconds": 3, "nodes": {"copy": "accent", "check": "accent"},
+         "edges": {"verify": "accent"},
+         "text": Text("Todas as linhas passam pelas mesmas regras.", "Every row goes through the same rules.")},
+        {"title": Text("Decidir", "Decide"), "seconds": 3, "nodes": {"decision": "ok"},
+         "edges": {"decide": "ok"}, "pill": _APPROVED,
+         "text": Text("Sem erros, os conjuntos são aprovados.", "With no errors, the datasets are approved.")},
+        {"title": Text("Preparar", "Prepare"), "seconds": 3, "nodes": {"trusted": "ok"},
+         "edges": {"approve": "ok"}, "pill": _APPROVED,
+         "text": Text("Os dados aprovados são organizados, e os totais são conferidos.",
+                      "Approved data is organized and the totals are checked.")},
+        {"title": Text("Registrar", "Record"), "seconds": 3, "nodes": {"history": "accent"},
+         "edges": {"record": "accent"},
+         "text": Text("O resultado da execução entra no histórico.", "The run result goes into the history.")},
+        {"title": Text("Publicar resumos", "Publish summaries"), "seconds": 3,
+         "nodes": {"trusted": "accent", "summary": "accent"}, "edges": {"publish": "accent"},
+         "text": Text("Um comando separado gera os resumos prontos para consulta.",
+                      "A separate command creates the summaries ready for use.")},
+        {"title": Text("E quando há erro?", "What if there is an error?"), "seconds": 3.2,
+         "nodes": {"source": "accent", "copy": "accent", "check": "bad"},
+         "edges": {"receive": "accent", "verify": "accent"},
+         "text": Text("Em outra execução, a conferência encontra linhas com problema.",
+                      "In another run, the check finds rows with problems.")},
+        {"title": Text("Separar", "Set aside"), "seconds": 3, "nodes": {"check": "bad", "fix": "bad"},
+         "edges": {"isolate": "bad"},
+         "text": Text("As linhas com erro são guardadas para investigação.",
+                      "Rows with errors are kept for investigation.")},
+        {"title": Text("Bloquear", "Block"), "seconds": 3.2, "nodes": {"decision": "bad"},
+         "edges": {"decide": "bad"}, "pill": _BLOCKED,
+         "text": Text("Nada novo é publicado. A última versão aprovada continua disponível.",
+                      "Nothing new is published. The last approved version stays available.")},
+        {"title": Text("Acompanhar", "Follow up"), "seconds": 3.2, "nodes": {"history": "bad"},
+         "edges": {"record": "bad"},
+         "text": Text("A falha fica no histórico e aparece ao consultar os alertas.",
+                      "The failure stays in the history and shows up when alerts are checked.")},
+    ],
+}
+
 DIAGRAMS = (EXECUTIVE, TECHNICAL)
+# Idioma do dashboard e a versão correspondente do diagrama.
+DASHBOARD = {
+    "pt_BR": in_language(_DASHBOARD, "pt") | {"id": "dashboard-pt", "lang": "pt", "embed": True},
+    "en": in_language(_DASHBOARD, "en") | {"id": "dashboard-en", "lang": "en", "embed": True},
+}

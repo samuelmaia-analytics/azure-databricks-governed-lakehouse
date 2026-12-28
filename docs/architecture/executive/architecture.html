@@ -26,6 +26,9 @@ input{width:20px;height:20px;accent-color:var(--accent)}
 code{overflow-wrap:anywhere}
 summary{cursor:pointer;font-weight:600;min-height:28px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-embed] main{padding:2px;max-width:1200px;margin:0}
+[data-embed] #stage{min-width:780px}
+[data-embed] #theme{display:none}
 body.export{overflow:hidden}
 body.export main{padding:0;max-width:none}
 body.export main>:not(.scroll){display:none}
@@ -49,11 +52,11 @@ body.export .scroll{border:0;border-radius:0;overflow:hidden}
 <section id="detail" aria-live="polite"><h2>Detalhes</h2><p class="muted">Selecione um componente do diagrama para ver o que ele faz.</p></section>
 <details><summary>Etapas em texto</summary><ol><li><strong>Receber.</strong> Os arquivos chegam e são copiados, com a origem anotada.</li><li><strong>Conferir.</strong> Todas as linhas passam pelas mesmas regras.</li><li><strong>Decidir.</strong> Sem erros, os dados são aprovados.</li><li><strong>Preparar.</strong> Os dados aprovados são organizados, e os totais são conferidos.</li><li><strong>Registrar.</strong> O resultado da execução entra no histórico.</li><li><strong>Publicar resumos.</strong> Um comando próprio gera os resumos prontos para consulta.</li><li><strong>E quando há erro?.</strong> Em outra execução, a conferência encontra linhas com problema.</li><li><strong>Separar.</strong> As linhas com erro são guardadas para investigação.</li><li><strong>Bloquear.</strong> Nada novo é publicado. A última versão aprovada continua disponível.</li><li><strong>Acompanhar.</strong> A falha fica no histórico e aparece ao consultar os alertas.</li></ol></details>
 </main>
-<script id="data" type="application/json">{"nodes": {"source": {"title": "Arquivos recebidos", "tech": "", "detail": "Seis arquivos com pedidos de supermercado, itens comprados e produtos. Os originais nunca são alterados.", "code": "", "box": [35, 146, 262, 170]}, "copy": {"title": "Cópia organizada", "tech": "", "detail": "Os arquivos viram tabelas, e cada linha guarda o arquivo de onde veio.", "code": "", "box": [352, 146, 262, 170]}, "check": {"title": "Conferência", "tech": "", "detail": "O sistema procura valores impossíveis, códigos repetidos e referências a produtos que não existem.", "code": "", "box": [669, 146, 262, 170]}, "decision": {"title": "Decisão", "tech": "", "detail": "A decisão segue critérios fixos. Se um dos conjuntos não for aprovado, nenhum avança, e a versão anterior continua disponível.", "code": "", "box": [986, 146, 262, 170]}, "trusted": {"title": "Dados aprovados", "tech": "", "detail": "Produtos, pedidos e comportamento de compra, com os totais conferidos.", "code": "", "box": [1303, 146, 262, 170]}, "summary": {"title": "Resumos", "tech": "", "detail": "Totais e resumos gerados por um comando próprio. O painel público do projeto usa dados fictícios e ainda não lê estes resumos.", "code": "", "box": [1303, 396, 262, 170]}, "fix": {"title": "Separados", "tech": "", "detail": "As linhas com erro ficam guardadas à parte, para que a causa seja corrigida.", "code": "", "box": [669, 396, 262, 170]}, "history": {"title": "Histórico", "tech": "", "detail": "Cada execução fica registrada. Um comando consulta o histórico e aponta falhas e atrasos; ainda não há envio automático de avisos.", "code": "", "box": [986, 396, 262, 170]}}, "scenes": [{"title": "Receber", "seconds": 3, "nodes": {"source": "accent", "copy": "accent"}, "edges": {"receive": "accent"}, "text": "Os arquivos chegam e são copiados, com a origem anotada."}, {"title": "Conferir", "seconds": 3, "nodes": {"copy": "accent", "check": "accent"}, "edges": {"verify": "accent"}, "text": "Todas as linhas passam pelas mesmas regras."}, {"title": "Decidir", "seconds": 3, "nodes": {"decision": "ok"}, "edges": {"decide": "ok"}, "pill": ["decision", "Aprovado", "ok"], "text": "Sem erros, os dados são aprovados."}, {"title": "Preparar", "seconds": 3, "nodes": {"trusted": "ok"}, "edges": {"approve": "ok"}, "pill": ["decision", "Aprovado", "ok"], "text": "Os dados aprovados são organizados, e os totais são conferidos."}, {"title": "Registrar", "seconds": 3, "nodes": {"history": "accent"}, "edges": {"record": "accent"}, "text": "O resultado da execução entra no histórico."}, {"title": "Publicar resumos", "seconds": 3, "nodes": {"trusted": "accent", "summary": "accent"}, "edges": {"publish": "accent"}, "text": "Um comando próprio gera os resumos prontos para consulta."}, {"title": "E quando há erro?", "seconds": 3.2, "nodes": {"source": "accent", "copy": "accent", "check": "bad"}, "edges": {"receive": "accent", "verify": "accent"}, "text": "Em outra execução, a conferência encontra linhas com problema."}, {"title": "Separar", "seconds": 3, "nodes": {"check": "bad", "fix": "bad"}, "edges": {"isolate": "bad"}, "text": "As linhas com erro são guardadas para investigação."}, {"title": "Bloquear", "seconds": 3.2, "nodes": {"decision": "bad"}, "edges": {"decide": "bad"}, "pill": ["decision", "Bloqueado", "bad"], "text": "Nada novo é publicado. A última versão aprovada continua disponível."}, {"title": "Acompanhar", "seconds": 3.2, "nodes": {"history": "bad"}, "edges": {"record": "bad"}, "text": "A falha fica no histórico e aparece ao consultar os alertas."}]}</script>
+<script id="data" type="application/json">{"labels": {"html_lang": "pt-BR", "controls": "Controles da animação", "play": "Iniciar", "pause": "Pausar", "restart": "Reiniciar", "previous": "Etapa anterior", "next": "Próxima etapa", "speed": "Velocidade", "slow": "Lenta", "normal": "Normal", "fast": "Rápida", "dark": "Tema escuro", "light": "Tema claro", "reduced": "Movimento reduzido", "diagram": "Diagrama", "details": "Detalhes", "hint": "Selecione um componente do diagrama para ver o que ele faz.", "steps": "Etapas em texto", "of": "de", "where": "Onde está: ", "open": "ver detalhes"}, "nodes": {"source": {"title": "Arquivos recebidos", "tech": "", "detail": "Seis arquivos com pedidos de supermercado, itens comprados e produtos. Os originais nunca são alterados.", "code": "", "box": [35, 146, 262, 170]}, "copy": {"title": "Cópia organizada", "tech": "", "detail": "Os arquivos viram tabelas, e cada linha guarda o arquivo de onde veio.", "code": "", "box": [352, 146, 262, 170]}, "check": {"title": "Conferência", "tech": "", "detail": "O sistema procura valores impossíveis, códigos repetidos e referências a produtos que não existem.", "code": "", "box": [669, 146, 262, 170]}, "decision": {"title": "Decisão", "tech": "", "detail": "A decisão segue critérios fixos. Se um dos conjuntos não for aprovado, nenhum avança, e a versão anterior continua disponível.", "code": "", "box": [986, 146, 262, 170]}, "trusted": {"title": "Dados aprovados", "tech": "", "detail": "Produtos, pedidos e comportamento de compra, com os totais conferidos.", "code": "", "box": [1303, 146, 262, 170]}, "summary": {"title": "Resumos", "tech": "", "detail": "Totais e resumos gerados por um comando próprio. O painel público do projeto usa dados fictícios e ainda não lê estes resumos.", "code": "", "box": [1303, 396, 262, 170]}, "fix": {"title": "Separados", "tech": "", "detail": "As linhas com erro ficam guardadas à parte, para que a causa seja corrigida.", "code": "", "box": [669, 396, 262, 170]}, "history": {"title": "Histórico", "tech": "", "detail": "Cada execução fica registrada. Um comando consulta o histórico e aponta falhas e atrasos; ainda não há envio automático de avisos.", "code": "", "box": [986, 396, 262, 170]}}, "scenes": [{"title": "Receber", "seconds": 3, "nodes": {"source": "accent", "copy": "accent"}, "edges": {"receive": "accent"}, "text": "Os arquivos chegam e são copiados, com a origem anotada."}, {"title": "Conferir", "seconds": 3, "nodes": {"copy": "accent", "check": "accent"}, "edges": {"verify": "accent"}, "text": "Todas as linhas passam pelas mesmas regras."}, {"title": "Decidir", "seconds": 3, "nodes": {"decision": "ok"}, "edges": {"decide": "ok"}, "pill": ["decision", "Aprovado", "ok"], "text": "Sem erros, os dados são aprovados."}, {"title": "Preparar", "seconds": 3, "nodes": {"trusted": "ok"}, "edges": {"approve": "ok"}, "pill": ["decision", "Aprovado", "ok"], "text": "Os dados aprovados são organizados, e os totais são conferidos."}, {"title": "Registrar", "seconds": 3, "nodes": {"history": "accent"}, "edges": {"record": "accent"}, "text": "O resultado da execução entra no histórico."}, {"title": "Publicar resumos", "seconds": 3, "nodes": {"trusted": "accent", "summary": "accent"}, "edges": {"publish": "accent"}, "text": "Um comando próprio gera os resumos prontos para consulta."}, {"title": "E quando há erro?", "seconds": 3.2, "nodes": {"source": "accent", "copy": "accent", "check": "bad"}, "edges": {"receive": "accent", "verify": "accent"}, "text": "Em outra execução, a conferência encontra linhas com problema."}, {"title": "Separar", "seconds": 3, "nodes": {"check": "bad", "fix": "bad"}, "edges": {"isolate": "bad"}, "text": "As linhas com erro são guardadas para investigação."}, {"title": "Bloquear", "seconds": 3.2, "nodes": {"decision": "bad"}, "edges": {"decide": "bad"}, "pill": ["decision", "Bloqueado", "bad"], "text": "Nada novo é publicado. A última versão aprovada continua disponível."}, {"title": "Acompanhar", "seconds": 3.2, "nodes": {"history": "bad"}, "edges": {"record": "bad"}, "text": "A falha fica no histórico e aparece ao consultar os alertas."}]}</script>
 <script>
 "use strict";
 const diagram = (() => {
-  const {nodes, scenes} = JSON.parse(document.getElementById("data").textContent);
+  const {nodes, scenes, labels} = JSON.parse(document.getElementById("data").textContent);
   const $ = id => document.getElementById(id);
   const NS = "http://www.w3.org/2000/svg";
   const FADE = 0.4, SPACING = 34, SPEED = 85;
@@ -136,7 +139,7 @@ const diagram = (() => {
       pillText.setAttribute("y", y + 5);
       pillText.textContent = pill[1];
     }
-    $("caption-title").textContent = `${current + 1} de ${scenes.length} · ${scene.title}`;
+    $("caption-title").textContent = `${current + 1} ${labels.of} ${scenes.length} · ${scene.title}`;
     $("caption-text").textContent = scene.text;
     const inside = time - scene.start;
     $("caption").setAttribute("opacity", reduced ? 1 : 0.15 + 0.85 * clamp(Math.min(inside, scene.seconds - inside) / 0.25));
@@ -147,11 +150,11 @@ const diagram = (() => {
   function setPlaying(value) {
     playing = value;
     last = null;
-    $("play").textContent = playing ? "Pausar" : "Iniciar";
+    $("play").textContent = playing ? labels.pause : labels.play;
   }
   function setTheme(name) {
     document.documentElement.dataset.theme = name;
-    $("theme").textContent = name === "dark" ? "Tema claro" : "Tema escuro";
+    $("theme").textContent = name === "dark" ? labels.light : labels.dark;
   }
   function setReduced(value) {
     reduced = value;
@@ -178,7 +181,7 @@ const diagram = (() => {
     if (tech) parts.push(add("p", tech, "muted"));
     parts.push(add("p", detail));
     if (code) {
-      const line = add("p", "Onde está: ", "muted");
+      const line = add("p", labels.where, "muted");
       line.append(add("code", code));
       parts.push(line);
     }
@@ -190,7 +193,7 @@ const diagram = (() => {
     node.setAttribute("tabindex", "0");
     node.setAttribute("role", "button");
     node.setAttribute("aria-pressed", "false");
-    node.setAttribute("aria-label", `${nodes[id].title}: ver detalhes`);
+    node.setAttribute("aria-label", `${nodes[id].title}: ${labels.open}`);
     node.addEventListener("click", () => select(id));
     node.addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(id); }
@@ -203,7 +206,8 @@ const diagram = (() => {
   $("theme").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
   $("reduced").addEventListener("change", event => setReduced(event.target.checked));
 
-  setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  // No dashboard, a página escolhe o tema antes de abrir o diagrama.
+  if (!document.documentElement.hasAttribute("data-embed")) setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   setReduced(matchMedia("(prefers-reduced-motion: reduce)").matches);
   requestAnimationFrame(function frame(now) {
     if (playing) {

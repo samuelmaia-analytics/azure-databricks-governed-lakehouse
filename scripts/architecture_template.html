@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
+<html lang="{{L_html_lang}}" data-theme="light"{{EMBED}}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,6 +26,9 @@ input{width:20px;height:20px;accent-color:var(--accent)}
 code{overflow-wrap:anywhere}
 summary{cursor:pointer;font-weight:600;min-height:28px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-embed] main{padding:2px;max-width:1200px;margin:0}
+[data-embed] #stage{min-width:780px}
+[data-embed] #theme{display:none}
 body.export{overflow:hidden}
 body.export main{padding:0;max-width:none}
 body.export main>:not(.scroll){display:none}
@@ -36,24 +39,24 @@ body.export .scroll{border:0;border-radius:0;overflow:hidden}
 <main>
 <h1 class="sr">{{TITLE}}</h1>
 <p class="sr">{{SUBTITLE}}</p>
-<div class="bar" role="group" aria-label="Controles da animação">
-<button id="play" type="button">Pausar</button>
-<button id="restart" type="button">Reiniciar</button>
-<button id="previous" type="button">Etapa anterior</button>
-<button id="next" type="button">Próxima etapa</button>
-<label>Velocidade <select id="speed"><option value="0.5">Lenta</option><option value="1" selected>Normal</option><option value="2">Rápida</option></select></label>
-<button id="theme" type="button">Tema escuro</button>
-<label><input id="reduced" type="checkbox"> Movimento reduzido</label>
+<div class="bar" role="group" aria-label="{{L_controls}}">
+<button id="play" type="button">{{L_pause}}</button>
+<button id="restart" type="button">{{L_restart}}</button>
+<button id="previous" type="button">{{L_previous}}</button>
+<button id="next" type="button">{{L_next}}</button>
+<label>{{L_speed}} <select id="speed"><option value="0.5">{{L_slow}}</option><option value="1" selected>{{L_normal}}</option><option value="2">{{L_fast}}</option></select></label>
+<button id="theme" type="button">{{L_dark}}</button>
+<label><input id="reduced" type="checkbox"> {{L_reduced}}</label>
 </div>
-<div class="scroll" tabindex="0" role="region" aria-label="Diagrama">{{SVG}}</div>
-<section id="detail" aria-live="polite"><h2>Detalhes</h2><p class="muted">Selecione um componente do diagrama para ver o que ele faz.</p></section>
-<details><summary>Etapas em texto</summary><ol>{{STEPS}}</ol></details>
+<div class="scroll" tabindex="0" role="region" aria-label="{{L_diagram}}">{{SVG}}</div>
+<section id="detail" aria-live="polite"><h2>{{L_details}}</h2><p class="muted">{{L_hint}}</p></section>
+<details><summary>{{L_steps}}</summary><ol>{{STEPS}}</ol></details>
 </main>
 <script id="data" type="application/json">{{DATA}}</script>
 <script>
 "use strict";
 const diagram = (() => {
-  const {nodes, scenes} = JSON.parse(document.getElementById("data").textContent);
+  const {nodes, scenes, labels} = JSON.parse(document.getElementById("data").textContent);
   const $ = id => document.getElementById(id);
   const NS = "http://www.w3.org/2000/svg";
   const FADE = 0.4, SPACING = 34, SPEED = 85;
@@ -136,7 +139,7 @@ const diagram = (() => {
       pillText.setAttribute("y", y + 5);
       pillText.textContent = pill[1];
     }
-    $("caption-title").textContent = `${current + 1} de ${scenes.length} · ${scene.title}`;
+    $("caption-title").textContent = `${current + 1} ${labels.of} ${scenes.length} · ${scene.title}`;
     $("caption-text").textContent = scene.text;
     const inside = time - scene.start;
     $("caption").setAttribute("opacity", reduced ? 1 : 0.15 + 0.85 * clamp(Math.min(inside, scene.seconds - inside) / 0.25));
@@ -147,11 +150,11 @@ const diagram = (() => {
   function setPlaying(value) {
     playing = value;
     last = null;
-    $("play").textContent = playing ? "Pausar" : "Iniciar";
+    $("play").textContent = playing ? labels.pause : labels.play;
   }
   function setTheme(name) {
     document.documentElement.dataset.theme = name;
-    $("theme").textContent = name === "dark" ? "Tema claro" : "Tema escuro";
+    $("theme").textContent = name === "dark" ? labels.light : labels.dark;
   }
   function setReduced(value) {
     reduced = value;
@@ -178,7 +181,7 @@ const diagram = (() => {
     if (tech) parts.push(add("p", tech, "muted"));
     parts.push(add("p", detail));
     if (code) {
-      const line = add("p", "Onde está: ", "muted");
+      const line = add("p", labels.where, "muted");
       line.append(add("code", code));
       parts.push(line);
     }
@@ -190,7 +193,7 @@ const diagram = (() => {
     node.setAttribute("tabindex", "0");
     node.setAttribute("role", "button");
     node.setAttribute("aria-pressed", "false");
-    node.setAttribute("aria-label", `${nodes[id].title}: ver detalhes`);
+    node.setAttribute("aria-label", `${nodes[id].title}: ${labels.open}`);
     node.addEventListener("click", () => select(id));
     node.addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(id); }
@@ -203,7 +206,8 @@ const diagram = (() => {
   $("theme").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
   $("reduced").addEventListener("change", event => setReduced(event.target.checked));
 
-  setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  // No dashboard, a página escolhe o tema antes de abrir o diagrama.
+  if (!document.documentElement.hasAttribute("data-embed")) setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   setReduced(matchMedia("(prefers-reduced-motion: reduce)").matches);
   requestAnimationFrame(function frame(now) {
     if (playing) {
