@@ -9,6 +9,7 @@ The command only reads; sending the result to someone is up to whoever schedules
 import argparse
 import time
 from statistics import median
+from typing import NamedTuple
 
 from pyspark.sql import functions as F
 
@@ -24,6 +25,12 @@ SLOW_BASELINE = 5
 
 class HistoryNotFound(RuntimeError):
     """Without a history there is nothing to check, which is not the same as no alerts."""
+
+
+class Alert(NamedTuple):
+    kind: str
+    text: str
+    stage: str | None = None
 
 
 def load_runs(spark, config):
@@ -66,9 +73,11 @@ def failed_stages(runs):
     for stage in ALL_STAGES:
         latest = next((run for run in reversed(runs) if run[stage]), None)
         if latest and latest["failed_stage"] == stage:
-            yield (
+            yield Alert(
+                "FAILED_STAGE",
                 f"FALHA: a última tentativa da etapa {stage} falhou "
-                f"({latest['error_category']}, execução {latest['run_id']})"
+                f"({latest['error_category']}, execução {latest['run_id']})",
+                stage,
             )
 
 
@@ -87,9 +96,10 @@ def outdated_serving(runs):
         and gold["run_id"] != serving["gold_run_id"]
         and gold["finished"] > serving["started"]
     ):
-        yield (
+        yield Alert(
+            "OUTDATED_SERVING",
             f"SERVING ATRASADA: a Gold da execução {gold['run_id']} é mais nova que a publicada "
-            f"({serving['gold_run_id']})"
+            f"({serving['gold_run_id']})",
         )
 
 
@@ -105,9 +115,10 @@ def slow_runs(runs):
             continue
         usual = median(run["duration_seconds"] for run in previous[-SLOW_BASELINE:])
         if latest["duration_seconds"] > SLOW_FACTOR * usual:
-            yield (
+            yield Alert(
+                "SLOW_RUN",
                 f"LENTIDÃO: {stage} em {runtime} levou {latest['duration_seconds']:.0f} s; a mediana "
-                f"das {SLOW_BASELINE} anteriores é {usual:.0f} s (execução {latest['run_id']})"
+                f"das {SLOW_BASELINE} anteriores é {usual:.0f} s (execução {latest['run_id']})",
             )
 
 
@@ -115,11 +126,14 @@ def missing_runs(runs, now, max_hours):
     if max_hours is None:
         return
     if not runs:
-        yield "SEM EXECUÇÃO: o histórico está vazio"
+        yield Alert("MISSING_RUN", "SEM EXECUÇÃO: o histórico está vazio")
         return
     hours = (now - max(run["finished"] for run in runs)) / 3600
     if hours > max_hours:
-        yield f"SEM EXECUÇÃO: a última terminou há {hours:.1f} h; o prazo é {max_hours:g} h"
+        yield Alert(
+            "MISSING_RUN",
+            f"SEM EXECUÇÃO: a última terminou há {hours:.1f} h; o prazo é {max_hours:g} h",
+        )
 
 
 def find_alerts(runs, now, max_hours=None):
@@ -155,7 +169,7 @@ def main(argv=None):
         if config.runtime == RuntimeEnv.LOCAL:
             spark.stop()
     alerts = find_alerts(runs, time.time(), args.max_hours)
-    print("\n".join(alerts) if alerts else f"Nenhum alerta em {len(runs)} execuções.")
+    print("\n".join(alert.text for alert in alerts) if alerts else f"Nenhum alerta em {len(runs)} execuções.")
     return 1 if alerts else 0
 
 

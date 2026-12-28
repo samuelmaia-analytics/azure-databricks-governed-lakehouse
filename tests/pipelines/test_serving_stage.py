@@ -15,6 +15,14 @@ from tests.pipelines.test_history import history
 from tests.pipelines.test_lineage import make_config
 
 
+def test_serving_path_changes_the_destination(tmp_path, monkeypatch):
+    monkeypatch.delenv("SERVING_PATH", raising=False)
+    assert serving_layer.ServingLayer().directory == serving_layer.SERVING_DIR
+    monkeypatch.setenv("SERVING_PATH", str(tmp_path / "other"))
+    assert serving_layer.ServingLayer().directory == tmp_path / "other"
+    assert serving_layer.ServingLayer(tmp_path / "given").directory == tmp_path / "given"
+
+
 @pytest.fixture(scope="module")
 def executed(spark, tmp_path_factory):
     """Real Bronze to Gold, one valid publication and one refusal for each known cause."""
@@ -22,6 +30,7 @@ def executed(spark, tmp_path_factory):
     config = make_config(base)
     products = config.dataset("gold", "gold_dim_product")
     with pytest.MonkeyPatch.context() as patch:
+        patch.delenv("SERVING_PATH", raising=False)
         patch.setattr(serving_layer, "SERVING_DIR", base / "serving")
         full = run_pipeline(config=config, spark=spark)
         assert not (base / "serving").exists()  # "full" still ends at Gold.

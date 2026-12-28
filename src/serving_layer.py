@@ -6,6 +6,7 @@ format, allowing Streamlit to work without initializing Spark on every request.
 
 import hashlib
 import json
+import os
 import re
 from dataclasses import dataclass, asdict, field
 from pathlib import Path
@@ -44,7 +45,7 @@ class ServingLayer:
 
     def __init__(self, directory: Path | None = None):
         """Initialize serving layer."""
-        self.directory = SERVING_DIR if directory is None else directory
+        self.directory = Path(directory or os.environ.get("SERVING_PATH") or SERVING_DIR)
         self.db = duckdb.connect(':memory:') if duckdb is not None else None
 
     def publish(self, artifacts: dict[str, tuple[ServingMetadata, list[dict]]]) -> None:

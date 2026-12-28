@@ -18,6 +18,7 @@ from app.design_system import (
     tr,
 )
 from app.presentation import (
+    ALERTS,
     DATASETS,
     VERIFICATIONS,
     failure_reason,
@@ -52,6 +53,17 @@ def seconds(value: float) -> str:
     return f"{number(value, 1)} s"
 
 
+def requested(run: dict) -> str:
+    """O que foi pedido ao pipeline."""
+    if run["requested_stage"] == "full":
+        return tr("Bronze à Gold", "Bronze to Gold")
+    return run["requested_stage"].capitalize()
+
+
+def alert_names(run: dict) -> str:
+    return ", ".join(localized(ALERTS[alert["kind"]][0], lang) for alert in run["alerts"])
+
+
 def result(run: dict) -> tuple[str, str]:
     return run_result(run["status"], run["error_category"], lang)
 
@@ -59,8 +71,8 @@ def result(run: dict) -> tuple[str, str]:
 render_page_intro(
     labels["nav_runs"],
     tr(
-        "Mostra o que aconteceu em cada execução do pipeline: resultado, duração e motivo da parada.",
-        "Shows what happened in each pipeline run: result, duration and why it stopped.",
+        "Mostra o que aconteceu em cada execução do pipeline e quais alertas ela deixou.",
+        "Shows what happened in each pipeline run and which alerts it left.",
     ),
     tr(
         f"{completed} de {len(runs)} execuções foram concluídas. As outras {stopped} foram recusas "
@@ -80,7 +92,7 @@ render_metrics(
         (
             tr("Concluídas", "Completed"),
             number(completed),
-            tr("Chegaram até a Gold.", "Reached Gold."),
+            tr("Fizeram tudo o que foi pedido.", "Did everything requested."),
         ),
         (
             tr("Recusadas", "Refused"),
@@ -88,9 +100,9 @@ render_metrics(
             tr("Pararam sem gravar na Silver.", "Stopped without writing to Silver."),
         ),
         (
-            tr("Última execução", "Latest run"),
-            seconds(latest["duration_seconds"]),
-            tr("Duração total, da Bronze à Gold.", "Total duration, from Bronze to Gold."),
+            tr("Alertas ativos", "Active alerts"),
+            number(len(latest["alerts"])),
+            tr("Depois da última execução.", "After the latest run."),
         ),
     ]
 )
@@ -100,16 +112,20 @@ render_table(
     [
         tr("Execução", "Run"),
         tr("Início (UTC)", "Start (UTC)"),
+        tr("O que rodou", "What ran"),
         tr("Resultado", "Result"),
-        tr("Motivo", "Reason"),
+        tr("Motivo da recusa", "Refusal reason"),
+        tr("Alertas depois dela", "Alerts after it"),
         tr("Duração", "Duration"),
     ],
     [
         [
             number(position),
             run["started_at"].strftime("%d/%m %H:%M" if lang == "pt_BR" else "%m/%d %H:%M"),
+            requested(run),
             result(run),
             failure_reason(run["error_category"], lang) if run["error_category"] else "–",
+            ("warn", alert_names(run)) if run["alerts"] else tr("Nenhum", "None"),
             seconds(run["duration_seconds"]),
         ]
         for position, run in reversed(list(enumerate(runs, start=1)))
@@ -120,7 +136,7 @@ st.header(tr("Como foi uma execução?", "How did a run go?"), anchor=False)
 position = st.selectbox(
     tr("Execução", "Run"),
     range(len(runs), 0, -1),
-    format_func=lambda item: f"{item} · {result(runs[item - 1])[1]}",
+    format_func=lambda item: f"{item} · {requested(runs[item - 1])} · {result(runs[item - 1])[1]}",
     key="run_position",
 )
 run = runs[position - 1]
@@ -150,12 +166,22 @@ with stages:
             for stage in STAGES
         ],
     )
-    st.caption(
-        tr(
-            "Linhas somadas entre as tabelas da etapa. A Gold tem outras tabelas, por isso o total muda.",
-            "Rows added up across the tables of the stage. Gold has different tables, so the total changes.",
+    origin = details["stages"].get("serving", {}).get("gold_run_id")
+    if origin:
+        source = next(i for i, item in enumerate(runs, start=1) if item["run_id"] == origin)
+        st.caption(
+            tr(
+                f"Linhas somadas entre os três agregados, calculados com a Gold da execução {source}.",
+                f"Rows added up across the three aggregates, computed from the Gold of run {source}.",
+            )
         )
-    )
+    else:
+        st.caption(
+            tr(
+                "Linhas somadas entre as tabelas da etapa. A Gold tem outras tabelas, por isso o total muda.",
+                "Rows added up across the tables of the stage. Gold has different tables, so the total changes.",
+            )
+        )
 with duration:
     timed = [stage for stage in STAGES if stage in details["timings"]]
     values = [details["timings"][stage]["seconds"] for stage in timed]
@@ -215,16 +241,43 @@ elif run["error_category"] == "MIXED_BATCHES":
         ],
     )
 
+st.subheader(
+    tr("Quais alertas ficaram ativos depois dela?", "Which alerts were active after it?"), anchor=False
+)
+if run["alerts"]:
+    render_table(
+        [
+            tr("Alerta", "Alert"),
+            tr("Etapa", "Stage"),
+            tr("O que significa", "What it means"),
+            tr("O que fazer", "What to do"),
+        ],
+        [
+            [
+                ("warn", localized(ALERTS[alert["kind"]][0], lang)),
+                (alert["stage"] or "serving").capitalize(),
+                *(localized(text, lang) for text in ALERTS[alert["kind"]][1:]),
+            ]
+            for alert in run["alerts"]
+        ],
+    )
+else:
+    st.markdown(tr("Nenhum. As etapas executadas estavam em dia.", "None. The stages that ran were up to date."))
+
 st.header(tr("O que esta página não mostra", "What this page does not show"), anchor=False)
 st.markdown(
     tr(
         """
 - **Execuções ao vivo:** o dashboard lê um registro gravado e não inicia o pipeline.
+- **Envio de alertas:** eles aparecem quando o comando é executado; nada é enviado por e-mail.
+- **Lentidão:** a comparação exige 5 execuções anteriores iguais, e aqui há menos.
 - **Desempenho em produção:** foram poucos dados em um computador pessoal, e a primeira execução inclui a preparação do Spark.
 - **Instacart e Azure:** os resultados dessas execuções estão no README e na documentação.
 """,
         """
 - **Live runs:** the dashboard reads a saved record and does not start the pipeline.
+- **Alert delivery:** alerts appear when the command runs; nothing is sent by email.
+- **Slowness:** the comparison needs 5 previous equal runs, and there are fewer here.
 - **Production performance:** it was little data on a personal computer, and the first run includes Spark warm-up.
 - **Instacart and Azure:** the results of those runs are in the README and the documentation.
 """,

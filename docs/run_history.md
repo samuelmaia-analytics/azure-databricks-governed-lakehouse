@@ -42,7 +42,7 @@ A etapa publica os três agregados a partir da Gold atual e grava uma linha como
 já está na linha dessa execução. O manifesto dos agregados guarda os dois identificadores.
 
 `full` continua terminando na Gold. Os agregados vão para `serving/`, na pasta do projeto, mesmo
-com outra base configurada. A etapa é recusada no Databricks, onde esse disco é temporário.
+com outra base configurada. `SERVING_PATH` muda o local. A etapa é recusada no Databricks, onde esse disco é temporário.
 
 ## Onde fica
 
@@ -98,9 +98,13 @@ volume de dados: uma carga maior pode gerar o alerta. Se a Serving nunca foi pub
 
 ## No dashboard
 
-A página **Execuções** mostra cinco execuções reais do pipeline com dados sintéticos, duas delas
-recusadas de propósito. Ela lê `app/data/pipeline_runs.json`, exportado da tabela, e não abre o
-Spark. Para gravar outra sequência, em cerca de dois minutos:
+A página **Execuções** mostra sete execuções reais do pipeline com dados sintéticos: três completas
+concluídas, duas recusadas de propósito e duas publicações da Serving. Para cada uma, mostra os
+alertas que o comando apontaria logo depois dela, calculados pelo mesmo código. A lentidão não
+aparece, porque exige cinco execuções anteriores iguais, e o prazo sem execução não é avaliado.
+
+A página lê `app/data/pipeline_runs.json`, exportado da tabela, e não abre o Spark. Para gravar
+outra sequência, em cerca de três minutos:
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.demo_runs
@@ -111,8 +115,7 @@ O comando usa uma pasta temporária e só altera esse arquivo.
 ## Limites
 
 - Uma execução encerrada à força, por exemplo ao fechar o terminal, não deixa linha.
-- A publicação da Serving só é registrada quando feita por `--stage serving`. A página
-  **Execuções** ainda não mostra essa etapa.
+- A publicação da Serving só é registrada quando feita por `--stage serving`.
 - Os alertas só aparecem quando o comando é executado; nada é enviado por e-mail.
 - Uma falha ao abrir o Spark ou ao gravar o histórico não deixa linha e, por isso, não gera alerta.
 - Não há limpeza automática das linhas antigas.
