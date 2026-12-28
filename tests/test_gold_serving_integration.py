@@ -5,6 +5,7 @@ import json
 import pytest
 
 from app.services import analytics_service
+from src.common.lineage import commit_metadata
 from src.common.paths import to_spark_path
 from src.common.runtime import RuntimeConfig
 from src.gold_to_serving import GoldToServingIntegration
@@ -24,7 +25,7 @@ def test_gold_to_serving_integration(spark, tmp_path, serving):
     """Publish synthetic Gold snapshots without touching repository data."""
     config = RuntimeConfig.from_env({"RUNTIME_ENV": "LOCAL", "DATA_BASE_PATH": str(tmp_path)})
     tables = {
-        "gold_fact_orders": "SELECT 1 order_id, 'train' eval_set",
+        "gold_fact_orders": "SELECT 1 order_id, 'train' eval_set, true items_available",
         "gold_fact_order_items": "SELECT 1 order_id, 1 product_id, 1 reordered",
         "gold_dim_product": (
             "SELECT 1 product_id, 'Sample' product_name, 1 aisle_id, 1 department_id, "
@@ -33,7 +34,9 @@ def test_gold_to_serving_integration(spark, tmp_path, serving):
         "gold_user_behavior": "SELECT 1 user_id",
     }
     for name, query in tables.items():
-        spark.sql(query).write.format("delta").save(to_spark_path(config.dataset("gold", name)))
+        writer = spark.sql(query).write.format("delta")
+        writer = writer.option("userMetadata", commit_metadata("run", {}))
+        writer.save(to_spark_path(config.dataset("gold", name)))
 
     integration = GoldToServingIntegration(config, serving=serving, spark=spark)
     assert all(integration.publish_all().values())
@@ -46,13 +49,14 @@ def test_gold_to_serving_integration(spark, tmp_path, serving):
 def test_real_summary_fails_closed(failure, serving, monkeypatch):
     metadata = ServingMetadata(1, ["gold_fact_orders"], "2026-01-01", "source-hash", 1)
     name = "gold_summary"
-    assert serving.create_aggregate(name, metadata, [{"total_orders": 5}])
+    serving.publish({name: (metadata, [{"total_orders": 5}])})
     monkeypatch.setattr(analytics_service, "ServingLayer", lambda: serving)
     service = analytics_service.AnalyticsDataService(use_demo=False)
     assert service.get_governed_summary() == (True, {"total_orders": 5}, "Autorizado")
 
-    manifest_path = serving.directory / f"{name}.manifest.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest_path = serving.directory / "release.manifest.json"
+    release = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest = release["artifacts"][name]
     parquet = serving.directory / f"{name}.{manifest['sha256']}.parquet"
     if failure == "legacy":
         parquet.rename(serving.directory / f"{name}.parquet")
@@ -61,7 +65,7 @@ def test_real_summary_fails_closed(failure, serving, monkeypatch):
         parquet.write_bytes(parquet.read_bytes() + b"extra")
     else:
         manifest["publication_status"] = {"review": "NEEDS_REVIEW", "blocked": "BLOCKED"}[failure]
-        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        manifest_path.write_text(json.dumps(release), encoding="utf-8")
     assert service.get_gold_summary() == {}
     assert service.get_governed_summary()[:2] == (False, {})
 

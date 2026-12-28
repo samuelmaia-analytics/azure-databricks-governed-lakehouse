@@ -9,7 +9,7 @@ existem, ou nenhum. Nenhuma coluna é adicionada às tabelas.
 | Bronze | Execução, lote e nome do arquivo de origem |
 | Silver | Execução, lote e versão da tabela Bronze lida |
 | Gold | Execução e versão de cada tabela Silver usada |
-| Serving | Versão de cada tabela Gold, no manifesto (`source_versions`) |
+| Serving | Execução (`gold_run_id`) e versão de cada tabela Gold (`source_versions`), no manifesto |
 
 As etapas Silver e Gold leem versões fixas da camada anterior. Assim, as verificações, a
 escrita e o registro se referem aos mesmos dados. O relatório de execução informa `run_id` e
@@ -30,7 +30,8 @@ O comando só lê. Tabelas gravadas antes deste registro, ou por outros meios, a
 
 A Silver só é gravada se os seis conjuntos Bronze vierem do mesmo lote. A Gold só é gravada se
 as seis tabelas Silver vierem da mesma execução. Tabelas Silver sem origem registrada também
-são recusadas; reexecute a Silver para registrá-la. Consulte
+são recusadas; reexecute a Silver para registrá-la. A Serving aplica a mesma regra às quatro
+tabelas Gold. Consulte
 [Recuperação de publicação parcial](recovery.md).
 
 Commits de manutenção do Delta (`OPTIMIZE` e `VACUUM`) não mudam os dados e, por isso, não

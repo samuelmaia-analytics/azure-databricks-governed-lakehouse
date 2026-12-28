@@ -8,6 +8,7 @@ from delta.tables import DeltaTable
 from pyspark.sql import functions as F
 
 from src.bronze.ingest import DATASETS, ingest_dataset, write_delta
+from src.common.lineage import commit_metadata
 from src.common.runtime import RuntimeConfig
 from src.gold_to_serving import GoldToServingIntegration
 from src.pipelines.run import PipelineFailure, run_pipeline
@@ -196,17 +197,18 @@ def test_trace_rejects_unknown_layers(table):
 
 
 def test_source_hash_changes_when_only_values_change(spark, executed, tmp_path):
-    config, _ = executed
+    config, reports = executed
+    same_run = commit_metadata(reports[1]["run_id"], {})
     path = config.dataset("gold", "gold_fact_order_items")
     serving = ServingLayer(tmp_path / "serving")
     manifests = []
     try:
         for _ in range(2):
             integration = GoldToServingIntegration(config, serving=serving, spark=spark)
-            assert integration.publish_product_summary()
+            assert integration.publish_all()["product_summary"]
             manifests.append(serving.get_artifact_metadata("product_summary"))
             frame = spark.read.format("delta").load(path)
-            write_delta(frame.withColumn("reordered", F.col("reordered") * 0), path)
+            write_delta(frame.withColumn("reordered", F.col("reordered") * 0), path, same_run)
     finally:
         serving.close()
     before, after = manifests
