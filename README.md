@@ -265,7 +265,7 @@ com Python 3.11 e Java 17; resultados históricos locais não substituem essa ex
 
 O projeto usa dois conjuntos de dados:
 
-- **Instacart Market Basket Analysis:** pedidos reais, publicados pela empresa sem identificar os clientes e disponíveis no [Kaggle](https://www.kaggle.com/c/instacart-market-basket-analysis). Foi usado apenas na execução local. Consulte os termos de uso na origem antes de baixar ou compartilhar a base.
+- **Instacart Market Basket Analysis:** pedidos reais, publicados pela empresa sem identificar os clientes e disponíveis no [Kaggle](https://www.kaggle.com/c/instacart-market-basket-analysis). Foi usado apenas na execução local. Leia as [regras de uso](#regras-de-uso-da-base-do-instacart) antes de baixar ou compartilhar a base.
 - **Dados sintéticos:** gerados por `src/demo_data.py` com seed fixa. São usados no dashboard e na validação no Databricks.
 
 Arquivos do Instacart:
@@ -278,6 +278,20 @@ Arquivos do Instacart:
 - `order_products__train.csv`
 
 Os datasets e as tabelas geradas não são versionados no GitHub. Os seis CSVs devem ser disponibilizados localmente em `data/raw/`.
+
+### Regras de uso da base do Instacart
+
+Resumo dos [termos de 15/05/2017](https://gist.github.com/jeremystan/582eba13d6ee27ed465c43dc78934700), lidos em 27/12/2026 em uma cópia no GitHub:
+
+| Tema | O que os termos dizem | Como o projeto trata |
+|---|---|---|
+| Finalidade | Só uso não comercial | Projeto pessoal de estudo |
+| Repasse | Proibido fornecer a base a terceiros | Os CSVs e as tabelas geradas ficam fora do GitHub e da nuvem |
+| Identificação | Proibido tentar identificar pessoas | O projeto não faz isso |
+| Publicar resultados | Não é mencionado | O dashboard usa dados sintéticos. O Início cita contagens, e este README traz também totais e rankings da execução local, publicados antes desta leitura |
+| Prazo | Uso permitido enquanto a base estiver disponível no site do Instacart | Em aberto: a página oficial não abriu em 27/12/2026 (erro 404) |
+
+Não foi possível comparar a cópia com a página oficial nem ler as regras da competição no Kaggle. Novos gráficos e resultados da base real só serão publicados com autorização do Instacart.
 
 ## Estrutura do projeto
 
