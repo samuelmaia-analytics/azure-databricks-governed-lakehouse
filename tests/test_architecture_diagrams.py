@@ -17,8 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import generate_architecture_diagrams as generator  # noqa: E402
-from architecture_spec import DIAGRAMS, TECHNICAL  # noqa: E402
+from architecture_spec import DASHBOARD, DIAGRAMS, TECHNICAL  # noqa: E402
 
+EVERY = (*DIAGRAMS, *DASHBOARD.values())
 NODES = {node["id"]: node for node in TECHNICAL["nodes"]}
 
 
@@ -29,7 +30,29 @@ def test_published_files_match_the_generator(diagram):
         assert published.read_text(encoding="utf-8") == content, f"Regenere {published}"
 
 
-@pytest.mark.parametrize("diagram", DIAGRAMS, ids=lambda diagram: diagram["id"])
+def test_dashboard_files_match_the_generator():
+    for name, content in generator.dashboard_outputs().items():
+        published = generator.DASHBOARD_OUTPUT / name
+        assert published.read_text(encoding="utf-8") == content, f"Regenere {published}"
+
+
+def test_dashboard_languages_share_the_flow_and_differ_in_text():
+    pt, en = DASHBOARD["pt_BR"], DASHBOARD["en"]
+    assert generator.LABELS["pt"].keys() == generator.LABELS["en"].keys()
+    assert [node["id"] for node in pt["nodes"]] == [node["id"] for node in en["nodes"]]
+    for left, right in zip(pt["nodes"], en["nodes"], strict=True):
+        assert left["detail"] != right["detail"] and left["title"] != right["title"]
+        for path in left["code"].split(", "):
+            assert (ROOT / path).exists(), path
+    for left, right in zip(pt["scenes"], en["scenes"], strict=True):
+        assert left["text"] != right["text"]
+        assert (left["nodes"], left["edges"]) == (right["nodes"], right["edges"])
+    page = generator.html_page(en)
+    assert '<html lang="en" data-theme="light" data-embed>' in page
+    assert not [text for text in ("Aprovado", "Pausar", "Etapa", "Dados") if text in page]
+
+
+@pytest.mark.parametrize("diagram", EVERY, ids=lambda diagram: diagram["id"])
 def test_scenes_and_edges_refer_to_existing_items(diagram):
     nodes = {node["id"] for node in diagram["nodes"]}
     edges = {edge["id"]: edge for edge in diagram["edges"]}
@@ -39,7 +62,7 @@ def test_scenes_and_edges_refer_to_existing_items(diagram):
         assert all(edges[name]["kind"] != "inactive" for name in scene["edges"])
 
 
-@pytest.mark.parametrize("diagram", DIAGRAMS, ids=lambda diagram: diagram["id"])
+@pytest.mark.parametrize("diagram", EVERY, ids=lambda diagram: diagram["id"])
 def test_files_are_well_formed_and_need_no_network(diagram):
     root = ET.fromstring(generator.drawio(diagram))
     cells = {cell.get("id") for cell in root.iter("mxCell")}

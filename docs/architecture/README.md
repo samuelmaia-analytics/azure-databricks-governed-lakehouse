@@ -16,6 +16,9 @@ Cada pasta tem os mesmos arquivos:
 | `architecture.svg` e `architecture.png` | Imagem parada, em tema claro |
 | `architecture.drawio` | Edição no Draw.io |
 
+O dashboard usa uma versão compacta, em português e inglês, gravada em `app/assets/diagrams/`. A
+página **Arquitetura** aplica o idioma e o tema escolhidos no menu.
+
 ## Como ler
 
 - **Linha contínua:** dados.
@@ -42,7 +45,7 @@ separado da execução principal.
 .\.venv\Scripts\python.exe scripts/generate_architecture_diagrams.py
 ```
 
-O teste `tests/test_architecture_diagrams.py` falha se HTML, SVG ou Draw.io ficarem diferentes do
+O teste `tests/test_architecture_diagrams.py` falha se HTML, SVG ou Draw.io, inclusive os do dashboard, ficarem diferentes do
 gerador, ou se as quantidades e versões citadas divergirem do código. PNG e GIF precisam ser
 gerados de novo junto com os demais.
 

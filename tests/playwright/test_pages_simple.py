@@ -153,6 +153,21 @@ class TestRuns:
         assert page.get_by_role("row", name="Hora entre 0 e 23").count() == 1
 
 
+class TestArchitecture:
+    @pytest.mark.parametrize(
+        ("query", "theme", "pause", "title"),
+        [("", "dark", "Pausar", "Decisão"), ("?lang=en&theme=light", "light", "Pause", "Decision")],
+    )
+    def test_diagram_follows_page_and_explains_a_component(self, page, query, theme, pause, title):
+        page.goto(f"{STREAMLIT_URL}/arquitetura_lakehouse{query}")
+        diagram = page.frame_locator("iframe[srcdoc*='particles']")
+        diagram.locator(f"html[data-theme='{theme}']").wait_for()
+        diagram.get_by_role("button", name=pause, exact=True).click()
+        diagram.locator("#n-decision").click()
+        diagram.get_by_role("heading", name=title, exact=True).wait_for()
+        assert "publication_gate.py" in diagram.locator("#detail").inner_text()
+
+
 class TestNavigation:
     def test_menu_keeps_single_tab_theme_and_language(self, page):
         page.set_viewport_size({"width": 1440, "height": 1000})

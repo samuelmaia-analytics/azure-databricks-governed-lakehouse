@@ -10,7 +10,7 @@ import streamlit as st
 
 from app.design_system import (
     get_labels,
-    render_flow,
+    render_architecture,
     render_page_intro,
     render_source,
     render_table,
@@ -37,15 +37,7 @@ render_page_intro(
 )
 
 st.header(tr("Qual é o caminho do dado?", "What path does the data take?"), anchor=False)
-render_flow(
-    [
-        ("Bronze", tr("PySpark e Delta. Dado bruto, com origem e lote.", "PySpark and Delta. Raw data with source and batch."), False),
-        ("Publication Gate", tr("Regras e checks. Aprova, pede revisão ou bloqueia.", "Rules and checks. Approves, asks for review or blocks."), True),
-        ("Silver", tr("Delta. Só conjuntos aprovados.", "Delta. Approved datasets only."), False),
-        ("Gold", tr("Delta. Fatos e dimensões com chave única.", "Delta. Facts and dimensions with unique keys."), False),
-        ("Serving", tr("Parquet e DuckDB. Agregados conferidos por SHA-256.", "Parquet and DuckDB. Aggregates verified by SHA-256."), False),
-    ]
-)
+render_architecture(lang)
 st.markdown(
     tr(
         "Este dashboard não lê essas camadas. Ele gera dados sintéticos ao abrir e, em Execuções, "
