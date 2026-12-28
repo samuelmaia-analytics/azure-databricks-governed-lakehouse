@@ -194,10 +194,11 @@ FAILURE_REASONS = {
         "The Bronze tables came from different batches",
     ),
     "MIXED_RUNS": (
-        "As tabelas da Silver eram de execuções diferentes",
-        "The Silver tables came from different runs",
+        "As tabelas de origem eram de execuções diferentes",
+        "The source tables came from different runs",
     ),
     "SOURCE_NOT_FOUND": ("Um arquivo ou tabela não foi encontrado", "A file or table was not found"),
+    "EMPTY_SOURCE": ("Uma tabela de origem estava vazia", "A source table was empty"),
     "INVALID_SOURCE": ("O arquivo de origem está fora do formato", "The source file has the wrong format"),
     "PERMISSION_DENIED": ("Acesso negado", "Access denied"),
     "OUT_OF_MEMORY": ("Faltou memória", "Out of memory"),

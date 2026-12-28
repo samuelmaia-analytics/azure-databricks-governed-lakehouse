@@ -5,6 +5,7 @@ from datetime import datetime
 
 from src.common.paths import join_path
 from src.common.spark import to_spark_path
+from src.gold_to_serving import EmptySource
 from src.pipelines.stages import GateRejected, MixedBatches, MixedRuns
 
 TABLE = "pipeline_runs"
@@ -18,6 +19,7 @@ BY_TYPE = (
     (GateRejected, "GATE_REJECTED"),
     (MixedBatches, "MIXED_BATCHES"),
     (MixedRuns, "MIXED_RUNS"),
+    (EmptySource, "EMPTY_SOURCE"),
     (FileNotFoundError, "SOURCE_NOT_FOUND"),
     (PermissionError, "PERMISSION_DENIED"),
     (MemoryError, "OUT_OF_MEMORY"),
@@ -29,6 +31,7 @@ BY_TEXT = (
     ("Not enough memory to build and broadcast", "OUT_OF_MEMORY"),
     ("No space left on device", "DISK_FULL"),
     ("PATH_NOT_FOUND", "SOURCE_NOT_FOUND"),
+    ("DELTA_MISSING_DELTA_TABLE", "SOURCE_NOT_FOUND"),
     ("CSV header does not conform to the schema", "INVALID_SOURCE"),
     ("Malformed records are detected", "INVALID_SOURCE"),
 )

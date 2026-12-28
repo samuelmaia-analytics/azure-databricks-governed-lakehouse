@@ -27,8 +27,12 @@ DATASETS = frozenset(
         "gold_fact_order_items",
         "gold_fact_orders",
         "gold_user_behavior",
+        "gold_summary",
+        "orders_by_eval_set",
+        "product_summary",
     }
 )
+STAGES = ("bronze", "silver", "gold", "serving")
 STATUSES = frozenset({"SUCCESS", "FAILED", "RUNNING"})
 GATES = frozenset({"APPROVED", "BLOCKED", "NEEDS_REVIEW"})
 ERRORS = frozenset(
@@ -37,6 +41,7 @@ ERRORS = frozenset(
         "PublicationWriteFailure",
         "MixedBatches",
         "MixedRuns",
+        "EmptySource",
         "ValueError",
         "RuntimeError",
         "OSError",
@@ -54,6 +59,7 @@ CATEGORIES = frozenset(
         "MIXED_BATCHES",
         "MIXED_RUNS",
         "SOURCE_NOT_FOUND",
+        "EMPTY_SOURCE",
         "INVALID_SOURCE",
         "PERMISSION_DENIED",
         "OUT_OF_MEMORY",
@@ -92,7 +98,7 @@ def minimal_report(report: Mapping[str, object]) -> dict[str, object]:
     result: dict[str, object] = {"status": report["status"], "stages": {}}
     if _enum(report.get("runtime"), frozenset({"LOCAL", "DATABRICKS"})):
         result["runtime"] = report["runtime"]
-    if _enum(report.get("failed_stage"), frozenset({"spark_session", "bronze", "silver", "gold"})):
+    if _enum(report.get("failed_stage"), frozenset({"spark_session", *STAGES})):
         result["failed_stage"] = report["failed_stage"]
     elif report["status"] == "FAILED":
         raise ProviderError("Etapa com falha fora do contrato de envio; use o modo local.")
@@ -124,7 +130,7 @@ def minimal_report(report: Mapping[str, object]) -> dict[str, object]:
 
     stages = report.get("stages")
     if isinstance(stages, Mapping):
-        for name in ("bronze", "silver", "gold"):
+        for name in STAGES:
             stage = stages.get(name)
             if not isinstance(stage, Mapping):
                 continue

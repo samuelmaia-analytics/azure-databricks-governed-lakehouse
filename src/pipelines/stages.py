@@ -16,6 +16,7 @@ from src.common.lineage import (
     table_version,
 )
 from src.common.paths import join_path
+from src.common.runtime import RuntimeEnv
 from src.gold.common import require_key
 from src.gold.dim_product import build_dim_product
 from src.gold.fact_order_items import build_fact_order_items
@@ -313,3 +314,18 @@ def run_gold(spark, config, run_id=None):
     # No publication until all outputs and reconciliations above have passed.
     write_outputs("gold", outputs, publish)
     return {"status": "SUCCESS", "rows": counts}
+
+
+def run_serving(spark, config, run_id=None):
+    """Publish the aggregates of the current Gold to local files read without Spark."""
+    from src.gold_to_serving import GoldToServingIntegration  # It imports this module.
+
+    if config.runtime != RuntimeEnv.LOCAL:
+        raise ValueError("Serving publication supports only the local runtime")
+    integration = GoldToServingIntegration(config, spark=spark)
+    try:
+        rows = integration.publish_all(run_id)
+        manifest = integration.serving.get_artifact_metadata("gold_summary")
+    finally:
+        integration.close()
+    return {"status": "SUCCESS", "rows": rows, "gold_run_id": manifest["gold_run_id"]}

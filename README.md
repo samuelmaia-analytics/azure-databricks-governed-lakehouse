@@ -246,7 +246,7 @@ com Python 3.11 e Java 17; resultados históricos locais não substituem essa ex
 
 - [ ] Operação no Azure Databricks: agendamento, permissões por perfil, tabelas gerenciadas e volume real ([custo estimado](docs/databricks_execution.md#quanto-custaria-manter-agendado))
 - [ ] CI/CD completo
-- [ ] Observabilidade integrada: etapa Serving e alertas
+- [ ] Alertas de falha e de atraso, a partir do histórico
 - [ ] Dashboard com os agregados aprovados da execução real
 
 ## Stack
@@ -442,6 +442,8 @@ python -m src.pipelines.run --stage full
 # Ou uma etapa, com a camada anterior já disponível:
 python -m src.pipelines.run --stage silver
 python -m src.pipelines.run --stage gold
+# Agregados da Serving, só no ambiente local; "full" termina na Gold:
+python -m src.pipelines.run --stage serving
 ```
 
 O executor principal preserva inválidos de linha em quarentena por tentativa

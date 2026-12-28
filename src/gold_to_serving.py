@@ -17,6 +17,11 @@ from src.common.spark import get_spark_session
 from src.pipelines.stages import layer_runs, require_single_run
 from src.serving_layer import ServingLayer, ServingMetadata
 
+
+class EmptySource(ValueError):
+    """A required source table has no rows."""
+
+
 GOLD_TABLES = (
     "gold_dim_product",
     "gold_fact_order_items",
@@ -106,7 +111,7 @@ class GoldToServingIntegration:
             self.spark = get_spark_session("gold-to-serving-integration", runtime=self.config.runtime)
         return self.spark
 
-    def publish_all(self) -> dict[str, int]:
+    def publish_all(self, run_id: str | None = None) -> dict[str, int]:
         """Publish the three aggregates together and return the rows of each one."""
         spark = self._get_spark()
         paths = {name: self.config.dataset("gold", name) for name in GOLD_TABLES}
@@ -117,7 +122,7 @@ class GoldToServingIntegration:
         gold = {name: read_version(spark, path, versions[name]) for name, path in paths.items()}
         for name, frame in gold.items():
             if frame.isEmpty():
-                raise ValueError(f"Serving publication refuses empty Gold table: {name}")
+                raise EmptySource(f"Serving publication refuses empty Gold table: {name}")
 
         sources = {
             name: {"id": table_id(spark, path), "version": versions[name]}
@@ -134,6 +139,7 @@ class GoldToServingIntegration:
                 source_versions={name: versions[name] for name in tables},
                 source_hash=hashlib.sha256(origin.encode()).hexdigest(),
                 gold_run_id=runs[tables[0]],
+                run_id=run_id,
                 created_at=created_at,
                 record_count=len(rows),
             )

@@ -9,7 +9,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Protocol
 
-STAGE_ORDER = ("bronze", "silver", "gold")
+STAGE_ORDER = ("bronze", "silver", "gold", "serving")
 GATE_STATUSES = {"APPROVED", "NEEDS_REVIEW", "BLOCKED"}
 
 
@@ -186,10 +186,16 @@ GUIDANCE = {
     "DISK_FULL": "liberar espaço no disco usado pelo Spark e pelas tabelas.",
     "SOURCE_NOT_FOUND": "conferir se os arquivos e as tabelas de entrada existem no caminho "
     "configurado.",
+    "EMPTY_SOURCE": "conferir por que uma tabela de entrada ficou vazia e reexecutar a etapa "
+    "anterior; nada foi publicado.",
     "INVALID_SOURCE": "conferir o cabeçalho e o formato dos arquivos CSV de origem.",
     "PERMISSION_DENIED": "conferir a permissão de acesso aos caminhos configurados.",
     "CONNECTION_LOST": "conferir se o processo do Spark foi encerrado; os logs dele mostram o motivo.",
 }
+SERVING_MIXED_RUNS = (
+    "reexecutar a Gold inteira e depois a Serving; as tabelas Gold são de execuções diferentes "
+    "ou sem origem registrada (docs/recovery.md)."
+)
 ERROR_CATEGORIES = {"MixedBatches": "MIXED_BATCHES", "MixedRuns": "MIXED_RUNS"}
 
 
@@ -198,6 +204,8 @@ def _guidance(report: Mapping[str, object]) -> str | None:
     if not isinstance(category, str):  # Reports written before the category existed.
         error = report.get("error_type")
         category = ERROR_CATEGORIES.get(error) if isinstance(error, str) else None
+    if category == "MIXED_RUNS" and report.get("failed_stage") == "serving":
+        return SERVING_MIXED_RUNS
     return GUIDANCE.get(category) if category else None
 
 
