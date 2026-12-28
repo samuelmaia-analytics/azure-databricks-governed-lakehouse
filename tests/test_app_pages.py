@@ -1,6 +1,7 @@
 """AppTest - Testes de UI Streamlit para páginas (sem dependências Spark)."""
 
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -15,6 +16,12 @@ sys.path.insert(0, str(PROJECT_ROOT))
 def app_root():
     """Obter raiz da aplicação."""
     return PROJECT_ROOT / "app"
+
+
+def test_config_keeps_the_default_port():
+    """O Streamlit Community Cloud só encontra o app na porta padrão, 8501."""
+    config = tomllib.loads((PROJECT_ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
+    assert "port" not in config["server"]
 
 
 def test_page_01_visao_executiva_exists(app_root):

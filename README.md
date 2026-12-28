@@ -386,8 +386,8 @@ com os caminhos locais dos JARs Delta e suas dependências, separados por vírgu
 Sem essa variável, a fixture usa a resolução de dependências padrão do Delta.
 
 O GitHub Actions executa o smoke test de Chromium em um job separado. Com
-`pytest-playwright`, Chromium e o Streamlit local na porta `8504` já disponíveis,
-o mesmo teste pode ser executado com
+`pytest-playwright` e Chromium disponíveis, abra o dashboard na porta usada pelo teste, com
+`python -m streamlit run app/streamlit_app.py --server.port=8504`. Em outro terminal, o mesmo teste pode ser executado com
 `python -m pytest -q tests/playwright/test_pages_simple.py --browser chromium`.
 O teste usa a demo sintética e grava capturas em diretórios temporários.
 

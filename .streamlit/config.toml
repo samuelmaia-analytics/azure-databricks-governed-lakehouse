@@ -17,10 +17,5 @@ textColor = "#E8EDF2"
 level = "error"
 
 [server]
-port = 8504
 enableXsrfProtection = true
 headless = true
-
-[general]
-email = ""
-analyticsPloptinOpt = "out"
