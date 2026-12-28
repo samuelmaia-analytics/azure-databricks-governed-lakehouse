@@ -30,9 +30,9 @@ render_page_intro(
     ),
     tr(
         "As camadas já rodaram localmente e, com dados sintéticos, no Azure Databricks. "
-        "A operação contínua no Azure e os alertas ainda são planos.",
+        "A operação contínua no Azure ainda é um plano.",
         "The layers have run locally and, with synthetic data, on Azure Databricks. "
-        "Continuous operation on Azure and alerts are still planned.",
+        "Continuous operation on Azure is still planned.",
     ),
 )
 
@@ -82,14 +82,19 @@ render_table(
             "src/pipelines/history.py",
         ],
         [
+            tr("Verificação de falha, atraso e lentidão", "Failure, delay and slowness checks"),
+            done,
+            "src/pipelines/alerts.py",
+        ],
+        [
             tr("Operação contínua no Azure Databricks", "Continuous operation on Azure Databricks"),
             planned,
             tr("Hoje: execução manual, sem agendamento nem volume real", "Today: manual run, no schedule or real volume"),
         ],
         [
-            tr("Alertas de falha e de atraso", "Failure and delay alerts"),
+            tr("Envio automático dos alertas", "Automatic alert delivery"),
             planned,
-            tr("Hoje: o histórico registra as falhas, sem avisar", "Today: the history records failures, without alerting"),
+            tr("Hoje: um comando mostra os alertas quando executado", "Today: a command shows the alerts when run"),
         ],
     ],
 )

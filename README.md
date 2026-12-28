@@ -236,6 +236,7 @@ Timestamps técnicos de ingestão e publicação **não são datas de compra**. 
 - [x] Execução no Azure Databricks e no Databricks Free Edition com dados sintéticos
 - [x] [Lineage por tabela](docs/lineage.md), da Serving aos arquivos de origem, validado com dados sintéticos e, localmente, com o Instacart
 - [x] [Histórico das execuções](docs/run_history.md) em Delta, com duração, linhas, resultado dos Gates e categoria da falha, e uma página no dashboard
+- [x] [Alertas](docs/run_history.md#alertas) de falha, Serving atrasada, lentidão e falta de execução, por comando
 - [x] Dashboard Streamlit com dados sintéticos, separado da execução real com o Instacart
 
 A orquestração principal integra quarentena de erros de linha e relatórios de falhas parciais.
@@ -246,7 +247,7 @@ com Python 3.11 e Java 17; resultados históricos locais não substituem essa ex
 
 - [ ] Operação no Azure Databricks: agendamento, permissões por perfil, tabelas gerenciadas e volume real ([custo estimado](docs/databricks_execution.md#quanto-custaria-manter-agendado))
 - [ ] CI/CD completo
-- [ ] Alertas de falha e de atraso, a partir do histórico
+- [ ] Envio automático dos alertas, que depende de agendamento
 - [ ] Dashboard com os agregados aprovados da execução real
 
 ## Stack
