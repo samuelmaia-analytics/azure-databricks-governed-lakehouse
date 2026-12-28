@@ -70,6 +70,32 @@ runs = spark.read.format("delta").load(history_path(RuntimeConfig.from_env()))
 runs.orderBy("started_at", ascending=False).drop("details").show(truncate=False)
 ```
 
+## Alertas
+
+```powershell
+.\.venv\Scripts\python.exe -m src.pipelines.alerts
+.\.venv\Scripts\python.exe -m src.pipelines.alerts --max-hours 24
+```
+
+O comando só lê o histórico e mostra o que precisa de atenção:
+
+| Alerta | Quando aparece |
+|---|---|
+| `FALHA` | A última tentativa de uma etapa falhou. Some quando essa etapa volta a ter sucesso |
+| `SERVING ATRASADA` | Uma Gold terminou depois da última publicação da Serving |
+| `LENTIDÃO` | A última execução com sucesso levou mais que o dobro da mediana das 5 anteriores com o mesmo comando e ambiente |
+| `SEM EXECUÇÃO` | Nada terminou dentro do prazo de `--max-hours`; sem a opção, não é verificado |
+
+| Código de saída | Significado |
+|---|---|
+| 0 | Nenhum alerta |
+| 1 | Há alertas, ou o comando parou por um erro inesperado |
+| 2 | Não verificado: histórico não encontrado ou opção inválida |
+
+Com menos de 5 execuções anteriores, a lentidão não é avaliada. Ela também não considera o
+volume de dados: uma carga maior pode gerar o alerta. Se a Serving nunca foi publicada por
+`--stage serving`, o atraso não é avaliado.
+
 ## No dashboard
 
 A página **Execuções** mostra cinco execuções reais do pipeline com dados sintéticos, duas delas
@@ -87,4 +113,6 @@ O comando usa uma pasta temporária e só altera esse arquivo.
 - Uma execução encerrada à força, por exemplo ao fechar o terminal, não deixa linha.
 - A publicação da Serving só é registrada quando feita por `--stage serving`. A página
   **Execuções** ainda não mostra essa etapa.
-- Não há alertas nem limpeza automática das linhas antigas.
+- Os alertas só aparecem quando o comando é executado; nada é enviado por e-mail.
+- Uma falha ao abrir o Spark ou ao gravar o histórico não deixa linha e, por isso, não gera alerta.
+- Não há limpeza automática das linhas antigas.
