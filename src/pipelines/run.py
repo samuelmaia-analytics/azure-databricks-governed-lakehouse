@@ -12,6 +12,7 @@ from src.pipelines import stages
 from src.pipelines.history import failure_category, record_run
 
 STAGES = ("bronze", "silver", "gold")
+CHOICES = (*STAGES, "serving", "full")  # "full" ends at Gold; Serving is requested apart.
 
 
 class PipelineFailure(RuntimeError):
@@ -38,14 +39,14 @@ def _finish(report, start):
 
 
 def run_pipeline(stage="full", *, config=None, spark=None):
-    """Run one stage or all stages; never stop a caller/platform-owned session.
+    """Run one stage, or Bronze to Gold; never stop a caller/platform-owned session.
 
     Stages commit tables individually. Earlier successful writes are not rolled
     back on failure. Stage-only runs require valid inputs from the preceding layer.
     The finished run is appended to the history, even when it failed; a history
     failure appears in the report and does not change the run status.
     """
-    if stage not in (*STAGES, "full"):
+    if stage not in CHOICES:
         raise ValueError(f"Unknown stage: {stage}")
     config = config or RuntimeConfig.from_env()
     owns_session = spark is None and config.runtime == RuntimeEnv.LOCAL
@@ -108,7 +109,7 @@ def run_pipeline(stage="full", *, config=None, spark=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", choices=(*STAGES, "full"), default="full")
+    parser.add_argument("--stage", choices=CHOICES, default="full")
     args = parser.parse_args(argv)
     try:
         report = run_pipeline(args.stage)

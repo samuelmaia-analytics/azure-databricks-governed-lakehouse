@@ -13,11 +13,11 @@ def config(tmp_path):
     return RuntimeConfig.from_env({"DATA_BASE_PATH": str(tmp_path)})
 
 
-@pytest.mark.parametrize("stage", ["bronze", "silver", "gold", "full"])
+@pytest.mark.parametrize("stage", ["bronze", "silver", "gold", "serving", "full"])
 def test_dispatch_order_and_caller_session_lifetime(monkeypatch, config, stage):
     calls = []
     session = MagicMock()
-    for name in ("bronze", "silver", "gold"):
+    for name in ("bronze", "silver", "gold", "serving"):
 
         def execute(spark, received, run_id, name=name):
             assert spark is session and received is config and run_id

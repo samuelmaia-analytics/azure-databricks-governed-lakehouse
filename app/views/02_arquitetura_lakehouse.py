@@ -87,9 +87,9 @@ render_table(
             tr("Hoje: execução manual, sem agendamento nem volume real", "Today: manual run, no schedule or real volume"),
         ],
         [
-            tr("Alertas e histórico da Serving", "Alerts and Serving history"),
+            tr("Alertas de falha e de atraso", "Failure and delay alerts"),
             planned,
-            tr("Hoje: o histórico cobre da Bronze à Gold", "Today: the history covers Bronze to Gold"),
+            tr("Hoje: o histórico registra as falhas, sem avisar", "Today: the history records failures, without alerting"),
         ],
     ],
 )

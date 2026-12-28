@@ -54,7 +54,7 @@ e confere o SHA-256 dos bytes do Parquet antes de entregar os dados. Para impedi
 alterações do manifesto por consumidores, mantenha permissões de escrita restritas
 ao processo de publicação.
 
-A publicação termina com erro, e a versão anterior continua disponível, quando:
+A publicação, feita por `python -m src.pipelines.run --stage serving`, termina com erro, e a versão anterior continua disponível, quando:
 
 - falta uma tabela Gold ou uma delas está vazia;
 - as quatro tabelas Gold vêm de execuções diferentes ou sem origem registrada

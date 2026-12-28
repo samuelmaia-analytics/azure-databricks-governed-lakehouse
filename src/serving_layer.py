@@ -36,14 +36,15 @@ class ServingMetadata:
     is_valid: bool = True
     source_versions: dict[str, int] = field(default_factory=dict)  # Gold Delta versions
     gold_run_id: str | None = None  # Pipeline run that wrote those versions
+    run_id: str | None = None  # Pipeline run that published this aggregate
 
 
 class ServingLayer:
     """Analytics serving layer without Spark."""
 
-    def __init__(self, directory: Path = SERVING_DIR):
+    def __init__(self, directory: Path | None = None):
         """Initialize serving layer."""
-        self.directory = directory
+        self.directory = SERVING_DIR if directory is None else directory
         self.db = duckdb.connect(':memory:') if duckdb is not None else None
 
     def publish(self, artifacts: dict[str, tuple[ServingMetadata, list[dict]]]) -> None:

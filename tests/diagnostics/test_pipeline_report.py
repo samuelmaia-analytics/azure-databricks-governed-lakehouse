@@ -163,6 +163,9 @@ def test_mixed_origin_and_memory_failures_have_specific_guidance():
 
     assert "reexecutar a Bronze inteira" in suggestion("silver", "MixedBatches")
     assert "reexecutar a Silver inteira" in suggestion("gold", "MixedRuns")
+    assert "reexecutar a Gold inteira" in suggestion("serving", "MixedRuns")
+    empty = suggestion("serving", "EmptySource", error_category="EMPTY_SOURCE")
+    assert "ficou vazia" in empty
     memory = suggestion("silver", "Py4JJavaError", error_category="OUT_OF_MEMORY")
     assert "memória" in memory and "README" in memory
     assert "não contém a causa raiz" in suggestion("silver", "Py4JJavaError")
