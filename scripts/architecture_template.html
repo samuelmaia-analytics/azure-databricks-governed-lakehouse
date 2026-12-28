@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>{{TITLE}}</title>
+<style>
+{{THEMES}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 'Segoe UI','Source Sans 3',Arial,sans-serif}
+main{max-width:1640px;margin:auto;padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+button,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
+label{display:inline-flex;gap:8px;align-items:center;min-height:44px}
+input{width:20px;height:20px;accent-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+#stage{display:block;width:100%;min-width:1080px;height:auto}
+.node{cursor:pointer;outline:none}
+.node:focus-visible>rect:first-child,.node[aria-pressed=true]>rect:first-child{stroke:var(--accent);stroke-width:4}
+#detail,details{border:1px solid var(--border);border-radius:12px;background:var(--panel);padding:14px 18px;margin-top:14px}
+#detail h2{font-size:1.2rem;margin:0}
+#detail p{margin:.4rem 0 0;max-width:80ch}
+.muted{color:var(--muted)}
+code{overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.export{overflow:hidden}
+body.export main{padding:0;max-width:none}
+body.export main>:not(.scroll){display:none}
+body.export .scroll{border:0;border-radius:0;overflow:hidden}
+</style>
+</head>
+<body>
+<main>
+<h1 class="sr">{{TITLE}}</h1>
+<p class="sr">{{SUBTITLE}}</p>
+<div class="bar" role="group" aria-label="Controles da animação">
+<button id="play" type="button">Pausar</button>
+<button id="restart" type="button">Reiniciar</button>
+<button id="previous" type="button">Etapa anterior</button>
+<button id="next" type="button">Próxima etapa</button>
+<label>Velocidade <select id="speed"><option value="0.5">Lenta</option><option value="1" selected>Normal</option><option value="2">Rápida</option></select></label>
+<button id="theme" type="button">Tema escuro</button>
+<label><input id="reduced" type="checkbox"> Movimento reduzido</label>
+</div>
+<div class="scroll" tabindex="0" role="region" aria-label="Diagrama">{{SVG}}</div>
+<section id="detail" aria-live="polite"><h2>Detalhes</h2><p class="muted">Selecione um componente do diagrama para ver o que ele faz.</p></section>
+<details><summary>Etapas em texto</summary><ol>{{STEPS}}</ol></details>
+</main>
+<script id="data" type="application/json">{{DATA}}</script>
+<script>
+"use strict";
+const diagram = (() => {
+  const {nodes, scenes} = JSON.parse(document.getElementById("data").textContent);
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const FADE = 0.4, SPACING = 34, SPEED = 85;
+  let clock = 0;
+  for (const scene of scenes) { scene.start = clock; clock += scene.seconds; }
+  const total = clock;
+  let time = 0, playing = true, reduced = false, last = null;
+
+  const make = (parent, tag, attributes) => {
+    const element = document.createElementNS(NS, tag);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    return parent.appendChild(element);
+  };
+  const clamp = value => Math.max(0, Math.min(1, value));
+  const color = tone => `var(--${tone})`;
+
+  // Intensidade da cena no instante t. O tempo dá a volta para o ciclo não ter corte.
+  const presence = (scene, t) => Math.max(...[-total, 0, total].map(shift => {
+    const x = t + shift - scene.start;
+    return clamp((x + FADE / 2) / FADE) * clamp((scene.seconds + FADE / 2 - x) / FADE);
+  }));
+
+  const edges = {};
+  document.querySelectorAll(".lit").forEach(path => {
+    const length = path.getTotalLength();
+    const dots = Array.from({length: Math.max(2, Math.round(length / SPACING))}, () =>
+      make($("particles"), "circle", {r: 6, opacity: 0}));
+    edges[path.id.slice(2)] = {path, length, dots};
+  });
+  const pillBox = make($("pill"), "rect", {rx: 13, height: 26});
+  const pillText = make($("pill"), "text", {"font-size": 15, "font-weight": 700, "text-anchor": "middle", fill: color("on")});
+
+  // A cena mais presente define a cor de cada elemento.
+  const strongest = (kind, id, levels) => {
+    let level = 0, tone = "accent";
+    scenes.forEach((scene, index) => {
+      if (scene[kind][id] && levels[index] > level) { level = levels[index]; tone = scene[kind][id]; }
+    });
+    return [level, tone];
+  };
+
+  function render() {
+    const current = scenes.findIndex(scene => time < scene.start + scene.seconds);
+    const scene = scenes[current];
+    const levels = scenes.map((item, index) => reduced ? Number(index === current) : presence(item, time));
+    for (const id of Object.keys(nodes)) {
+      const [level, tone] = strongest("nodes", id, levels);
+      const glow = $("n-" + id).querySelector(".glow");
+      glow.setAttribute("stroke", color(tone));
+      glow.setAttribute("fill", color(tone));
+      glow.setAttribute("stroke-opacity", level);
+      glow.setAttribute("fill-opacity", level * 0.14);
+    }
+    for (const [id, edge] of Object.entries(edges)) {
+      const [level, tone] = strongest("edges", id, levels);
+      edge.path.setAttribute("stroke", color(tone));
+      edge.path.setAttribute("stroke-opacity", level * (reduced ? 1 : 0.55));
+      edge.dots.forEach((dot, index) => {
+        const place = (time * SPEED / edge.length + index / edge.dots.length) % 1;
+        const point = edge.path.getPointAtLength(place * edge.length);
+        dot.setAttribute("cx", point.x);
+        dot.setAttribute("cy", point.y);
+        dot.setAttribute("fill", color(tone));
+        dot.setAttribute("opacity", reduced ? 0 : level * clamp(Math.min(place, 1 - place) * 6));
+      });
+    }
+    let pill = null, pillLevel = 0;
+    scenes.forEach((item, index) => {
+      if (item.pill && levels[index] > pillLevel) { pill = item.pill; pillLevel = levels[index]; }
+    });
+    $("pill").setAttribute("opacity", pillLevel);
+    if (pill) {
+      const [x, y, w] = nodes[pill[0]].box;
+      const width = pill[1].length * 10 + 26;
+      pillBox.setAttribute("x", x + w - width - 10);
+      pillBox.setAttribute("y", y - 13);
+      pillBox.setAttribute("width", width);
+      pillBox.setAttribute("fill", color(pill[2]));
+      pillText.setAttribute("x", x + w - width / 2 - 10);
+      pillText.setAttribute("y", y + 5);
+      pillText.textContent = pill[1];
+    }
+    $("caption-title").textContent = `${current + 1} de ${scenes.length} · ${scene.title}`;
+    $("caption-text").textContent = scene.text;
+    const inside = time - scene.start;
+    $("caption").setAttribute("opacity", reduced ? 1 : 0.15 + 0.85 * clamp(Math.min(inside, scene.seconds - inside) / 0.25));
+    return current;
+  }
+
+  const seek = t => { time = ((t % total) + total) % total; return render(); };
+  function setPlaying(value) {
+    playing = value;
+    last = null;
+    $("play").textContent = playing ? "Pausar" : "Iniciar";
+  }
+  function setTheme(name) {
+    document.documentElement.dataset.theme = name;
+    $("theme").textContent = name === "dark" ? "Tema claro" : "Tema escuro";
+  }
+  function setReduced(value) {
+    reduced = value;
+    $("reduced").checked = value;
+    if (value) setPlaying(false);
+    render();
+  }
+  function step(direction) {
+    setPlaying(false);
+    const index = (render() + direction + scenes.length) % scenes.length;
+    seek(scenes[index].start + scenes[index].seconds / 2);
+  }
+  function select(id) {
+    document.querySelectorAll(".node").forEach(node =>
+      node.setAttribute("aria-pressed", String(node.dataset.id === id)));
+    const {title, tech, detail, code} = nodes[id];
+    const add = (tag, content, name) => {
+      const element = document.createElement(tag);
+      element.textContent = content;
+      if (name) element.className = name;
+      return element;
+    };
+    const parts = [add("h2", title)];
+    if (tech) parts.push(add("p", tech, "muted"));
+    parts.push(add("p", detail));
+    if (code) {
+      const line = add("p", "Onde está: ", "muted");
+      line.append(add("code", code));
+      parts.push(line);
+    }
+    $("detail").replaceChildren(...parts);
+  }
+
+  document.querySelectorAll(".node").forEach(node => {
+    const id = node.dataset.id;
+    node.setAttribute("tabindex", "0");
+    node.setAttribute("role", "button");
+    node.setAttribute("aria-pressed", "false");
+    node.setAttribute("aria-label", `${nodes[id].title}: ver detalhes`);
+    node.addEventListener("click", () => select(id));
+    node.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(id); }
+    });
+  });
+  $("play").addEventListener("click", () => setPlaying(!playing));
+  $("restart").addEventListener("click", () => { seek(0); setPlaying(!reduced); });
+  $("previous").addEventListener("click", () => step(-1));
+  $("next").addEventListener("click", () => step(1));
+  $("theme").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+  $("reduced").addEventListener("change", event => setReduced(event.target.checked));
+
+  setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  setReduced(matchMedia("(prefers-reduced-motion: reduce)").matches);
+  requestAnimationFrame(function frame(now) {
+    if (playing) {
+      if (last !== null) seek(time + Math.min(now - last, 100) / 1000 * Number($("speed").value));
+      last = now;
+    }
+    requestAnimationFrame(frame);
+  });
+  return {
+    seek,
+    state: () => ({time, playing, reduced, total}),
+    prepareExport(theme) { setPlaying(false); setTheme(theme); document.body.classList.add("export"); },
+  };
+})();
+</script>
+</body>
+</html>

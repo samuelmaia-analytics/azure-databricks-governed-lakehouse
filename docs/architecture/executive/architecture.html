@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Dados conferidos antes de chegar à análise</title>
+<style>
+:root[data-theme="light"]{color-scheme:light;--bg:#FFFFFF;--panel:#F5F7F9;--card:#FFFFFF;--border:#C9D2DB;--line:#7B8A99;--text:#17212C;--muted:#51606F;--accent:#0B62B0;--ok:#166534;--bad:#B3261E;--bronze:#9A5B2C;--silver:#5C6B7A;--gold:#856300;--on:#FFFFFF;}:root[data-theme="dark"]{color-scheme:dark;--bg:#0F1720;--panel:#131D28;--card:#1B2733;--border:#3A4958;--line:#7F90A1;--text:#E8EDF2;--muted:#A9B6C4;--accent:#5BA7EE;--ok:#5CC98A;--bad:#F0938A;--bronze:#D08B55;--silver:#B4C0CC;--gold:#E0B93F;--on:#0F1720;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 'Segoe UI','Source Sans 3',Arial,sans-serif}
+main{max-width:1640px;margin:auto;padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+button,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
+label{display:inline-flex;gap:8px;align-items:center;min-height:44px}
+input{width:20px;height:20px;accent-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+#stage{display:block;width:100%;min-width:1080px;height:auto}
+.node{cursor:pointer;outline:none}
+.node:focus-visible>rect:first-child,.node[aria-pressed=true]>rect:first-child{stroke:var(--accent);stroke-width:4}
+#detail,details{border:1px solid var(--border);border-radius:12px;background:var(--panel);padding:14px 18px;margin-top:14px}
+#detail h2{font-size:1.2rem;margin:0}
+#detail p{margin:.4rem 0 0;max-width:80ch}
+.muted{color:var(--muted)}
+code{overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.export{overflow:hidden}
+body.export main{padding:0;max-width:none}
+body.export main>:not(.scroll){display:none}
+body.export .scroll{border:0;border-radius:0;overflow:hidden}
+</style>
+</head>
+<body>
+<main>
+<h1 class="sr">Dados conferidos antes de chegar à análise</h1>
+<p class="sr">O projeto recebe arquivos de pedidos, confere cada um e só libera o que passou nas regras</p>
+<div class="bar" role="group" aria-label="Controles da animação">
+<button id="play" type="button">Pausar</button>
+<button id="restart" type="button">Reiniciar</button>
+<button id="previous" type="button">Etapa anterior</button>
+<button id="next" type="button">Próxima etapa</button>
+<label>Velocidade <select id="speed"><option value="0.5">Lenta</option><option value="1" selected>Normal</option><option value="2">Rápida</option></select></label>
+<button id="theme" type="button">Tema escuro</button>
+<label><input id="reduced" type="checkbox"> Movimento reduzido</label>
+</div>
+<div class="scroll" tabindex="0" role="region" aria-label="Diagrama"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" font-family="'Segoe UI', 'Source Sans 3', Arial, sans-serif" id="stage" role="group"><rect width="1600" height="900" fill="var(--bg)"/><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs><text x="35" y="48" font-size="30" font-weight="700" fill="var(--text)">Dados conferidos antes de chegar à análise</text><text x="35" y="80" font-size="19" font-weight="400" fill="var(--muted)">O projeto recebe arquivos de pedidos, confere cada um e só libera o que passou nas regras</text><rect x="35" y="396" width="579" height="170" rx="8" fill="var(--panel)" stroke="var(--border)"/><text x="53" y="434" font-size="22" font-weight="600" fill="var(--text)">O problema</text><text x="53" y="467" font-size="19" font-weight="400" fill="var(--muted)">Um arquivo pode chegar com códigos repetidos,</text><text x="53" y="494" font-size="19" font-weight="400" fill="var(--muted)">produtos inexistentes ou valores impossíveis.</text><text x="53" y="521" font-size="19" font-weight="400" fill="var(--muted)">Sem conferência, eles podem levar a decisões erradas.</text><rect x="35" y="616" width="490" height="100" rx="8" fill="var(--panel)" stroke="var(--border)"/><text x="53" y="654" font-size="22" font-weight="600" fill="var(--text)">Erros não avançam</text><text x="53" y="687" font-size="19" font-weight="400" fill="var(--muted)">O que falha nas regras não é publicado.</text><rect x="555" y="616" width="490" height="100" rx="8" fill="var(--panel)" stroke="var(--border)"/><text x="573" y="654" font-size="22" font-weight="600" fill="var(--text)">Origem conhecida</text><text x="573" y="687" font-size="19" font-weight="400" fill="var(--muted)">Cada resultado leva aos arquivos usados.</text><rect x="1075" y="616" width="490" height="100" rx="8" fill="var(--panel)" stroke="var(--border)"/><text x="1093" y="654" font-size="22" font-weight="600" fill="var(--text)">Falhas visíveis</text><text x="1093" y="687" font-size="19" font-weight="400" fill="var(--muted)">Toda execução deixa registro.</text><path d="M297 231 L352 231" fill="none" stroke="var(--line)" stroke-width="2.2" stroke-dasharray="none" marker-end="url(#arrow)"/><path class="lit" id="e-receive" d="M297 231 L352 231" fill="none" stroke="none" stroke-width="4"/><path d="M614 231 L669 231" fill="none" stroke="var(--line)" stroke-width="2.2" stroke-dasharray="none" marker-end="url(#arrow)"/><path class="lit" id="e-verify" d="M614 231 L669 231" fill="none" stroke="none" stroke-width="4"/><path d="M931 231 L986 231" fill="none" stroke="var(--line)" stroke-width="2.2" stroke-dasharray="none" marker-end="url(#arrow)"/><path class="lit" id="e-decide" d="M931 231 L986 231" fill="none" stroke="none" stroke-width="4"/><path d="M1248 231 L1303 231" fill="none" stroke="var(--line)" stroke-width="2.2" stroke-dasharray="none" marker-end="url(#arrow)"/><path class="lit" id="e-approve" d="M1248 231 L1303 231" fill="none" stroke="none" stroke-width="4"/><path d="M1434 316 L1434 396" fill="none" stroke="var(--line)" stroke-width="2.2" stroke-dasharray="none" marker-end="url(#arrow)"/><path class="lit" id="e-publish" d="M1434 316 L1434 396" fill="none" stroke="none" stroke-width="4"/><path d="M800 316 L800 396" fill="none" stroke="var(--line)" stroke-width="2.2" stroke-dasharray="none" marker-end="url(#arrow)"/><path class="lit" id="e-isolate" d="M800 316 L800 396" fill="none" stroke="none" stroke-width="4"/><path d="M1117 316 L1117 396" fill="none" stroke="var(--line)" stroke-width="2.2" stroke-dasharray="3 6" marker-end="url(#arrow)"/><path class="lit" id="e-record" d="M1117 316 L1117 396" fill="none" stroke="none" stroke-width="4"/><g class="node" id="n-source" data-id="source"><rect x="35" y="146" width="262" height="170" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/><rect x="35" y="160" width="5" height="142" rx="2" fill="var(--accent)"/><rect class="glow" x="35" y="146" width="262" height="170" rx="10" fill="none" stroke="none" stroke-width="3.5"/><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" transform="translate(51 164) scale(1.08)" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="85" y="184" font-size="23" font-weight="600" fill="var(--text)">Arquivos recebidos</text><text x="53" y="238" font-size="19" font-weight="400" fill="var(--muted)">Pedidos, itens</text><text x="53" y="262" font-size="19" font-weight="400" fill="var(--muted)">e produtos</text></g><g class="node" id="n-copy" data-id="copy"><rect x="352" y="146" width="262" height="170" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/><rect x="352" y="160" width="5" height="142" rx="2" fill="var(--accent)"/><rect class="glow" x="352" y="146" width="262" height="170" rx="10" fill="none" stroke="none" stroke-width="3.5"/><path d="M4 6c0-4 16-4 16 0v12c0 4-16 4-16 0zM4 6c0 4 16 4 16 0M4 12c0 4 16 4 16 0" transform="translate(368 164) scale(1.08)" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="402" y="184" font-size="23" font-weight="600" fill="var(--text)">Cópia organizada</text><text x="370" y="238" font-size="19" font-weight="400" fill="var(--muted)">Guarda a origem</text><text x="370" y="262" font-size="19" font-weight="400" fill="var(--muted)">de cada dado</text></g><g class="node" id="n-check" data-id="check"><rect x="669" y="146" width="262" height="170" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/><rect x="669" y="160" width="5" height="142" rx="2" fill="var(--accent)"/><rect class="glow" x="669" y="146" width="262" height="170" rx="10" fill="none" stroke="none" stroke-width="3.5"/><path d="M4 6l2 2 3-4M4 13l2 2 3-4M4 20l2 2 3-4M13 6h7M13 13h7M13 20h7" transform="translate(685 164) scale(1.08)" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="719" y="184" font-size="23" font-weight="600" fill="var(--text)">Conferência</text><text x="687" y="238" font-size="19" font-weight="400" fill="var(--muted)">Regras aplicadas</text><text x="687" y="262" font-size="19" font-weight="400" fill="var(--muted)">a todas as linhas</text></g><g class="node" id="n-decision" data-id="decision"><rect x="986" y="146" width="262" height="170" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/><rect x="986" y="160" width="5" height="142" rx="2" fill="var(--accent)"/><rect class="glow" x="986" y="146" width="262" height="170" rx="10" fill="none" stroke="none" stroke-width="3.5"/><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5" transform="translate(1002 164) scale(1.08)" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="1036" y="184" font-size="23" font-weight="600" fill="var(--text)">Decisão</text><text x="1004" y="238" font-size="19" font-weight="400" fill="var(--muted)">Publicar, revisar</text><text x="1004" y="262" font-size="19" font-weight="400" fill="var(--muted)">ou bloquear</text></g><g class="node" id="n-trusted" data-id="trusted"><rect x="1303" y="146" width="262" height="170" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/><rect x="1303" y="160" width="5" height="142" rx="2" fill="var(--accent)"/><rect class="glow" x="1303" y="146" width="262" height="170" rx="10" fill="none" stroke="none" stroke-width="3.5"/><path d="M4 6c0-4 16-4 16 0v12c0 4-16 4-16 0zM4 6c0 4 16 4 16 0M4 12c0 4 16 4 16 0" transform="translate(1319 164) scale(1.08)" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="1353" y="184" font-size="23" font-weight="600" fill="var(--text)">Dados aprovados</text><text x="1321" y="238" font-size="19" font-weight="400" fill="var(--muted)">Organizados para</text><text x="1321" y="262" font-size="19" font-weight="400" fill="var(--muted)">análise</text></g><g class="node" id="n-summary" data-id="summary"><rect x="1303" y="396" width="262" height="170" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/><rect x="1303" y="410" width="5" height="142" rx="2" fill="var(--accent)"/><rect class="glow" x="1303" y="396" width="262" height="170" rx="10" fill="none" stroke="none" stroke-width="3.5"/><path d="M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10" transform="translate(1319 414) scale(1.08)" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="1353" y="434" font-size="23" font-weight="600" fill="var(--text)">Resumos</text><text x="1321" y="488" font-size="19" font-weight="400" fill="var(--muted)">Arquivos prontos</text><text x="1321" y="512" font-size="19" font-weight="400" fill="var(--muted)">para consulta</text></g><g class="node" id="n-fix" data-id="fix"><rect x="669" y="396" width="262" height="170" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/><rect x="669" y="410" width="5" height="142" rx="2" fill="var(--bad)"/><rect class="glow" x="669" y="396" width="262" height="170" rx="10" fill="none" stroke="none" stroke-width="3.5"/><path d="M12 4l9 16H3zM12 10v5M12 17.5v.5" transform="translate(685 414) scale(1.08)" fill="none" stroke="var(--bad)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="719" y="434" font-size="23" font-weight="600" fill="var(--text)">Separados</text><text x="687" y="488" font-size="19" font-weight="400" fill="var(--muted)">Linhas com erro,</text><text x="687" y="512" font-size="19" font-weight="400" fill="var(--muted)">para investigar</text></g><g class="node" id="n-history" data-id="history"><rect x="986" y="396" width="262" height="170" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/><rect x="986" y="410" width="5" height="142" rx="2" fill="var(--accent)"/><rect class="glow" x="986" y="396" width="262" height="170" rx="10" fill="none" stroke="none" stroke-width="3.5"/><path d="M12 3a9 9 0 1 0 .01 0M12 7v5l4 2" transform="translate(1002 414) scale(1.08)" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="1036" y="434" font-size="23" font-weight="600" fill="var(--text)">Histórico</text><text x="1004" y="488" font-size="19" font-weight="400" fill="var(--muted)">Resultado de cada</text><text x="1004" y="512" font-size="19" font-weight="400" fill="var(--muted)">execução e alertas</text></g><g id="particles"></g><g id="pill"></g><rect x="19" y="774" width="1562" height="68" rx="10" fill="var(--panel)" stroke="var(--border)"/><g id="caption"><text x="40" y="802" font-size="20" font-weight="700" fill="var(--text)" id="caption-title">Como ler</text><text x="40" y="828" font-size="18" font-weight="400" fill="var(--muted)" id="caption-text">Siga as setas da esquerda para a direita. A decisão de publicação separa o que avança do que volta para correção.</text></g><path d="M35 869h44" stroke="var(--line)" stroke-width="2.2" fill="none" stroke-dasharray="none" marker-end="url(#arrow)"/><text x="89" y="874" font-size="16" font-weight="400" fill="var(--muted)">Dados</text><path d="M171.5 869h44" stroke="var(--line)" stroke-width="2.2" fill="none" stroke-dasharray="3 6" marker-end="url(#arrow)"/><text x="225.5" y="874" font-size="16" font-weight="400" fill="var(--muted)">Comando ou registro</text><circle cx="434.0" cy="869" r="7" fill="var(--ok)"/><text x="449" y="874" font-size="16" font-weight="400" fill="var(--muted)">Aprovado</text><circle cx="556.0" cy="869" r="7" fill="var(--bad)"/><text x="571" y="874" font-size="16" font-weight="400" fill="var(--muted)">Erro ou recusa</text></svg></div>
+<section id="detail" aria-live="polite"><h2>Detalhes</h2><p class="muted">Selecione um componente do diagrama para ver o que ele faz.</p></section>
+<details><summary>Etapas em texto</summary><ol><li><strong>Receber.</strong> Os arquivos chegam e são copiados, com a origem anotada.</li><li><strong>Conferir.</strong> Todas as linhas passam pelas mesmas regras.</li><li><strong>Decidir.</strong> Sem erros, os dados são aprovados.</li><li><strong>Preparar.</strong> Os dados aprovados são organizados, e os totais são conferidos.</li><li><strong>Registrar.</strong> O resultado da execução entra no histórico.</li><li><strong>Publicar resumos.</strong> Um comando próprio gera os resumos prontos para consulta.</li><li><strong>E quando há erro?.</strong> Em outra execução, a conferência encontra linhas com problema.</li><li><strong>Separar.</strong> As linhas com erro são guardadas para investigação.</li><li><strong>Bloquear.</strong> Nada novo é publicado. A última versão aprovada continua disponível.</li><li><strong>Acompanhar.</strong> A falha fica no histórico e aparece ao consultar os alertas.</li></ol></details>
+</main>
+<script id="data" type="application/json">{"nodes": {"source": {"title": "Arquivos recebidos", "tech": "", "detail": "Seis arquivos com pedidos de supermercado, itens comprados e produtos. Os originais nunca são alterados.", "code": "", "box": [35, 146, 262, 170]}, "copy": {"title": "Cópia organizada", "tech": "", "detail": "Os arquivos viram tabelas, e cada linha guarda o arquivo de onde veio.", "code": "", "box": [352, 146, 262, 170]}, "check": {"title": "Conferência", "tech": "", "detail": "O sistema procura valores impossíveis, códigos repetidos e referências a produtos que não existem.", "code": "", "box": [669, 146, 262, 170]}, "decision": {"title": "Decisão", "tech": "", "detail": "A decisão segue critérios fixos. Se um dos conjuntos não for aprovado, nenhum avança, e a versão anterior continua disponível.", "code": "", "box": [986, 146, 262, 170]}, "trusted": {"title": "Dados aprovados", "tech": "", "detail": "Produtos, pedidos e comportamento de compra, com os totais conferidos.", "code": "", "box": [1303, 146, 262, 170]}, "summary": {"title": "Resumos", "tech": "", "detail": "Totais e resumos gerados por um comando próprio. O painel público do projeto usa dados fictícios e ainda não lê estes resumos.", "code": "", "box": [1303, 396, 262, 170]}, "fix": {"title": "Separados", "tech": "", "detail": "As linhas com erro ficam guardadas à parte, para que a causa seja corrigida.", "code": "", "box": [669, 396, 262, 170]}, "history": {"title": "Histórico", "tech": "", "detail": "Cada execução fica registrada. Um comando consulta o histórico e aponta falhas e atrasos; ainda não há envio automático de avisos.", "code": "", "box": [986, 396, 262, 170]}}, "scenes": [{"title": "Receber", "seconds": 3, "nodes": {"source": "accent", "copy": "accent"}, "edges": {"receive": "accent"}, "text": "Os arquivos chegam e são copiados, com a origem anotada."}, {"title": "Conferir", "seconds": 3, "nodes": {"copy": "accent", "check": "accent"}, "edges": {"verify": "accent"}, "text": "Todas as linhas passam pelas mesmas regras."}, {"title": "Decidir", "seconds": 3, "nodes": {"decision": "ok"}, "edges": {"decide": "ok"}, "pill": ["decision", "Aprovado", "ok"], "text": "Sem erros, os dados são aprovados."}, {"title": "Preparar", "seconds": 3, "nodes": {"trusted": "ok"}, "edges": {"approve": "ok"}, "pill": ["decision", "Aprovado", "ok"], "text": "Os dados aprovados são organizados, e os totais são conferidos."}, {"title": "Registrar", "seconds": 3, "nodes": {"history": "accent"}, "edges": {"record": "accent"}, "text": "O resultado da execução entra no histórico."}, {"title": "Publicar resumos", "seconds": 3, "nodes": {"trusted": "accent", "summary": "accent"}, "edges": {"publish": "accent"}, "text": "Um comando próprio gera os resumos prontos para consulta."}, {"title": "E quando há erro?", "seconds": 3.2, "nodes": {"source": "accent", "copy": "accent", "check": "bad"}, "edges": {"receive": "accent", "verify": "accent"}, "text": "Em outra execução, a conferência encontra linhas com problema."}, {"title": "Separar", "seconds": 3, "nodes": {"check": "bad", "fix": "bad"}, "edges": {"isolate": "bad"}, "text": "As linhas com erro são guardadas para investigação."}, {"title": "Bloquear", "seconds": 3.2, "nodes": {"decision": "bad"}, "edges": {"decide": "bad"}, "pill": ["decision", "Bloqueado", "bad"], "text": "Nada novo é publicado. A última versão aprovada continua disponível."}, {"title": "Acompanhar", "seconds": 3.2, "nodes": {"history": "bad"}, "edges": {"record": "bad"}, "text": "A falha fica no histórico e aparece ao consultar os alertas."}]}</script>
+<script>
+"use strict";
+const diagram = (() => {
+  const {nodes, scenes} = JSON.parse(document.getElementById("data").textContent);
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const FADE = 0.4, SPACING = 34, SPEED = 85;
+  let clock = 0;
+  for (const scene of scenes) { scene.start = clock; clock += scene.seconds; }
+  const total = clock;
+  let time = 0, playing = true, reduced = false, last = null;
+
+  const make = (parent, tag, attributes) => {
+    const element = document.createElementNS(NS, tag);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    return parent.appendChild(element);
+  };
+  const clamp = value => Math.max(0, Math.min(1, value));
+  const color = tone => `var(--${tone})`;
+
+  // Intensidade da cena no instante t. O tempo dá a volta para o ciclo não ter corte.
+  const presence = (scene, t) => Math.max(...[-total, 0, total].map(shift => {
+    const x = t + shift - scene.start;
+    return clamp((x + FADE / 2) / FADE) * clamp((scene.seconds + FADE / 2 - x) / FADE);
+  }));
+
+  const edges = {};
+  document.querySelectorAll(".lit").forEach(path => {
+    const length = path.getTotalLength();
+    const dots = Array.from({length: Math.max(2, Math.round(length / SPACING))}, () =>
+      make($("particles"), "circle", {r: 6, opacity: 0}));
+    edges[path.id.slice(2)] = {path, length, dots};
+  });
+  const pillBox = make($("pill"), "rect", {rx: 13, height: 26});
+  const pillText = make($("pill"), "text", {"font-size": 15, "font-weight": 700, "text-anchor": "middle", fill: color("on")});
+
+  // A cena mais presente define a cor de cada elemento.
+  const strongest = (kind, id, levels) => {
+    let level = 0, tone = "accent";
+    scenes.forEach((scene, index) => {
+      if (scene[kind][id] && levels[index] > level) { level = levels[index]; tone = scene[kind][id]; }
+    });
+    return [level, tone];
+  };
+
+  function render() {
+    const current = scenes.findIndex(scene => time < scene.start + scene.seconds);
+    const scene = scenes[current];
+    const levels = scenes.map((item, index) => reduced ? Number(index === current) : presence(item, time));
+    for (const id of Object.keys(nodes)) {
+      const [level, tone] = strongest("nodes", id, levels);
+      const glow = $("n-" + id).querySelector(".glow");
+      glow.setAttribute("stroke", color(tone));
+      glow.setAttribute("fill", color(tone));
+      glow.setAttribute("stroke-opacity", level);
+      glow.setAttribute("fill-opacity", level * 0.14);
+    }
+    for (const [id, edge] of Object.entries(edges)) {
+      const [level, tone] = strongest("edges", id, levels);
+      edge.path.setAttribute("stroke", color(tone));
+      edge.path.setAttribute("stroke-opacity", level * (reduced ? 1 : 0.55));
+      edge.dots.forEach((dot, index) => {
+        const place = (time * SPEED / edge.length + index / edge.dots.length) % 1;
+        const point = edge.path.getPointAtLength(place * edge.length);
+        dot.setAttribute("cx", point.x);
+        dot.setAttribute("cy", point.y);
+        dot.setAttribute("fill", color(tone));
+        dot.setAttribute("opacity", reduced ? 0 : level * clamp(Math.min(place, 1 - place) * 6));
+      });
+    }
+    let pill = null, pillLevel = 0;
+    scenes.forEach((item, index) => {
+      if (item.pill && levels[index] > pillLevel) { pill = item.pill; pillLevel = levels[index]; }
+    });
+    $("pill").setAttribute("opacity", pillLevel);
+    if (pill) {
+      const [x, y, w] = nodes[pill[0]].box;
+      const width = pill[1].length * 10 + 26;
+      pillBox.setAttribute("x", x + w - width - 10);
+      pillBox.setAttribute("y", y - 13);
+      pillBox.setAttribute("width", width);
+      pillBox.setAttribute("fill", color(pill[2]));
+      pillText.setAttribute("x", x + w - width / 2 - 10);
+      pillText.setAttribute("y", y + 5);
+      pillText.textContent = pill[1];
+    }
+    $("caption-title").textContent = `${current + 1} de ${scenes.length} · ${scene.title}`;
+    $("caption-text").textContent = scene.text;
+    const inside = time - scene.start;
+    $("caption").setAttribute("opacity", reduced ? 1 : 0.15 + 0.85 * clamp(Math.min(inside, scene.seconds - inside) / 0.25));
+    return current;
+  }
+
+  const seek = t => { time = ((t % total) + total) % total; return render(); };
+  function setPlaying(value) {
+    playing = value;
+    last = null;
+    $("play").textContent = playing ? "Pausar" : "Iniciar";
+  }
+  function setTheme(name) {
+    document.documentElement.dataset.theme = name;
+    $("theme").textContent = name === "dark" ? "Tema claro" : "Tema escuro";
+  }
+  function setReduced(value) {
+    reduced = value;
+    $("reduced").checked = value;
+    if (value) setPlaying(false);
+    render();
+  }
+  function step(direction) {
+    setPlaying(false);
+    const index = (render() + direction + scenes.length) % scenes.length;
+    seek(scenes[index].start + scenes[index].seconds / 2);
+  }
+  function select(id) {
+    document.querySelectorAll(".node").forEach(node =>
+      node.setAttribute("aria-pressed", String(node.dataset.id === id)));
+    const {title, tech, detail, code} = nodes[id];
+    const add = (tag, content, name) => {
+      const element = document.createElement(tag);
+      element.textContent = content;
+      if (name) element.className = name;
+      return element;
+    };
+    const parts = [add("h2", title)];
+    if (tech) parts.push(add("p", tech, "muted"));
+    parts.push(add("p", detail));
+    if (code) {
+      const line = add("p", "Onde está: ", "muted");
+      line.append(add("code", code));
+      parts.push(line);
+    }
+    $("detail").replaceChildren(...parts);
+  }
+
+  document.querySelectorAll(".node").forEach(node => {
+    const id = node.dataset.id;
+    node.setAttribute("tabindex", "0");
+    node.setAttribute("role", "button");
+    node.setAttribute("aria-pressed", "false");
+    node.setAttribute("aria-label", `${nodes[id].title}: ver detalhes`);
+    node.addEventListener("click", () => select(id));
+    node.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(id); }
+    });
+  });
+  $("play").addEventListener("click", () => setPlaying(!playing));
+  $("restart").addEventListener("click", () => { seek(0); setPlaying(!reduced); });
+  $("previous").addEventListener("click", () => step(-1));
+  $("next").addEventListener("click", () => step(1));
+  $("theme").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+  $("reduced").addEventListener("change", event => setReduced(event.target.checked));
+
+  setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  setReduced(matchMedia("(prefers-reduced-motion: reduce)").matches);
+  requestAnimationFrame(function frame(now) {
+    if (playing) {
+      if (last !== null) seek(time + Math.min(now - last, 100) / 1000 * Number($("speed").value));
+      last = now;
+    }
+    requestAnimationFrame(frame);
+  });
+  return {
+    seek,
+    state: () => ({time, playing, reduced, total}),
+    prepareExport(theme) { setPlaying(false); setTheme(theme); document.body.classList.add("export"); },
+  };
+})();
+</script>
+</body>
+</html>
