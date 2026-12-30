@@ -11,6 +11,10 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from app.design_system import get_colors
+from src.bronze.ingest import DATASETS
+from src.gold_to_serving import GOLD_TABLES
+from src.quality.checks import REFERENTIAL_CHECKS, UNIQUENESS_CHECKS
+from src.quality.rules import get_rules
 from app.services.demo_quality import demo_datasets
 from src.demo_data import generate_demo_aggregates
 
@@ -90,6 +94,19 @@ def test_reorder_rate_matches_between_pages(lang, expected):
     executive = _displayed_reorder_rate(_run_page("01_visao_executiva.py", lang))
     gate = _displayed_reorder_rate(_run_page("06_publication_gate.py", lang))
     assert gate == executive == expected
+
+
+def test_home_highlights_match_the_code():
+    """Os números em destaque no Início acompanham as regras, os checks e as tabelas do código."""
+    rules = sum(len(get_rules(name)) for name in DATASETS)
+    checks = len(REFERENTIAL_CHECKS) + len(UNIQUENESS_CHECKS)
+    page = _run_page(str(SCRIPTS[0]))
+    shown = {item.label: item.value for item in page.metric}
+    assert shown["Conjuntos aprovados"] == f"{len(DATASETS)} de {len(DATASETS)}"
+    assert shown["Verificações"] == str(rules + checks)
+    assert shown["Tabelas Gold"] == str(len(GOLD_TABLES))
+    notes = [item.value for item in page.caption]
+    assert f"{rules} regras de linha e {checks} checks de conjunto." in notes
 
 
 def test_executive_charts_show_computed_values():
@@ -202,7 +219,7 @@ def test_catalog_search_filter_and_empty_state():
 
 @pytest.mark.parametrize("theme", ["dark", "light"])
 def test_charts_use_theme_colors(theme):
-    """Fundo, texto e barras seguem o tema escolhido, e não o tema do sistema."""
+    """Texto e barras seguem o tema escolhido; o fundo transparente mostra a cor do painel."""
     page = AppTest.from_file(str(PAGES_DIR / "01_visao_executiva.py"), default_timeout=60)
     page.session_state["theme"] = theme
     page.run()
@@ -211,7 +228,7 @@ def test_charts_use_theme_colors(theme):
     assert len(charts) == 2
     for chart in charts:
         figure = json.loads(chart.proto.spec)
-        assert figure["layout"]["paper_bgcolor"] == figure["layout"]["plot_bgcolor"] == colors["bg"]
+        assert figure["layout"]["paper_bgcolor"] == figure["layout"]["plot_bgcolor"] == "rgba(0,0,0,0)"
         assert figure["layout"]["font"]["color"] == colors["text"]
         assert figure["data"][0]["marker"]["color"] == colors["accent"]
 
