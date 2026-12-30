@@ -2,7 +2,14 @@
 
 import streamlit as st
 
-from app.design_system import render_flow, render_page_intro, render_source, status_text, tr
+from app.design_system import (
+    panel_status,
+    render_flow,
+    render_metrics,
+    render_page_intro,
+    render_source,
+    tr,
+)
 from app.services.azure_cost import network_month, total_month
 
 
@@ -21,6 +28,32 @@ def render_home(pages: dict) -> None:
             "The full pipeline has run locally on 3,421,083 Instacart orders. "
             "On Azure Databricks, it ran on synthetic data and every check passed.",
         ),
+    )
+
+    # Os quatro números vêm da execução local registrada no README e do código.
+    render_metrics(
+        [
+            (
+                tr("Pedidos processados", "Orders processed"),
+                tr("3.421.083", "3,421,083"),
+                tr("Instacart, na execução local.", "Instacart, in the local run."),
+            ),
+            (
+                tr("Conjuntos aprovados", "Datasets approved"),
+                tr("6 de 6", "6 of 6"),
+                tr("Decisão do Gate, na mesma execução.", "Gate decision, in the same run."),
+            ),
+            (
+                tr("Verificações", "Checks"),
+                "49",
+                tr("35 regras de linha e 14 checks de conjunto.", "35 row rules and 14 dataset checks."),
+            ),
+            (
+                tr("Tabelas Gold", "Gold tables"),
+                "4",
+                tr("Publicadas, com chaves únicas.", "Published, with unique keys."),
+            ),
+        ]
     )
 
     st.header(tr("Como o dado chega ao consumo", "How data reaches consumers"), anchor=False)
@@ -64,28 +97,22 @@ def render_home(pages: dict) -> None:
         )
     )
 
-    proven, missing = st.columns(2, gap="large")
+    proven, missing = st.columns([2, 3])
     with proven:
         st.header(tr("O que está comprovado", "What is proven"), anchor=False)
         st.markdown(
-            status_text("ok", tr("Execução local com o Instacart", "Local run on Instacart data"))
+            panel_status("ok", tr("Execução local com o Instacart", "Local run on Instacart data"))
             + tr(
                 """
 
-- 6 de 6 conjuntos de dados aprovados pelo Gate
 - Nenhum registro perdido entre Bronze e Silver
-- 4 tabelas Gold publicadas, com chaves únicas
-- 35 regras de linha e 14 checks de conjunto implementados
 - Mesmo pipeline no Azure Databricks, com dados sintéticos
 - Origem da Gold rastreada até os arquivos
 - Histórico de cada execução, testado com dados sintéticos
 """,
                 """
 
-- 6 of 6 datasets approved by the Gate
 - No records lost between Bronze and Silver
-- 4 Gold tables published with unique keys
-- 35 row rules and 14 dataset checks implemented
 - Same pipeline on Azure Databricks, with synthetic data
 - Gold origin traced back to the files
 - History of every run, tested with synthetic data
@@ -96,7 +123,7 @@ def render_home(pages: dict) -> None:
     with missing:
         st.header(tr("O que ainda falta", "What is still missing"), anchor=False)
         st.markdown(
-            status_text("warn", tr("Pendente", "Pending"))
+            panel_status("warn", tr("Pendente", "Pending"))
             + tr(
                 f"""
 
@@ -123,7 +150,7 @@ def render_home(pages: dict) -> None:
         )
 
     st.header(tr("Por onde continuar", "Where to go next"), anchor=False)
-    for name, question in (
+    links = (
         ("04_qualidade_dados", tr("Os dados são confiáveis?", "Can the data be trusted?")),
         (
             "06_publication_gate",
@@ -132,8 +159,9 @@ def render_home(pages: dict) -> None:
         ("07_execucoes", tr("O que aconteceu em cada execução?", "What happened in each run?")),
         ("02_arquitetura_lakehouse", tr("Como a solução foi construída?", "How was it built?")),
         ("01_visao_executiva", tr("O que os dados mostram?", "What does the data show?")),
-    ):
-        st.page_link(pages[name], label=f"{question} → {pages[name].title}")
+    )
+    for column, (name, question) in zip(st.columns(len(links)), links, strict=True):
+        column.page_link(pages[name], label=f"**{pages[name].title}** {question}")
 
     render_source(
         tr(

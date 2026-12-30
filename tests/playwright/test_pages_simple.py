@@ -102,6 +102,14 @@ def choose(page, label, option):
     page.get_by_role("option", name=option).click()
 
 
+def wait_for_light_theme(page):
+    """O título aparece antes da cor: espera o tema claro e falha se ele não vier em 5 s."""
+    page.wait_for_function(
+        "getComputedStyle(document.querySelector('.stApp')).backgroundColor == 'rgb(255, 255, 255)'",
+        timeout=5000,
+    )
+
+
 def background(page):
     return page.get_by_test_id("stApp").evaluate("node => getComputedStyle(node).backgroundColor")
 
@@ -174,9 +182,7 @@ class TestNavigation:
         page.goto(STREAMLIT_URL)
         page.get_by_role("heading", name="Por onde continuar").wait_for()
         choose(page, "Tema", "Claro")
-        page.wait_for_function(
-            "getComputedStyle(document.querySelector('.stApp')).backgroundColor == 'rgb(255, 255, 255)'"
-        )
+        wait_for_light_theme(page)
         choose(page, "Idioma", "English")
         menu = page.get_by_test_id("stSidebarNav")
         menu.get_by_role("link", name="Home").wait_for()
@@ -225,7 +231,7 @@ class TestNavigation:
         page.reload()
         overview = page.get_by_role("heading", name="Executive Overview", level=1)
         overview.wait_for()
-        assert background(page) == "rgb(255, 255, 255)"
+        wait_for_light_theme(page)
 
         page.get_by_test_id("stSidebarNav").get_by_role("link", name="About").click()
         page.wait_for_url("**/sobre?lang=en&theme=light")
@@ -233,7 +239,7 @@ class TestNavigation:
         page.go_back()
         overview.wait_for()
         page.wait_for_url("**/visao_executiva?lang=en&theme=light")
-        assert background(page) == "rgb(255, 255, 255)"
+        wait_for_light_theme(page)
 
     def test_unknown_preference_in_address_is_ignored(self, page):
         page.goto(f"{STREAMLIT_URL}/visao_executiva?lang=fr&theme=neon")

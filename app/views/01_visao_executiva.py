@@ -11,6 +11,7 @@ import streamlit as st
 
 from app.design_system import (
     get_labels,
+    render_answer,
     render_bar_chart,
     render_metrics,
     render_page_intro,
@@ -92,12 +93,20 @@ render_metrics(
     ]
 )
 
-sizes, concentration = st.columns(2, gap="large")
+sizes, concentration = st.columns(2)
 
 with sizes:
     st.header(tr("Quantos itens cada pedido tem?", "How many items does each order have?"), anchor=False)
     ranges = [(start, start + BAND - 1) for start in range(1, max(basket_sizes) + 1, BAND)]
     counts = [sum(low <= size <= high for size in basket_sizes) for low, high in ranges]
+    render_answer(
+        tr(
+            f"Metade dos pedidos tem até {number(statistics.median(basket_sizes))} itens. "
+            f"O menor tem {min(basket_sizes)} e o maior, {max(basket_sizes)}.",
+            f"Half of the orders have up to {number(statistics.median(basket_sizes))} items. "
+            f"The smallest has {min(basket_sizes)} and the largest, {max(basket_sizes)}.",
+        )
+    )
     render_bar_chart(
         [f"{low}–{high}" for low, high in ranges],
         counts,
@@ -105,14 +114,6 @@ with sizes:
         y_title=tr("Pedidos", "Orders"),
         texts=[number(count) for count in counts],
         key="chart_basket_sizes",
-    )
-    st.caption(
-        tr(
-            f"Vai de {min(basket_sizes)} a {max(basket_sizes)} itens. Metade dos pedidos tem até "
-            f"{number(statistics.median(basket_sizes))}.",
-            f"Ranges from {min(basket_sizes)} to {max(basket_sizes)} items. Half of the orders have up to "
-            f"{number(statistics.median(basket_sizes))}.",
-        )
     )
 
 with concentration:
@@ -123,6 +124,17 @@ with concentration:
     ranked = sorted(products, key=lambda item: item["total_orders"], reverse=True)
     top = ranked[:TOP_PRODUCTS]
     share = sum(item["total_orders"] for item in top) / total_items * 100
+    average = total_items / len(products)
+    render_answer(
+        tr(
+            f"Pouco. Os {TOP_PRODUCTS} mais comprados somam {number(share, 1)}% dos itens; com "
+            f"{len(products)} produtos em proporções iguais, somariam "
+            f"{number(TOP_PRODUCTS / len(products) * 100, 1)}%.",
+            f"Slightly. The top {TOP_PRODUCTS} account for {number(share, 1)}% of items; with "
+            f"{len(products)} products in equal shares, they would account for "
+            f"{number(TOP_PRODUCTS / len(products) * 100, 1)}%.",
+        )
+    )
     render_bar_chart(
         [item["product_name"] for item in top],
         [item["total_orders"] for item in top],
@@ -131,16 +143,10 @@ with concentration:
         texts=[number(item["total_orders"]) for item in top],
         key="chart_top_products",
         horizontal=True,
-    )
-    st.caption(
-        tr(
-            f"Os {TOP_PRODUCTS} mais comprados somam {number(share, 1)}% dos itens. Com "
-            f"{len(products)} produtos em proporções iguais, somariam "
-            f"{number(TOP_PRODUCTS / len(products) * 100, 1)}%.",
-            f"The top {TOP_PRODUCTS} account for {number(share, 1)}% of items. With "
-            f"{len(products)} products in equal shares, they would account for "
-            f"{number(TOP_PRODUCTS / len(products) * 100, 1)}%.",
-        )
+        reference=(
+            average,
+            tr(f"Média por produto: {number(average, 1)}", f"Average per product: {number(average, 1)}"),
+        ),
     )
 
 with st.expander(tr("Ver outros totais", "See other totals")):

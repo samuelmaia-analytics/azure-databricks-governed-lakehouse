@@ -120,7 +120,9 @@ _BASE_CSS = """
 /* O tema nativo é fixo em config.toml; estas regras seguem a escolha Claro/Escuro. */
 .stApp, [data-testid="stHeader"] {{ background: var(--bg); color: var(--text); }}
 [data-testid="stDecoration"] {{ display: none; }}
-.block-container {{ max-width: 1120px; padding: 3rem 1.5rem 3rem; }}
+/* 1200 px úteis, a mesma largura do diagrama de arquitetura. */
+.block-container {{ max-width: 1248px; padding: 4rem 1.5rem 3rem; }}
+.stApp [data-testid="stMarkdownContainer"] > p, .stApp [data-testid="stMarkdownContainer"] li {{ max-width: 90ch; }}
 .stApp h1, .stApp h2, .stApp h3, .stApp [data-testid="stMarkdownContainer"],
 .stApp [data-testid="stWidgetLabel"], .stApp [data-testid="stMetricValue"],
 .stApp [data-testid="stExpander"] summary, .stApp table {{ color: var(--text); }}
@@ -128,14 +130,27 @@ _BASE_CSS = """
 .stApp h2 {{ font-size: 1.35rem; padding: 1.5rem 0 .5rem; }}
 .stApp h3 {{ font-size: 1.1rem; padding: 1rem 0 .5rem; }}
 .stApp [data-testid="stCaptionContainer"], .stApp [data-testid="stCaptionContainer"] *,
-.stApp [data-testid="stMetricLabel"] * {{ color: var(--text-muted); }}
+.stApp [data-testid="stMetricLabel"] * {{ color: var(--text-muted); opacity: 1; }}
+.stApp [data-testid="stCaptionContainer"] {{ opacity: 1; }}
 .stApp [data-testid="stExpander"] details {{ border-color: var(--border); }}
 .stApp [data-testid="stExpander"] summary:hover {{ color: var(--accent); }}
 .stApp th, .stApp td {{ border-color: var(--border) !important; color: var(--text) !important; }}
 .stApp button svg, [data-testid="stSidebarCollapsedControl"] svg {{ color: var(--text); fill: var(--text); }}
 
+/* Painéis: a coluna inteira vira o cartão, e por isso os vizinhos têm a mesma altura. */
+[data-testid="stColumn"]:has([data-testid="stMetric"]), [data-testid="stColumn"]:has(.app-panel) {{
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.15rem;
+}}
+[data-testid="stColumn"]:has(.app-panel) h2 {{ padding-top: 0; }}
+[data-testid="stColumn"]:has(.app-panel.ok) li::marker {{ content: "✓  "; color: var(--success-text); }}
+[data-testid="stColumn"]:has(.app-panel.warn) li::marker {{ content: "○  "; color: var(--warning-text); }}
+.stApp [data-testid="stMetricValue"] {{ font-size: 2rem; font-weight: 650; font-variant-numeric: tabular-nums; }}
+
 /* Indicadores: rótulo e valor nunca são cortados */
-[data-testid="stMetricLabel"] *, [data-testid="stMetricValue"] * {{ white-space: normal; overflow: visible; }}
+[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] *, [data-testid="stMetricValue"], [data-testid="stMetricValue"] * {{
+  max-width: 100%; white-space: normal; overflow: visible; text-overflow: clip;
+}}
+@media (max-width: 600px) {{ .stApp [data-testid="stMetricValue"] {{ font-size: 1.45rem; }} }}
 @media (max-width: 1000px) {{
   [data-testid="stColumn"] {{ min-width: 100%; }}
   [data-testid="stColumn"]:has([data-testid="stMetric"]) {{ min-width: calc(50% - 1rem); }}
@@ -158,9 +173,15 @@ div[data-baseweb="select"] svg {{ fill: var(--text); }}
 
 /* Links e foco */
 .stApp [data-testid="stMarkdownContainer"] a {{ color: var(--accent); text-decoration: underline; }}
-[data-testid="stPageLink-NavLink"] {{ padding-left: 0; }}
+[data-testid="stColumn"]:has([data-testid="stPageLink"]) :is([data-testid="stVerticalBlock"], [data-testid="stElementContainer"], .element-container, [data-testid="stPageLink"], [data-testid="stPageLink"] > div) {{ width: 100% !important; }}
+[data-testid="stPageLink-NavLink"] {{
+  box-sizing: border-box; width: 100%; min-height: 6.5rem; align-items: flex-start; padding: .9rem 1rem;
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+}}
+[data-testid="stPageLink-NavLink"]:hover {{ background: var(--surface); border-color: var(--accent); }}
 [data-testid="stPageLink-NavLink"] * {{ white-space: normal; overflow: visible; }}
-[data-testid="stPageLink-NavLink"] p {{ color: var(--accent); font-weight: 600; text-decoration: underline; }}
+[data-testid="stPageLink-NavLink"] p {{ color: var(--text-muted); line-height: 1.45; }}
+[data-testid="stPageLink-NavLink"] strong {{ display: block; color: var(--accent); font-size: 1.05rem; }}
 .stApp :focus-visible {{ outline: 2px solid var(--accent); outline-offset: -2px; }}
 div[data-baseweb="select"]:focus-within {{ outline: 2px solid var(--accent); border-radius: 8px; }}
 
@@ -185,18 +206,24 @@ div[data-baseweb="select"]:focus-within {{ outline: 2px solid var(--accent); bor
 
 /* Componentes próprios */
 .app-notice {{ font-size: .85rem; color: var(--text-muted); margin: 0; }}
+.app-badge {{ display: inline-block; margin-bottom: .5rem; padding: .15rem .7rem; border: 1px solid var(--border); border-radius: 999px; background: var(--card); }}
+.app-answer {{ margin: 0; font-size: 1.05rem; line-height: 1.5; }}
 .app-lead {{ border-left: 3px solid var(--accent); padding: .1rem 0 .1rem 1rem; margin: .75rem 0 1rem; font-size: 1.1rem; line-height: 1.5; }}
-.app-status {{ font-weight: 600; }}
-.app-status.ok {{ color: var(--success-text); }}
-.app-status.warn {{ color: var(--warning-text); }}
-.app-status.error {{ color: var(--danger-text); }}
-.stApp ol.app-flow {{ display: flex; gap: 2rem; list-style: none; margin: .5rem 0 1rem; padding: 0; }}
-.stApp ol.app-flow li {{ position: relative; flex: 1; margin: 0; padding: .9rem 1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--card); font-size: .95rem; }}
-.stApp ol.app-flow li.key {{ border: 2px solid var(--accent); }}
+.stApp .app-status {{ font-weight: 600; }}
+.stApp .app-status.ok {{ color: var(--success-text); }}
+.stApp .app-status.warn {{ color: var(--warning-text); }}
+.stApp .app-status.error {{ color: var(--danger-text); }}
+.stApp ol.app-flow {{ display: flex; gap: 2rem; list-style: none; counter-reset: step; margin: .5rem 0 1rem; padding: 0; }}
+.stApp ol.app-flow li {{ position: relative; flex: 1; max-width: none; margin: 0; padding: .9rem 1rem; border: 1px solid var(--border); border-radius: 10px; background: var(--card); font-size: .95rem; counter-increment: step; }}
+.stApp ol.app-flow li::before {{ content: counter(step); display: inline-block; width: 1.6rem; height: 1.6rem; margin-bottom: .5rem; border-radius: 50%; background: var(--surface); color: var(--text); font-size: .85rem; font-weight: 600; line-height: 1.6rem; text-align: center; }}
+.stApp ol.app-flow li.key {{ border-color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }}
+.stApp ol.app-flow li.key::before {{ background: var(--accent); color: var(--bg); }}
 .stApp ol.app-flow li strong {{ display: block; margin-bottom: .25rem; font-size: 1rem; }}
 .stApp ol.app-flow li:not(:last-child)::after {{ content: "→"; position: absolute; right: -1.6rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); }}
 @media (max-width: 1000px) {{
-  .stApp ol.app-flow {{ flex-direction: column; }}
+  .stApp ol.app-flow {{ flex-direction: column; width: 100%; }}
+  .stApp ol.app-flow li {{ box-sizing: border-box; width: 100%; }}
+  [data-testid="stPageLink-NavLink"] {{ min-height: 0; }}
   .stApp ol.app-flow li:not(:last-child)::after {{ content: "↓"; right: auto; left: 1rem; top: auto; bottom: -1.75rem; transform: none; }}
 }}
 </style>
@@ -278,7 +305,7 @@ def render_preferences() -> None:
 def render_synthetic_notice() -> None:
     """Única indicação permanente da origem dos dados, igual em todas as páginas."""
     st.markdown(
-        f'<p class="app-notice">{_h(tr("Demonstração com dados sintéticos", "Demo with synthetic data"))}</p>',
+        f'<p class="app-notice app-badge">{_h(tr("Demonstração com dados sintéticos", "Demo with synthetic data"))}</p>',
         unsafe_allow_html=True,
     )
 
@@ -293,6 +320,16 @@ def render_page_intro(title: str, purpose: str, conclusion: str) -> None:
 def status_text(kind: Literal["ok", "warn", "error"], text: str) -> str:
     """Status sempre escrito; a cor apenas reforça."""
     return f'<span class="app-status {kind}">{_h(text)}</span>'
+
+
+def panel_status(kind: Literal["ok", "warn"], text: str) -> str:
+    """Status que abre um painel: a coluna onde ele está ganha fundo e borda."""
+    return f'<span class="app-panel {kind}">{status_text(kind, text)}</span>'
+
+
+def render_answer(text: str) -> None:
+    """Resposta à pergunta do título, antes do gráfico; a coluna vira um painel."""
+    st.markdown(f'<p class="app-answer app-panel">{_h(text)}</p>', unsafe_allow_html=True)
 
 
 def render_flow(steps: list[tuple[str, str, bool]]) -> None:
@@ -349,9 +386,13 @@ def render_source(text: str) -> None:
 
 def render_bar_chart(
     labels: list[str], values: list[float], *, x_title: str, y_title: str, texts: list[str],
-    key: str, horizontal: bool = False, height: int = 320,
+    key: str, horizontal: bool = False, height: int = 320, reference: tuple[float, str] | None = None,
 ) -> None:
-    """Modelo único dos gráficos: uma série, uma cor e valores escritos nas barras."""
+    """Modelo único dos gráficos: uma série, uma cor e valores escritos nas barras.
+
+    Como cada barra traz o valor, o eixo numérico não repete a escala. ``reference`` marca um
+    valor de comparação com linha tracejada e texto.
+    """
     colors = get_colors(st.session_state.get("theme", "dark"))
     x, y = (values, labels) if horizontal else (labels, values)
     fig = go.Figure(
@@ -361,17 +402,27 @@ def render_bar_chart(
             hovertemplate="%{y}: %{x}<extra></extra>" if horizontal else "%{x}: %{y}<extra></extra>",
         )
     )
-    value_axis = dict(gridcolor=colors["border"], zeroline=False, rangemode="tozero")
+    value_axis = dict(showgrid=False, showticklabels=False, zeroline=False, rangemode="tozero")
     name_axis = dict(type="category", showgrid=False)
     fig.update_layout(
         height=height, bargap=0.25, separators=tr(",.", ".,"), margin=dict(l=8, r=32, t=24, b=8), showlegend=False,
-        paper_bgcolor=colors["bg"], plot_bgcolor=colors["bg"],
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font=dict(color=colors["text"], size=13),
         xaxis={**(value_axis if horizontal else name_axis), "title": x_title, "automargin": True},
         yaxis={**(name_axis if horizontal else value_axis), "title": y_title, "automargin": True},
     )
     if horizontal:
         fig.update_yaxes(autorange="reversed")
+    if reference:
+        value, note = reference
+        style = dict(
+            line=dict(color=colors["text"], width=1.5, dash="dash"), annotation_text=note,
+            annotation_font=dict(color=colors["text"], size=12),
+        )
+        if horizontal:
+            fig.add_vline(x=value, annotation_position="top", **style)
+        else:
+            fig.add_hline(y=value, annotation_position="top left", **style)
     st.plotly_chart(
         fig, use_container_width=True, theme=None, key=key, config={"displayModeBar": False}
     )
