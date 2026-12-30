@@ -4,13 +4,13 @@ Dados podem atravessar um pipeline sem critérios claros para chegar ao consumo,
 
 ## Arquitetura em movimento
 
-![Animação do fluxo: os arquivos são recebidos, copiados e conferidos; dados aprovados seguem para análise, e linhas com erro são separadas](docs/architecture/executive/architecture.gif)
+![Animação do fluxo: os arquivos são recebidos, registrados e conferidos; dados aprovados seguem para os resumos; em outra execução, o Gate bloqueia a publicação e as linhas com erro vão para a quarentena](docs/architecture/executive/architecture.gif)
 
 A animação mostra uma execução aprovada e outra recusada. Ela ilustra a ordem das etapas, não o tempo nem o volume.
 
-- **Detalhes técnicos:** [diagrama com tecnologias, regras e limites atuais](docs/architecture/technical/architecture.png) e [versão animada, de 8 MB](docs/architecture/technical/architecture.gif).
+- **Detalhes técnicos:** [diagrama com tecnologias, regras e limites atuais](docs/architecture/technical/architecture.png) e [versão animada, de 1,8 MB](docs/architecture/technical/architecture.gif).
 - **Versão interativa:** baixe o [HTML executivo](docs/architecture/executive/architecture.html) ou o [técnico](docs/architecture/technical/architecture.html) e abra no navegador; funciona sem internet.
-- **Edição e atualização:** [guia dos diagramas](docs/architecture/README.md).
+- **Edição e atualização:** [guia dos diagramas](docs/architecture/README.md), com [evidências no código](docs/architecture/EVIDENCE.md) e [validação](docs/architecture/VALIDATION.md).
 
 ## Resumo técnico e evidências
 

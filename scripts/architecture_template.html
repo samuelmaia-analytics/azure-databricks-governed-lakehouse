@@ -3,32 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>{{TITLE}}</title>
 <style>
 {{THEMES}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 'Segoe UI','Source Sans 3',Arial,sans-serif}
-main{max-width:1640px;margin:auto;padding:16px}
+main{max-width:1960px;margin:auto;padding:16px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
 button,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+#play{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600;min-width:104px}
 label{display:inline-flex;gap:8px;align-items:center;min-height:44px}
-input{width:20px;height:20px;accent-color:var(--accent)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+#seek{flex:1 1 220px;min-width:160px;height:44px;accent-color:var(--accent)}
+.grow{flex:1 1 320px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
-#stage{display:block;width:100%;min-width:1080px;height:auto}
+#stage{display:block;width:100%;min-width:1180px;height:auto}
 .node{cursor:pointer;outline:none}
 .node:focus-visible>rect:first-child,.node[aria-pressed=true]>rect:first-child{stroke:var(--accent);stroke-width:4}
+#stage[data-filter] .node{opacity:.25}
+#stage[data-filter=run] .node[data-state=run],#stage[data-filter=impl] .node[data-state=impl],#stage[data-filter=off] .node[data-state=off]{opacity:1}
 #detail,details{border:1px solid var(--border);border-radius:12px;background:var(--panel);padding:14px 18px;margin-top:14px}
 #detail h2{font-size:1.2rem;margin:0}
-#detail p{margin:.4rem 0 0;max-width:80ch}
+#detail p,#detail ul{margin:.4rem 0 0;max-width:90ch}
 .muted{color:var(--muted)}
 code{overflow-wrap:anywhere}
 summary{cursor:pointer;font-weight:600;min-height:28px}
+footer{color:var(--muted);font-size:.875rem;margin-top:14px;max-width:110ch}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-[data-embed] main{padding:2px;max-width:1200px;margin:0}
-[data-embed] #stage{min-width:780px}
-[data-embed] #theme{display:none}
+main:fullscreen{background:var(--bg);overflow:auto;max-width:none}
+[data-embed] main{padding:2px;margin:0}
+[data-embed] #stage{min-width:860px}
+[data-embed] #theme,[data-embed] #full,[data-embed] #filter-label{display:none}
 body.export{overflow:hidden}
 body.export main{padding:0;max-width:none}
 body.export main>:not(.scroll){display:none}
@@ -36,7 +44,7 @@ body.export .scroll{border:0;border-radius:0;overflow:hidden}
 </style>
 </head>
 <body>
-<main>
+<main id="main">
 <h1 class="sr">{{TITLE}}</h1>
 <p class="sr">{{SUBTITLE}}</p>
 <div class="bar" role="group" aria-label="{{L_controls}}">
@@ -44,22 +52,27 @@ body.export .scroll{border:0;border-radius:0;overflow:hidden}
 <button id="restart" type="button">{{L_restart}}</button>
 <button id="previous" type="button">{{L_previous}}</button>
 <button id="next" type="button">{{L_next}}</button>
+<label class="grow">{{L_step}} <input id="seek" type="range" min="1" step="1" value="1"></label>
 <label>{{L_speed}} <select id="speed"><option value="0.5">{{L_slow}}</option><option value="1" selected>{{L_normal}}</option><option value="2">{{L_fast}}</option></select></label>
+<label id="filter-label">{{L_highlight}} <select id="filter"><option value="">{{L_all}}</option><option value="run">{{S_run}}</option><option value="impl">{{S_impl}}</option><option value="off">{{S_off}}</option></select></label>
 <button id="theme" type="button">{{L_dark}}</button>
+<button id="full" type="button">{{L_full}}</button>
 <label><input id="reduced" type="checkbox"> {{L_reduced}}</label>
 </div>
 <div class="scroll" tabindex="0" role="region" aria-label="{{L_diagram}}">{{SVG}}</div>
 <section id="detail" aria-live="polite"><h2>{{L_details}}</h2><p class="muted">{{L_hint}}</p></section>
 <details><summary>{{L_steps}}</summary><ol>{{STEPS}}</ol></details>
+<details><summary>{{L_states}}</summary><ul>{{STATES}}</ul></details>
+<footer>{{L_note}} {{CREDITS}}</footer>
 </main>
 <script id="data" type="application/json">{{DATA}}</script>
 <script>
 "use strict";
 const diagram = (() => {
-  const {nodes, scenes, labels} = JSON.parse(document.getElementById("data").textContent);
+  const {nodes, scenes, width, bar, labels} = JSON.parse(document.getElementById("data").textContent);
   const $ = id => document.getElementById(id);
   const NS = "http://www.w3.org/2000/svg";
-  const FADE = 0.4, SPACING = 34, SPEED = 85;
+  const FADE = 0.4, SPACING = 44, SPEED = 95, TAIL = 4;
   let clock = 0;
   for (const scene of scenes) { scene.start = clock; clock += scene.seconds; }
   const total = clock;
@@ -79,14 +92,22 @@ const diagram = (() => {
     return clamp((x + FADE / 2) / FADE) * clamp((scene.seconds + FADE / 2 - x) / FADE);
   }));
 
+  // Cada partícula tem uma cauda curta, que indica o sentido também em imagem parada.
   const edges = {};
   document.querySelectorAll(".lit").forEach(path => {
     const length = path.getTotalLength();
-    const dots = Array.from({length: Math.max(2, Math.round(length / SPACING))}, () =>
-      make($("particles"), "circle", {r: 6, opacity: 0}));
+    const count = Math.max(2, Math.round(length / SPACING));
+    const dots = Array.from({length: count}, () => Array.from({length: TAIL}, (_, n) =>
+      make($("particles"), "circle", {r: 6.5 - n * 1.3, opacity: 0})));
     edges[path.id.slice(2)] = {path, length, dots};
   });
-  const pillBox = make($("pill"), "rect", {rx: 13, height: 26});
+  const segment = (width - 40 - 40) / scenes.length;
+  const segments = scenes.map((_, n) => {
+    const box = {x: 40 + n * segment, y: bar + 9, height: 5, rx: 2.5};
+    make($("progress"), "rect", {...box, width: segment - 6, fill: color("border")});
+    return make($("progress"), "rect", {...box, width: 0, fill: color("accent")});
+  });
+  const pillBox = make($("pill"), "rect", {rx: 14, height: 28});
   const pillText = make($("pill"), "text", {"font-size": 15, "font-weight": 700, "text-anchor": "middle", fill: color("on")});
 
   // A cena mais presente define a cor de cada elemento.
@@ -99,7 +120,8 @@ const diagram = (() => {
   };
 
   function render() {
-    const current = scenes.findIndex(scene => time < scene.start + scene.seconds);
+    const found = scenes.findIndex(scene => time < scene.start + scene.seconds);
+    const current = found < 0 ? scenes.length - 1 : found;
     const scene = scenes[current];
     const levels = scenes.map((item, index) => reduced ? Number(index === current) : presence(item, time));
     for (const id of Object.keys(nodes)) {
@@ -108,20 +130,21 @@ const diagram = (() => {
       glow.setAttribute("stroke", color(tone));
       glow.setAttribute("fill", color(tone));
       glow.setAttribute("stroke-opacity", level);
-      glow.setAttribute("fill-opacity", level * 0.14);
+      glow.setAttribute("fill-opacity", level * 0.1);
     }
     for (const [id, edge] of Object.entries(edges)) {
       const [level, tone] = strongest("edges", id, levels);
       edge.path.setAttribute("stroke", color(tone));
-      edge.path.setAttribute("stroke-opacity", level * (reduced ? 1 : 0.55));
-      edge.dots.forEach((dot, index) => {
+      edge.path.setAttribute("stroke-opacity", level * (reduced ? 1 : 0.5));
+      edge.dots.forEach((tail, index) => tail.forEach((dot, back) => {
         const place = (time * SPEED / edge.length + index / edge.dots.length) % 1;
-        const point = edge.path.getPointAtLength(place * edge.length);
+        const at = place * edge.length - back * 6;
+        const point = edge.path.getPointAtLength(Math.max(0, at));
         dot.setAttribute("cx", point.x);
         dot.setAttribute("cy", point.y);
         dot.setAttribute("fill", color(tone));
-        dot.setAttribute("opacity", reduced ? 0 : level * clamp(Math.min(place, 1 - place) * 6));
-      });
+        dot.setAttribute("opacity", reduced || at < 0 ? 0 : level * (1 - back / TAIL) * clamp(Math.min(place, 1 - place) * 6));
+      }));
     }
     let pill = null, pillLevel = 0;
     scenes.forEach((item, index) => {
@@ -130,23 +153,29 @@ const diagram = (() => {
     $("pill").setAttribute("opacity", pillLevel);
     if (pill) {
       const [x, y, w] = nodes[pill[0]].box;
-      const width = pill[1].length * 10 + 26;
-      pillBox.setAttribute("x", x + w - width - 10);
-      pillBox.setAttribute("y", y - 13);
-      pillBox.setAttribute("width", width);
+      const wide = pill[1].length * 10 + 28;
+      pillBox.setAttribute("x", x + w - wide - 10);
+      pillBox.setAttribute("y", y - 15);
+      pillBox.setAttribute("width", wide);
       pillBox.setAttribute("fill", color(pill[2]));
-      pillText.setAttribute("x", x + w - width / 2 - 10);
-      pillText.setAttribute("y", y + 5);
+      pillText.setAttribute("x", x + w - wide / 2 - 10);
+      pillText.setAttribute("y", y + 4);
       pillText.textContent = pill[1];
     }
+    const inside = time - scene.start;
+    segments.forEach((item, index) => item.setAttribute("width",
+      (segment - 6) * (index < current ? 1 : index > current ? 0 : reduced ? 1 : clamp(inside / scene.seconds))));
     $("caption-title").textContent = `${current + 1} ${labels.of} ${scenes.length} · ${scene.title}`;
     $("caption-text").textContent = scene.text;
-    const inside = time - scene.start;
-    $("caption").setAttribute("opacity", reduced ? 1 : 0.15 + 0.85 * clamp(Math.min(inside, scene.seconds - inside) / 0.25));
+    $("caption").setAttribute("opacity", reduced ? 1 : 0.2 + 0.8 * clamp(Math.min(inside, scene.seconds - inside) / 0.25));
+    $("seek").value = current + 1;
+    $("seek").setAttribute("aria-valuetext", `${current + 1} ${labels.of} ${scenes.length}: ${scene.title}`);
     return current;
   }
 
   const seek = t => { time = ((t % total) + total) % total; return render(); };
+  const jump = index => { setPlaying(false); seek(scenes[index].start + scenes[index].seconds / 2); };
+  const step = direction => jump((render() + direction + scenes.length) % scenes.length);
   function setPlaying(value) {
     playing = value;
     last = null;
@@ -162,30 +191,24 @@ const diagram = (() => {
     if (value) setPlaying(false);
     render();
   }
-  function step(direction) {
-    setPlaying(false);
-    const index = (render() + direction + scenes.length) % scenes.length;
-    seek(scenes[index].start + scenes[index].seconds / 2);
-  }
   function select(id) {
     document.querySelectorAll(".node").forEach(node =>
       node.setAttribute("aria-pressed", String(node.dataset.id === id)));
-    const {title, tech, detail, code} = nodes[id];
+    const {title, tech, state, detail, evidence} = nodes[id];
     const add = (tag, content, name) => {
       const element = document.createElement(tag);
       element.textContent = content;
       if (name) element.className = name;
       return element;
     };
-    const parts = [add("h2", title)];
-    if (tech) parts.push(add("p", tech, "muted"));
-    parts.push(add("p", detail));
-    if (code) {
-      const line = add("p", labels.where, "muted");
-      line.append(add("code", code));
-      parts.push(line);
+    const list = document.createElement("ul");
+    for (const place of evidence) {
+      const item = document.createElement("li");
+      item.append(add("code", place));
+      list.append(item);
     }
-    $("detail").replaceChildren(...parts);
+    $("detail").replaceChildren(add("h2", title), add("p", `${tech}. ${state[0]}: ${state[1].toLowerCase()}.`, "muted"),
+      add("p", detail), add("p", labels.evidence, "muted"), list);
   }
 
   document.querySelectorAll(".node").forEach(node => {
@@ -193,21 +216,37 @@ const diagram = (() => {
     node.setAttribute("tabindex", "0");
     node.setAttribute("role", "button");
     node.setAttribute("aria-pressed", "false");
-    node.setAttribute("aria-label", `${nodes[id].title}: ${labels.open}`);
+    node.setAttribute("aria-label", `${nodes[id].title}, ${nodes[id].state[0].toLowerCase()}: ${labels.open}`);
     node.addEventListener("click", () => select(id));
     node.addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(id); }
     });
   });
+  $("seek").max = scenes.length;
   $("play").addEventListener("click", () => setPlaying(!playing));
   $("restart").addEventListener("click", () => { seek(0); setPlaying(!reduced); });
   $("previous").addEventListener("click", () => step(-1));
   $("next").addEventListener("click", () => step(1));
+  $("seek").addEventListener("input", event => jump(Number(event.target.value) - 1));
   $("theme").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
   $("reduced").addEventListener("change", event => setReduced(event.target.checked));
+  $("filter").addEventListener("change", event => {
+    if (event.target.value) $("stage").dataset.filter = event.target.value;
+    else delete $("stage").dataset.filter;
+  });
+  if (document.fullscreenEnabled) $("full").addEventListener("click", () =>
+    document.fullscreenElement ? document.exitFullscreen() : $("main").requestFullscreen());
+  else $("full").hidden = true;
+  // Atalhos só quando o foco não está em um controle, que já usa essas teclas.
+  document.addEventListener("keydown", event => {
+    if (event.target.closest("button,select,input,summary,.node,.scroll")) return;
+    if (event.key === " ") { event.preventDefault(); setPlaying(!playing); }
+    if (event.key === "ArrowRight") step(1);
+    if (event.key === "ArrowLeft") step(-1);
+  });
 
   // No dashboard, a página escolhe o tema antes de abrir o diagrama.
-  if (!document.documentElement.hasAttribute("data-embed")) setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  if (!document.documentElement.hasAttribute("data-embed")) setTheme(matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
   setReduced(matchMedia("(prefers-reduced-motion: reduce)").matches);
   requestAnimationFrame(function frame(now) {
     if (playing) {
@@ -218,7 +257,7 @@ const diagram = (() => {
   });
   return {
     seek,
-    state: () => ({time, playing, reduced, total}),
+    state: () => ({time, playing, reduced, total, scene: render()}),
     prepareExport(theme) { setPlaying(false); setTheme(theme); document.body.classList.add("export"); },
   };
 })();
