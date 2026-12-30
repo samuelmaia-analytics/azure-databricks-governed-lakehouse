@@ -1,23 +1,23 @@
 ﻿# Azure Databricks Governed Lakehouse
 
-Dados podem atravessar um pipeline sem critérios claros para chegar ao consumo, e joins ou métricas sem granularidade definida podem distorcer análises. Este projeto implementa um Lakehouse governado em PySpark e Delta Lake: qualidade e um Publication Gate controlam a Silver, enquanto um modelo dimensional Gold organiza produtos, itens, pedidos e comportamento por usuário. Na execução real local, seis datasets Silver e quatro tabelas Gold foram publicados e validados, com zero perdas ou multiplicações nas reconciliações Gold. Em 28/12/2026, **559 testes automatizados e 43 de navegador** passaram no CI.
+Dados podem atravessar um pipeline sem critérios claros para chegar ao consumo, e joins ou métricas sem granularidade definida podem distorcer análises. Este projeto implementa um Lakehouse governado em PySpark e Delta Lake: qualidade e um Publication Gate controlam a Silver, enquanto um modelo dimensional Gold organiza produtos, itens, pedidos e comportamento por usuário. Na execução real local, seis datasets Silver e quatro tabelas Gold foram publicados e validados, com zero perdas ou multiplicações nas reconciliações Gold. Em 30/12/2026, **567 testes automatizados e 43 de navegador** passaram no CI.
 
 ## Arquitetura em movimento
 
-![Animação do fluxo: os arquivos são recebidos, copiados e conferidos; dados aprovados seguem para análise, e linhas com erro são separadas](docs/architecture/executive/architecture.gif)
+<img src="docs/architecture/executive/architecture.gif" width="900" alt="Animação do fluxo: os arquivos são recebidos, registrados e conferidos; dados aprovados seguem para os resumos; em outra execução, o Gate bloqueia a publicação e as linhas com erro vão para a quarentena">
 
 A animação mostra uma execução aprovada e outra recusada. Ela ilustra a ordem das etapas, não o tempo nem o volume.
 
-- **Detalhes técnicos:** [diagrama com tecnologias, regras e limites atuais](docs/architecture/technical/architecture.png) e [versão animada, de 8 MB](docs/architecture/technical/architecture.gif).
+- **Detalhes técnicos:** [diagrama com tecnologias, regras e limites atuais](docs/architecture/technical/architecture.png) e [versão animada, de 1,8 MB](docs/architecture/technical/architecture.gif).
 - **Versão interativa:** baixe o [HTML executivo](docs/architecture/executive/architecture.html) ou o [técnico](docs/architecture/technical/architecture.html) e abra no navegador; funciona sem internet.
-- **Edição e atualização:** [guia dos diagramas](docs/architecture/README.md).
+- **Edição e atualização:** [guia dos diagramas](docs/architecture/README.md), com [evidências no código](docs/architecture/EVIDENCE.md) e [validação](docs/architecture/VALIDATION.md).
 
 ## Resumo técnico e evidências
 
 - **Engenharia de Dados e Engenharia Analítica:** PySpark, Apache Spark, Delta Lake, schemas explícitos, arquitetura Lakehouse e modelagem dimensional.
 - **Qualidade e Governança de Dados:** regras de linha, integridade referencial, unicidade, Quarantine, Publication Gate e reconciliação por granularidade.
 - **Validação histórica local:** 3.421.083 pedidos, 33.819.106 ocorrências de produtos em pedidos, seis datasets Silver e quatro tabelas Gold, sem perdas ou multiplicações nas reconciliações documentadas; 186 testes aprovados naquela etapa.
-- **Testes atuais:** 559 testes com dados sintéticos e 43 de navegador aprovados no CI em 28/12/2026. Eles não processam a base completa do Instacart.
+- **Testes atuais:** 567 testes com dados sintéticos e 43 de navegador aprovados no CI em 30/12/2026. Eles não processam a base completa do Instacart.
 - **Cloud e CI/CD:** pipeline executado no Azure Databricks e no Databricks Free Edition com dados sintéticos, em execuções manuais; não há implantação contínua. GitHub Actions executa Ruff, pytest e os testes de navegador.
 
 ## O problema
@@ -335,7 +335,7 @@ O diretório `data/gold/` contém as quatro tabelas Delta locais; os dados reais
 
 ## Testes
 
-Em 28/12/2026, o CI aprovou **559 testes** com dados sintéticos e **43 testes de navegador**, em
+Em 30/12/2026, o CI aprovou **567 testes** com dados sintéticos e **43 testes de navegador**, em
 Python 3.11 e Java 17. Outros 8 conferem os totais reais do Instacart e só rodam onde essa Gold
 existe, porque ela não vai para o GitHub. O CI não processa a base completa nem roda no Databricks.
 

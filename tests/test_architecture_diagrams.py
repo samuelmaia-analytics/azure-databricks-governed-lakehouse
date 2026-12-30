@@ -7,6 +7,7 @@ from xml.etree import ElementTree as ET
 
 import pytest
 
+from app.design_system import COLORS_DARK, COLORS_LIGHT
 from src.bronze.ingest import DATASETS
 from src.gold_to_serving import AGGREGATES, GOLD_TABLES
 from src.quality.checks import REFERENTIAL_CHECKS, UNIQUENESS_CHECKS
@@ -20,7 +21,9 @@ import generate_architecture_diagrams as generator  # noqa: E402
 from architecture_spec import DASHBOARD, DIAGRAMS, TECHNICAL  # noqa: E402
 
 EVERY = (*DIAGRAMS, *DASHBOARD.values())
-NODES = {node["id"]: node for node in TECHNICAL["nodes"]}
+NODES = {
+    node["id"]: " ".join([node["tech"], *node["lines"], node["detail"]]) for node in TECHNICAL["nodes"]
+}
 
 
 @pytest.mark.parametrize("diagram", DIAGRAMS, ids=lambda diagram: diagram["id"])
@@ -36,20 +39,38 @@ def test_dashboard_files_match_the_generator():
         assert published.read_text(encoding="utf-8") == content, f"Regenere {published}"
 
 
+def test_evidence_exists_and_report_lists_the_same_files():
+    # O gerador falha se um trecho sumir. A linha pode mudar sem invalidar o relatório.
+    def without_lines(content):
+        return re.sub(r":\d+`", "`", content)
+
+    published = (generator.OUTPUT / "EVIDENCE.md").read_text(encoding="utf-8")
+    assert without_lines(published) == without_lines(generator.evidence_report())
+
+
+def test_missing_evidence_stops_the_generation():
+    with pytest.raises(ValueError, match="Evidência não encontrada"):
+        generator.locate(("README.md", "trecho que não existe no arquivo"))
+
+
 def test_dashboard_languages_share_the_flow_and_differ_in_text():
     pt, en = DASHBOARD["pt_BR"], DASHBOARD["en"]
     assert generator.LABELS["pt"].keys() == generator.LABELS["en"].keys()
     assert [node["id"] for node in pt["nodes"]] == [node["id"] for node in en["nodes"]]
     for left, right in zip(pt["nodes"], en["nodes"], strict=True):
         assert left["detail"] != right["detail"] and left["title"] != right["title"]
-        for path in left["code"].split(", "):
-            assert (ROOT / path).exists(), path
+        assert left["evidence"] == right["evidence"]
     for left, right in zip(pt["scenes"], en["scenes"], strict=True):
         assert left["text"] != right["text"]
         assert (left["nodes"], left["edges"]) == (right["nodes"], right["edges"])
     page = generator.html_page(en)
     assert '<html lang="en" data-theme="light" data-embed>' in page
-    assert not [text for text in ("Aprovado", "Pausar", "Etapa", "Dados") if text in page]
+    portuguese = ("Aprovado", "Pausar", "Etapa", "Dados", "Validado", "Evidências", "Logotipos")
+    assert not [text for text in portuguese if text in page]
+
+
+def test_dashboard_diagram_uses_the_page_background():
+    assert {"light": COLORS_LIGHT["bg"], "dark": COLORS_DARK["bg"]} == generator.EMBED_BG
 
 
 @pytest.mark.parametrize("diagram", EVERY, ids=lambda diagram: diagram["id"])
@@ -59,7 +80,16 @@ def test_scenes_and_edges_refer_to_existing_items(diagram):
     assert all({edge["from"], edge["to"]} <= nodes for edge in edges.values())
     for scene in diagram["scenes"]:
         assert set(scene["nodes"]) <= nodes and set(scene["edges"]) <= set(edges)
-        assert all(edges[name]["kind"] != "inactive" for name in scene["edges"])
+        assert all(edges[name]["kind"] != "off" for name in scene["edges"])
+
+
+@pytest.mark.parametrize("diagram", EVERY, ids=lambda diagram: diagram["id"])
+def test_quarantine_only_moves_after_the_gate_decides(diagram):
+    """Ordem de src/pipelines/stages.py: decidir, gravar a quarentena e só então recusar."""
+    order = [name for scene in diagram["scenes"] for name in scene["edges"]]
+    before = order[: order.index("isolate")]
+    last_check = max(i for i, name in enumerate(before) if name in ("verify", "check"))
+    assert "decide" in before[last_check:]
 
 
 @pytest.mark.parametrize("diagram", EVERY, ids=lambda diagram: diagram["id"])
@@ -76,25 +106,26 @@ def test_files_are_well_formed_and_need_no_network(diagram):
 def test_quantities_match_the_code():
     rules = sum(len(get_rules(name)) for name in DATASETS)
     checks = len(REFERENTIAL_CHECKS) + len(UNIQUENESS_CHECKS)
-    assert f"{rules} regras" in " ".join(NODES["quality"]["lines"])
-    assert f"{checks} verificações" in " ".join(NODES["quality"]["lines"])
-    assert f"{len(REFERENTIAL_CHECKS)} verificações" in NODES["quality"]["detail"]
-    assert f"{len(UNIQUENESS_CHECKS)} de unicidade" in NODES["quality"]["detail"]
-    assert NODES["source"]["lines"][0].startswith(f"{len(DATASETS)} conjuntos")
-    assert f"{len(DATASETS)} tabelas" in NODES["bronze"]["tech"]
-    assert f"{len(DATASETS)} tabelas" in NODES["silver"]["tech"]
-    assert f"{len(GOLD_TABLES)} tabelas" in NODES["gold"]["tech"]
-    assert f"{len(AGGREGATES)} agregados" in NODES["serving"]["lines"][0]
-    assert all(status.value in " ".join(NODES["gate"]["lines"]) for status in PublicationStatus)
-    assert f"{DEFAULT_POLICY.max_error_rate:.0%}" in NODES["gate"]["detail"]
+    assert f"{rules} regras" in NODES["quality"]
+    assert f"{len(REFERENTIAL_CHECKS)} referências" in NODES["quality"]
+    assert f"{len(UNIQUENESS_CHECKS)} chaves" in NODES["quality"]
+    assert f"{len(DATASETS)} conjuntos" in NODES["source"]
+    assert f"{len(DATASETS)} tabelas" in NODES["bronze"]
+    assert f"{len(DATASETS)} tabelas" in NODES["silver"]
+    assert f"{len(GOLD_TABLES)} tabelas" in NODES["gold"]
+    assert f"{len(AGGREGATES)} agregados" in NODES["serving"]
+    assert all(status.value in NODES["gate"] for status in PublicationStatus)
+    assert f"{DEFAULT_POLICY.max_error_rate:.0%}" in NODES["gate"]
+    for lang, words in (("pt_BR", ("regras", "verificações", "agregados")),
+                        ("en", ("row rules", "checks", "aggregates"))):
+        lines = " ".join(line for node in DASHBOARD[lang]["nodes"] for line in node["lines"])
+        for number, word in zip((rules, checks, len(AGGREGATES)), words, strict=True):
+            assert f"{number} {word}" in lines
 
 
-def test_versions_and_paths_match_the_project():
+def test_versions_match_the_project():
     requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
     label = TECHNICAL["groups"][0]["label"]
-    assert f"pyspark=={label.rsplit(' ', 1)[1]}" in requirements
-    for node in TECHNICAL["nodes"]:
-        for reference in node["code"].split(" e "):
-            module = reference.removeprefix("python -m ")
-            path = module if module == reference else module.replace(".", "/") + ".py"
-            assert (ROOT / path).exists(), path
+    for package, name in (("pyspark", "PySpark"), ("delta-spark", "Delta Lake")):
+        version = re.search(rf"{name} ([\d.]+)", label)[1]
+        assert f"{package}=={version}" in requirements

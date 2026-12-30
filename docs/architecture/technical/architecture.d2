@@ -1,0 +1,193 @@
+# Gerado por scripts/generate_architecture_diagrams.py a partir de scripts/architecture_spec.py. Edite o modelo, não este arquivo,
+# se a mudança precisar chegar às demais saídas.
+vars: { d2-config: { layout-engine: elk; pad: 40 } }
+direction: right
+classes: {
+  data: { style: { stroke: "#0B5CAD"; stroke-width: 3; font-size: 20 } }
+  control: { style: { stroke: "#64768A"; stroke-width: 2; stroke-dash: 3; font-size: 20 } }
+  off: { style: { stroke: "#8A4B00"; stroke-width: 2; stroke-dash: 9; font-size: 20 } }
+}
+title: "Azure Databricks Governed Lakehouse" { shape: text; near: top-center; style: { font-size: 44; bold: true } }
+g0: "Processamento · PySpark 3.5.7 e Delta Lake 3.3.2" {
+  style: { fill: "#E9EFF6"; stroke: "#0B5CAD"; border-radius: 12; font-size: 24 }
+}
+g0.g1: "Fronteira de publicação" {
+  style: { fill: "#DFEDEC"; stroke: "#166534"; border-radius: 12; font-size: 24; stroke-dash: 5 }
+}
+g2: "Execução e isolamento" {
+  style: { fill: "#E9EFF6"; stroke: "#0B5CAD"; border-radius: 12; font-size: 24 }
+}
+g3: "Demonstração pública" {
+  style: { fill: "#E9EFF6"; stroke: "#0B5CAD"; border-radius: 12; font-size: 24 }
+}
+g4: "Só local" {
+  style: { fill: "#E9EFF6"; stroke: "#7A5B00"; border-radius: 12; font-size: 24 }
+}
+g5: "Operação" {
+  style: { fill: "#E9EFF6"; stroke: "#0B5CAD"; border-radius: 12; font-size: 24 }
+}
+g6: "Serviço externo opcional" {
+  style: { fill: "#E9EFF6"; stroke: "#8A4B00"; border-radius: 12; font-size: 24; stroke-dash: 5 }
+}
+g7: "Entrega e rastreio" {
+  style: { fill: "#E9EFF6"; stroke: "#0B5CAD"; border-radius: 12; font-size: 24 }
+}
+source: "Fontes CSV\nRaw · só leitura\n\n6 conjuntos de pedidos,\nitens e catálogo, sem\nalterar os originais\n\n[Validado em execução]" {
+  icon: ../icons/glyph-file-accent.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B5CAD"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g0.bronze: "Bronze\n6 tabelas Delta\n\nSchema explícito, arquivo\nde origem, horário e lote\nem cada linha\n\n[Validado em execução]" {
+  icon: ../icons/glyph-database-bronze.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#8F4E1F"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g0.g1.quality: "Data Quality\nRegras e verificações\n\n35 regras de linha,\n8 referências e\n6 chaves únicas\n\n[Validado em execução]" {
+  icon: ../icons/glyph-checks-teal.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B6B68"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g0.g1.gate: "Publication Gate\nDecisão sem Spark\n\nAPPROVED,\nNEEDS_REVIEW ou\nBLOCKED, por conjunto\n\n[Validado em execução]" {
+  icon: ../icons/glyph-shield-teal.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B6B68"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g0.silver: "Silver\n6 tabelas Delta\n\nSó linhas válidas de\nconjuntos aprovados, com\nstatus e motivo\n\n[Validado em execução]" {
+  icon: ../icons/glyph-database-silver.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#4F6072"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g0.gold: "Gold\n4 tabelas Delta\n\n1 dimensão, 2 fatos e\ncomportamento do usuário,\ncom totais conferidos\n\n[Validado em execução]" {
+  icon: ../icons/glyph-star-gold.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#7A5B00"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g2.environments: "Onde já rodou\nExecuções manuais\n\nWindows local: base completa\nAzure Databricks: dados sintéticos\nFree Edition: dados sintéticos\n\n[Validado em execução]" {
+  icon: ../icons/glyph-cloud-accent.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B5CAD"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g2.run: "Orquestrador\nsrc.pipelines.run\n\nBronze, Silver e Gold em\nordem; a primeira falha\ninterrompe as demais\n\n[Validado em execução]" {
+  icon: ../icons/glyph-play-accent.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B5CAD"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g2.quarantine: "Quarentena\nDelta por tentativa\n\nLinhas inválidas gravadas\nantes da recusa, com\ndestino único\n\n[Validado em execução]" {
+  icon: ../icons/glyph-alert-bad.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#B3261E"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g3.demo: "Dados sintéticos\nGeração com seed 42\n\nAgregados em memória e\nregistro de execuções do\npipeline com esses dados\n\n[Validado em execução]" {
+  icon: ../icons/glyph-flask-accent.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B5CAD"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g3.dashboard: "Dashboard\nStreamlit e Plotly\n\nAnálise, qualidade, Gate\ne execuções, sem abrir\no Spark\n\n[Validado em execução]" {
+  icon: ../icons/glyph-monitor-accent.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B5CAD"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g4.serving: "Serving\nDuckDB e Parquet\n\n3 agregados promovidos\njuntos por um manifesto\ncom SHA-256\n\n[Validado em execução]" {
+  icon: ../icons/glyph-package-gold.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#7A5B00"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g5.alerts: "Alertas\nsrc.pipelines.alerts\n\nFalha, Serving atrasada,\nlentidão e atraso, por\ncomando manual\n\n[Validado em execução]" {
+  icon: ../icons/glyph-bell-accent.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B5CAD"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g5.history: "Histórico\nDelta, só acréscimos\n\nResultado, duração,\nlinhas e categoria da\nfalha de cada execução\n\n[Validado em execução]" {
+  icon: ../icons/glyph-clock-accent.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B5CAD"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g5.diagnostics: "Diagnóstico\nRegras, roda offline\n\nExplica o relatório JSON;\nsó consulta, sem alterar\ndados\n\n[Implementado e testado]" {
+  icon: ../icons/glyph-search-accent.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B5CAD"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g6.openai: "OpenAI API\nSó com consentimento\n\nRecebe um resumo mínimo,\nsem textos livres nem\ncaminhos; store=False\n\n[Desligado por padrão]" {
+  icon: ../icons/glyph-spark_ai-warn.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#8A4B00"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g7.ci: "CI\nGitHub Actions\n\nRuff, pytest e testes de\nnavegador em cada\npull request\n\n[Validado em execução]" {
+  icon: ../icons/glyph-checks-accent.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B5CAD"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g7.trace: "Rastreio\nsrc.pipelines.trace\n\nDo agregado ou tabela\naté o arquivo CSV; nunca\ndeduz a origem\n\n[Validado em execução]" {
+  icon: ../icons/glyph-route-accent.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B5CAD"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+source -> g0.bronze: "FAILFAST" { class: data }
+g0.bronze -> g0.g1.quality: "lote único" { class: data }
+g0.g1.quality -> g0.g1.gate: "métricas" { class: data }
+g0.g1.gate -> g0.silver: "APPROVED" { class: data }
+g0.silver -> g0.gold: "run único" { class: data }
+g0.gold -> g4.serving: "--stage serving" { class: data }
+g0.g1.quality -> g2.quarantine: "linhas inválidas" { class: data }
+g2.run -> g0.bronze: "aciona" { class: control }
+g2.run -> g5.history: "registra" { class: control }
+g2.run -> g5.diagnostics: "relatório JSON" { class: control }
+g5.history -> g5.alerts: "consulta" { class: control }
+g5.diagnostics -> g6.openai: "opt-in" { class: off }
+g3.demo -> g3.dashboard: "exibe" { class: data }
+g4.serving -> g3.dashboard: "inativa" { class: off }
+g4.serving -> g7.trace: "manifesto" { class: control }

@@ -1,0 +1,110 @@
+# Gerado por scripts/generate_architecture_diagrams.py a partir de scripts/architecture_spec.py. Edite o modelo, não este arquivo,
+# se a mudança precisar chegar às demais saídas.
+vars: { d2-config: { layout-engine: elk; pad: 40 } }
+direction: right
+classes: {
+  data: { style: { stroke: "#0B5CAD"; stroke-width: 3; font-size: 20 } }
+  control: { style: { stroke: "#64768A"; stroke-width: 2; stroke-dash: 3; font-size: 20 } }
+  off: { style: { stroke: "#8A4B00"; stroke-width: 2; stroke-dash: 9; font-size: 20 } }
+}
+title: "Só dados conferidos chegam à análise" { shape: text; near: top-center; style: { font-size: 44; bold: true } }
+g0: "Caminho do dado" {
+  style: { fill: "#E9EFF6"; stroke: "#0B5CAD"; border-radius: 12; font-size: 24 }
+}
+g0.source: "Arquivos\nFontes CSV\n\nPedidos, itens e catálogo,\nsem alterar os originais\n\n[Validado em execução]" {
+  icon: ../icons/glyph-file-accent.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B5CAD"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g0.copy: "Registro\nCamada Bronze\n\nGuarda de onde veio\ncada linha e em qual lote\n\n[Validado em execução]" {
+  icon: ../icons/glyph-database-bronze.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#8F4E1F"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g0.check: "Conferência\nData Quality\n\n35 regras por linha e\n14 verificações\n\n[Validado em execução]" {
+  icon: ../icons/glyph-checks-teal.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B6B68"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g0.decision: "Decisão\nPublication Gate\n\nAprova, pede revisão ou\nbloqueia por critério fixo\n\n[Validado em execução]" {
+  icon: ../icons/glyph-shield-teal.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B6B68"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g0.trusted: "Aprovados\nSilver e Gold\n\nFatos e dimensão, com\nchaves e totais conferidos\n\n[Validado em execução]" {
+  icon: ../icons/glyph-star-gold.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#7A5B00"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g0.summary: "Resumos\nServing · só local\n\n3 agregados com garantia\nde integridade (SHA-256)\n\n[Validado em execução]" {
+  icon: ../icons/glyph-package-gold.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#7A5B00"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+environments: "Onde já rodou\nExecuções manuais\n\nWindows local: base completa\nAzure Databricks: dados sintéticos\nFree Edition: dados sintéticos\n\n[Validado em execução]" {
+  icon: ../icons/glyph-cloud-accent.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B5CAD"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+fix: "Quarentena\nLinhas inválidas\n\nGuardadas à parte, para\ninvestigar a causa\n\n[Validado em execução]" {
+  icon: ../icons/glyph-alert-bad.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#B3261E"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+history: "Histórico\nExecuções e alertas\n\nResultado e causa da\nfalha, sem expor dados\n\n[Validado em execução]" {
+  icon: ../icons/glyph-clock-accent.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B5CAD"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+demo: "Sintéticos\nDados fictícios\n\nPermitem mostrar o projeto\nsem usar a base real\n\n[Validado em execução]" {
+  icon: ../icons/glyph-flask-accent.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B5CAD"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+panel: "Painel\nDemonstração\n\nAnálise, qualidade e\ndecisões de publicação\n\n[Validado em execução]" {
+  icon: ../icons/glyph-monitor-accent.svg
+  icon.near: top-left
+  label.near: center-center
+  width: 330
+  height: 230
+  style: { fill: "#FFFFFF"; stroke: "#0B5CAD"; font-color: "#101B28"; border-radius: 10; font-size: 20 }
+}
+g0.source -> g0.copy: { class: data }
+g0.copy -> g0.check: { class: data }
+g0.check -> g0.decision: { class: data }
+g0.decision -> g0.trusted: { class: data }
+g0.trusted -> g0.summary: { class: data }
+g0.check -> fix: "com erro" { class: data }
+g0.decision -> history: "resultado" { class: control }
+demo -> panel: { class: data }
+g0.summary -> panel: "inativa" { class: off }
