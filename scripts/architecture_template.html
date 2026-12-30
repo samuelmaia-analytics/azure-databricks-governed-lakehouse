@@ -9,7 +9,7 @@
 {{THEMES}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 'Segoe UI','Source Sans 3',Arial,sans-serif}
-main{max-width:1960px;margin:auto;padding:16px}
+main{max-width:1480px;margin:auto;padding:16px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
 button,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
 button:hover,select:hover{border-color:var(--accent)}
@@ -20,7 +20,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .grow{flex:1 1 320px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
-#stage{display:block;width:100%;min-width:1180px;height:auto}
+#stage{display:block;width:100%;min-width:1080px;height:auto}
 .node{cursor:pointer;outline:none}
 .node:focus-visible>rect:first-child,.node[aria-pressed=true]>rect:first-child{stroke:var(--accent);stroke-width:4}
 #stage[data-filter] .node{opacity:.25}
@@ -34,8 +34,11 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
 footer{color:var(--muted);font-size:.875rem;margin-top:14px;max-width:110ch}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 main:fullscreen{background:var(--bg);overflow:auto;max-width:none}
-[data-embed] main{padding:2px;margin:0}
+[data-embed] main{padding:2px;max-width:1200px}
 [data-embed] #stage{min-width:860px}
+[data-embed] button{padding:8px 10px}
+[data-embed] .grow{flex-basis:190px}
+[data-embed] #seek{flex-basis:110px;min-width:110px}
 [data-embed] #theme,[data-embed] #full,[data-embed] #filter-label{display:none}
 body.export{overflow:hidden}
 body.export main{padding:0;max-width:none}
@@ -107,8 +110,8 @@ const diagram = (() => {
     make($("progress"), "rect", {...box, width: segment - 6, fill: color("border")});
     return make($("progress"), "rect", {...box, width: 0, fill: color("accent")});
   });
-  const pillBox = make($("pill"), "rect", {rx: 14, height: 28});
-  const pillText = make($("pill"), "text", {"font-size": 15, "font-weight": 700, "text-anchor": "middle", fill: color("on")});
+  const pillBox = make($("pill"), "rect", {rx: 12, height: 24});
+  const pillText = make($("pill"), "text", {"font-size": 14, "font-weight": 700, "text-anchor": "middle", fill: color("on")});
 
   // A cena mais presente define a cor de cada elemento.
   const strongest = (kind, id, levels) => {
@@ -153,13 +156,13 @@ const diagram = (() => {
     $("pill").setAttribute("opacity", pillLevel);
     if (pill) {
       const [x, y, w] = nodes[pill[0]].box;
-      const wide = pill[1].length * 10 + 28;
+      const wide = pill[1].length * 9.4 + 24;
       pillBox.setAttribute("x", x + w - wide - 10);
-      pillBox.setAttribute("y", y - 15);
+      pillBox.setAttribute("y", y - 14);
       pillBox.setAttribute("width", wide);
       pillBox.setAttribute("fill", color(pill[2]));
       pillText.setAttribute("x", x + w - wide / 2 - 10);
-      pillText.setAttribute("y", y + 4);
+      pillText.setAttribute("y", y + 3);
       pillText.textContent = pill[1];
     }
     const inside = time - scene.start;

@@ -17,12 +17,12 @@ Gerado por `scripts/validate_architecture_diagrams.py`. A revisão visual, que d
 | Sem conteúdo restrito | APROVADA | 45 arquivos, com metadados e ícones incorporados; 7 categorias |
 | Contraste de texto (mínimo 4,5:1) | APROVADA | menor valor 5.35:1 (light no dashboard: gold em destaque bad) |
 | Contraste das linhas (mínimo 3:1) | APROVADA | menor valor 3.88:1 (light no dashboard: linha em inner) |
-| PNG executive | APROVADA | 3840×2160 |
-| GIF executive | APROVADA | 1600×900, 258 quadros de 100 ms (25.8 s), 257 mudanças entre quadros, ciclo infinito, 1.1 MB |
-| GIF executive sem clarões e sem corte | APROVADA | maior variação média entre quadros 1.20 e, na volta do ciclo, 1.05, em 255 |
-| PNG technical | APROVADA | 3840×2880 |
-| GIF technical | APROVADA | 1600×1200, 374 quadros de 100 ms (37.4 s), 373 mudanças entre quadros, ciclo infinito, 1.8 MB |
-| GIF technical sem clarões e sem corte | APROVADA | maior variação média entre quadros 0.86 e, na volta do ciclo, 0.72, em 255 |
+| PNG executive | APROVADA | 3200×1512 |
+| GIF executive | APROVADA | 1600×756, 258 quadros de 100 ms (25.8 s), 257 mudanças entre quadros, ciclo infinito, 1.1 MB |
+| GIF executive sem clarões e sem corte | APROVADA | maior variação média entre quadros 1.34 e, na volta do ciclo, 1.28, em 255 |
+| PNG technical | APROVADA | 3520×2184 |
+| GIF technical | APROVADA | 1600×993, 374 quadros de 100 ms (37.4 s), 373 mudanças entre quadros, ciclo infinito, 1.8 MB |
+| GIF technical sem clarões e sem corte | APROVADA | maior variação média entre quadros 0.93 e, na volta do ciclo, 0.85, em 255 |
 | HTML executive: controles e teclado | APROVADA | pausa, reinício, etapas, seletor, velocidade, teclas, detalhes e foco, além de tema e destaque |
 | HTML executive: textos dentro dos limites | APROVADA | 78 textos medidos em 9 cenas |
 | HTML executive: ícones carregados | APROVADA | 5 logotipos distintos |
@@ -56,16 +56,16 @@ Ele não autoriza publicação.
 | Arquivo | SHA-256 |
 |---|---|
 | `executive/architecture.d2` | `863125212b1a8ce3ba8a3d1f694dd5ecaf6030df9bb910ff30268d5416476d7b` |
-| `executive/architecture.drawio` | `9a6f9ce911a167fff94763df641cb47c57f0b58501ad056c5cfd0cdf93cba258` |
-| `executive/architecture.gif` | `5fbd5192aaff65daa40b66d3e3ece1cd1f14f3109cdc088b81c0c4a095438aa0` |
-| `executive/architecture.html` | `6dc731d8b0619190e0d6dfaf9ac54be65c6172b8f056356ff0152607425f1832` |
-| `executive/architecture.png` | `ddaa3d59608fa08ec48dc64b86a42cf129e0731ab73ac13089c5abcda4aa76c3` |
-| `executive/architecture.svg` | `281f1f3e82ec457121ee558f0dffcb2264a17bfe8191b38f38b6be342dc245f9` |
-| `technical/architecture.d2` | `624ee9be4d85ecce2f66c6150aeb5faeb4935211cc14f988fc9af016babe69fd` |
-| `technical/architecture.drawio` | `87e24abc1aa95c0d3754a06b8e35996a7f62b74dff8f4acc6ea9457d4aee266c` |
-| `technical/architecture.gif` | `5a5fa937771499ffa483d601425c29a5e5f3eccc9a3920df45fd05d6e54ad6f6` |
-| `technical/architecture.html` | `20fae7ce9ef286a74ffbf58ab97a41190a5da63d5f69501e17675a757383968f` |
-| `technical/architecture.png` | `2e6507042380d3c65d830ba12870086cb5ea69e16efa3f72ee69fe0f06ae3815` |
-| `technical/architecture.svg` | `1a6779b8bda0cdec608af7efedd0e568cd009ad9b30fb61f3d88fd9c52950ee6` |
-| `app/assets/diagrams/architecture.pt_BR.html` | `814577622183b0e61bc874e413ced97d0c090a5ed08d667b1511fcecf2c18305` |
-| `app/assets/diagrams/architecture.en.html` | `a819960e1e1f50883b525477574cbab936f549b89d83f67c67d2b1d08e7696d3` |
+| `executive/architecture.drawio` | `5daee0c1c781d4d347af0ea77a0997c859add5fc59f43791c7b390e0e15dd6fc` |
+| `executive/architecture.gif` | `b8985ad4f1d3a3fd490cf480e945e47cf4d323262d79aab5a83824f75b2e7319` |
+| `executive/architecture.html` | `64f1055dc8238773cd0db0fadadbbc57111d60deca873f14e70c202f47cd81eb` |
+| `executive/architecture.png` | `19e85203e112cfda98877d6cd87b6778b4313a1b456248e053bd36355ab9bc57` |
+| `executive/architecture.svg` | `cca1861e804b4d496574d3bdcd2829a2c53943ef495222a20eeac802c3ab0a37` |
+| `technical/architecture.d2` | `2034b9423236c0d733059d2746e832b4fa1ee300c78d68bf4dfcdba66349660c` |
+| `technical/architecture.drawio` | `9b301fd06efdb819aa4c6362d0ed3d6a6db73199261d091c60adbf7de1df40d2` |
+| `technical/architecture.gif` | `4fd23ebe455224ed6a4da0f97b4214c7c34f37faa847c8849d7c6331ac5ee83d` |
+| `technical/architecture.html` | `e898f3b1a326cae28fc90dc38468df7ade51a5598ddc06752d382b1d494d9723` |
+| `technical/architecture.png` | `66dae2b442b704ddd10f8af8724979c953433339a0bb69c59adc608b9c0f9249` |
+| `technical/architecture.svg` | `bcf52e4a1b1088a3874868bcde3fc9167b3c379b2b405cd7d9c24137ce606217` |
+| `app/assets/diagrams/architecture.pt_BR.html` | `3c6f19e0e90aa170f6e8ba7325baf895aceae24502e76b959e178475be55d2f2` |
+| `app/assets/diagrams/architecture.en.html` | `1016c8d48e2ca8b83563076ece003fc2caed240e2a80a22ac1b64785ba9f4480` |

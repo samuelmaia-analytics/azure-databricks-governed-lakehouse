@@ -81,11 +81,11 @@ artefatos ainda.**
 | Item | O que foi aberto | Resultado |
 |---|---|---|
 | PNG | As duas vistas, inteiras | APROVADA |
-| GIF | Quatro instantes de cada vista, incluindo aprovação, bloqueio e último quadro | APROVADA |
-| HTML | Técnica em tema claro no computador; executiva em tema escuro a 390 px | APROVADA nessas telas |
+| GIF | Um quadro de cada vista: aprovação na executiva e quarentena na técnica | APROVADA |
+| HTML | Página técnica em tema claro a 1920×1080; da executiva, só o desenho, em tema escuro | APROVADA nesse recorte |
 | Dashboard | Página Arquitetura no app: português escuro (1920 e 390 px) e inglês claro (1366 px) | APROVADA nessas telas |
 | Draw.io | As duas vistas, exportadas pelo aplicativo | APROVADA |
-| D2 | As duas vistas, compiladas | APROVADA, com posicionamento diferente do SVG |
+| D2 | As duas vistas, compiladas; o desenho não foi reaberto depois da última mudança de layout | NÃO EXECUTADA |
 | Animação assistida do início ao fim | | NÃO EXECUTADA |
 | Botão de tela cheia | | NÃO EXECUTADA |
 | Leitor de tela | | NÃO EXECUTADA |

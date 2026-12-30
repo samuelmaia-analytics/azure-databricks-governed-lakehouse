@@ -204,7 +204,7 @@ div[data-baseweb="select"]:focus-within {{ outline: 2px solid var(--accent); bor
 
 
 # Valores aceitos no endereço; o primeiro de cada lista é o padrão.
-ARCHITECTURE_HEIGHT = 920
+ARCHITECTURE_HEIGHT = 800
 PREFERENCES = {"lang": ("pt_BR", "en"), "theme": ("dark", "light")}
 
 

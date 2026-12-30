@@ -37,6 +37,7 @@ DASHBOARD_OUTPUT = ROOT / "app" / "assets" / "diagrams"
 ICON_DIR = OUTPUT / "icons"
 FONT = "'Segoe UI', 'Source Sans 3', Arial, sans-serif"
 GIF_WIDTH = 1600
+FOOTER = 100  # Faixa da legenda animada e dos símbolos, no pé do desenho.
 FRAME_MS = 100
 
 THEMES = {
@@ -274,40 +275,43 @@ def node_svg(node, box, font, compact=False):
     parts = [
         f'<g class="node" id="n-{node["id"]}" data-id="{node["id"]}" data-state="{node["state"]}">',
         rect(box, 12, "card", "border"),
+        # Filete na cor da camada, para o cartão ser reconhecido de longe.
+        f'<path d="M{x + 14:g} {y + 1.5:g}H{x + w - 14:g}" stroke="var(--{tone})" stroke-width="3" '
+        'stroke-linecap="round"/>',
         f'<rect class="glow" x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="none" '
         'stroke="none" stroke-width="3.5"/>',
-        badge(node["icon"], x + 13, y + 13, 42, tone),
-        text(x + 66, y + 32, node["title"], font["title"], weight=650, limit=(x + 64, limit[1])),
-        text(x + 66, y + 52, node["tech"], font["tech"] - 1, tone, 600, limit=(x + 64, limit[1])),
+        badge(node["icon"], x + 12, y + 13, 38, tone),
+        text(x + 60, y + 30, node["title"], font["title"], weight=650, limit=(x + 58, limit[1])),
+        text(x + 60, y + 48, node["tech"], font["tech"] - 1, tone, 600, limit=(x + 58, limit[1])),
     ]
     if "rows" in node:
         wide = w > 300
         for number, (icon, name, note) in enumerate(node["rows"]):
-            top = y + 64 + number * ((h - 74) / 3)
-            parts.append(logo(icon, x + 43, top + 32, 30))
+            top = y + 58 + number * ((h - 62) / 3)
+            parts.append(logo(icon, x + 42, top + 28, 28))
             if wide:
-                parts.append(text(x + 58, top + 23, name, font["line"], weight=600, limit=limit))
-                parts.append(text(x + 230, top + 23, note, font["line"], "muted", limit=limit))
-                parts.append(state_mark("run", x + w - 24, top + 17))
+                parts.append(text(x + 60, top + 20, name, font["line"], weight=600, limit=limit))
+                parts.append(text(x + 230, top + 20, note, font["line"], "muted", limit=limit))
+                parts.append(state_mark("run", x + w - 24, top + 14))
             else:
-                parts.append(text(x + 54, top + 14, name, 14, weight=600, limit=limit))
-                parts.append(text(x + 54, top + 31, note, 14, "muted", limit=limit))
+                parts.append(text(x + 54, top + 12, name, 13, weight=600, limit=limit))
+                parts.append(text(x + 54, top + 27, note, 13, "muted", limit=limit))
         return "".join(parts) + "</g>"
     step = font["line"] + 5
     # Centraliza as linhas entre o cabeçalho e o estado.
-    first = y + (64 + h - 40) / 2 - step * (len(node["lines"]) - 1) / 2 + font["line"] * 0.36
+    first = y + (56 + h - 34) / 2 - step * (len(node["lines"]) - 1) / 2 + font["line"] * 0.36
     parts += [
         text(x + 15, first + step * number, line, font["line"], "muted", limit=limit)
         for number, line in enumerate(node["lines"])
     ]
-    base = y + h - 22
+    base = y + h - 18
     parts.append(state_mark(node["state"], x + 22, base))
-    end = limit[1] - (54 if node.get("logo") == "spark" else 40 if node.get("logo") else 0)
+    end = limit[1] - (42 if node.get("logo") == "spark" else 28 if node.get("logo") else 0)
     if not compact:  # No cartão estreito, a legenda explica o símbolo.
         parts.append(text(x + 34, base + 4.5, STATES[node["state"]][0], font["chip"], "text", 600,
                           limit=(x + 30, end)))
     if node.get("logo"):
-        parts.append(logo(node["logo"], x + w - 10, y + h - 8, 29))
+        parts.append(logo(node["logo"], x + w - 8, y + h - 6, 26))
     return "".join(parts) + "</g>"
 
 
@@ -318,17 +322,17 @@ def group_svg(group):
     label_x = group.get("label_x", x + 20)
     return (
         rect(group["box"], 16, fill, group["tone"] if dash else "border", 1.6, dash)
-        + text(label_x, y + 25, group["label"], 16, group["tone"], 650, limit=(x + 8, x + w - 8))
+        + text(label_x, y + 22, group["label"], 15, group["tone"], 650, limit=(x + 8, x + w - 8))
     )
 
 
 def panel_svg(panel):
     x, y, w, h = panel["box"]
     parts = [rect(panel["box"], 14, "card", "border"),
-             badge(panel["icon"], x + 18, y + 18, 40, panel["tone"]),
-             text(x + 72, y + 34, panel["title"], 21, weight=650, limit=(x + 70, x + w - 14))]
+             badge(panel["icon"], x + 14, y + 15, 36, panel["tone"]),
+             text(x + 62, y + 30, panel["title"], 19, weight=650, limit=(x + 60, x + w - 14))]
     parts += [
-        text(x + 72, y + 62 + 24 * number, line, 18, "muted", limit=(x + 70, x + w - 14))
+        text(x + 62, y + 54 + 21 * number, line, 16, "muted", limit=(x + 60, x + w - 14))
         for number, line in enumerate(panel["lines"])
     ]
     return "".join(parts)
@@ -337,14 +341,14 @@ def panel_svg(panel):
 def controls_svg(controls):
     x, y, w, h = controls["box"]
     parts = [rect(controls["box"], 16, "panel", "border"),
-             text(x + 20, y + 26, controls["label"], 16, "teal", 650)]
+             text(x + 20, y + 22, controls["label"], 15, "teal", 650)]
     step = (w - 20) / len(controls["items"])
     for number, item in enumerate(controls["items"]):
         left = x + 20 + number * step
-        parts.append(badge(item["icon"], left, y + 45, 44, "teal"))
-        limit = (left + 52, left + step - 8)
-        parts.append(text(left + 56, y + 63, item["title"], 17, weight=650, limit=limit))
-        parts.append(text(left + 56, y + 84, item["text"], 15, "muted", limit=limit))
+        parts.append(badge(item["icon"], left, y + 34, 38, "teal"))
+        limit = (left + 46, left + step - 8)
+        parts.append(text(left + 50, y + 50, item["title"], 16, weight=650, limit=limit))
+        parts.append(text(left + 50, y + 69, item["text"], 15, "muted", limit=limit))
     return "".join(parts)
 
 
@@ -357,9 +361,9 @@ def edge_label(edge, points):
     if ay == by:
         # "free" é o trecho sem bordas de grupo, para o rótulo não cruzar nenhuma linha.
         low, high = edge.get("free") or sorted((ax, bx))
-        return text((low + high) / 2, ay - 10, edge["label"], 13 if "free" in edge else 14, "text", 600, limit=(low, high),
-                    extra=middle)
-    return text(ax + 11, (ay + by) / 2 + 5, edge["label"], 14, "text", 600, limit=(ax, ax + 135))
+        return text((low + high) / 2, ay - 10, edge["label"], 12.5 if "free" in edge else 13.5, "text",
+                    600, limit=(low, high), extra=middle)
+    return text(ax + 11, edge.get("label_y", (ay + by) / 2) + 5, edge["label"], 13.5, "text", 600, limit=(ax, ax + 135))
 
 
 def build_svg(diagram):
@@ -375,17 +379,17 @@ def build_svg(diagram):
     embed = diagram.get("embed", False)
     if not embed:  # No dashboard, a página já traz o título.
         parts += [
-            logo("databricks", 78, 84, 58),
-            text(96, 58, diagram["title"], 34, weight=700, limit=(90, width - 30)),
-            text(96, 90, diagram["subtitle"], 20, "muted", limit=(90, width - 30)),
+            logo("databricks", 68, 68, 50),
+            text(82, 41, diagram["title"], 29, weight=700, limit=(80, width - 30)),
+            text(82, 65, diagram["subtitle"], 17, "muted", limit=(80, width - 30)),
         ]
     parts += [group_svg(group) for group in diagram["groups"]]
     for strip in diagram["strips"]:
         x, y, w, h = strip["box"]
         parts.append(rect(strip["box"], 8, "card", "border", 1.2))
-        parts.append(glyph("route", x + 10, y + 5, 20, "accent"))
+        parts.append(glyph("route", x + 10, y + 4, 20, "accent"))
         parts.append(
-            f'<text x="{x + 40}" y="{y + 20.5}" font-size="15" fill="var(--muted)" '
+            f'<text x="{x + 40}" y="{y + 19.5}" font-size="15" fill="var(--muted)" '
             f'data-fit="{x + 38},{x + w - 10}"><tspan font-weight="650" fill="var(--text)">'
             f'{escape(strip["title"])}:</tspan> {escape(strip["text"])}</text>'
         )
@@ -401,6 +405,10 @@ def build_svg(diagram):
         )
         labels.append(edge_label(edge, points))
     parts.append('<g id="particles"></g>')
+    parts += [  # Sombra discreta, fora do cartão para não entrar no foco nem no destaque.
+        f'<rect x="{x:g}" y="{y + 3:g}" width="{w:g}" height="{h:g}" rx="12" fill="var(--line)" '
+        'fill-opacity=".2"/>' for x, y, w, h in boxes.values()
+    ]
     parts += [node_svg(node, boxes[node["id"]], diagram["font"], embed) for node in diagram["nodes"]]
     parts += labels
     parts += [panel_svg(panel) for panel in diagram.get("panels", [])]
@@ -410,25 +418,24 @@ def build_svg(diagram):
         planned = diagram["planned"]
         x, y, w, h = planned["box"]
         parts.append(rect(planned["box"], 14, "bg", "muted", 1.6, ' stroke-dasharray="7 6"'))
-        parts.append(state_mark("plan", x + 28, y + 40, 9))
-        parts.append(text(x + 50, y + 46, planned["title"], 18, weight=650, limit=(x + 48, x + 300)))
+        parts.append(state_mark("plan", x + 28, y + 29, 9))
+        parts.append(text(x + 50, y + 35, planned["title"], 17, weight=650, limit=(x + 48, x + 300)))
         parts += [
-            text(x + 320, y + 34 + 24 * number, line, 17, "muted", limit=(x + 318, x + w - 12))
+            text(x + 320, y + 25 + 21 * number, line, 16, "muted", limit=(x + 318, x + w - 12))
             for number, line in enumerate(planned["lines"])
         ]
     parts.append('<g id="pill"></g>')
 
-    bar = height - 158
+    bar = height - FOOTER
     title, caption = diagram["caption"]
     parts.append(
-        rect((20, bar, width - 40, 86), 14, "panel", "border")
+        rect((18, bar, width - 36, 52), 12, "panel", "border")
         + '<g id="progress"></g>'
-        + '<g id="caption">'
-        + text(42, bar + 43, title, 22, weight=700, extra=' id="caption-title"')
-        + text(42, bar + 71, caption, 20, "muted", limit=(40, width - 40), extra=' id="caption-text"')
-        + "</g>"
+        + f'<text id="caption" x="36" y="{bar + 36}" font-size="17" fill="var(--muted)" '
+        + f'data-fit="34,{width - 34}"><tspan id="caption-title" font-weight="700" fill="var(--text)">'
+        + f'{escape(title)}</tspan><tspan id="caption-text" dx="14">{escape(caption)}</tspan></text>'
     )
-    x, y = 26, height - 30
+    x, y = 26, height - 17
     used = {edge["kind"] for edge in diagram["edges"]}
     for kind, label in KINDS_IN[language(diagram)].items():
         if kind in used:
@@ -436,13 +443,13 @@ def build_svg(diagram):
                 f'<path d="M{x} {y - 5}h42" stroke="var(--line)" stroke-width="2.4" fill="none" '
                 f'stroke-dasharray="{DASHES[kind] or "none"}" marker-end="url(#arrow)"/>'
             )
-            parts.append(text(x + 52, y, label, 16, "muted"))
+            parts.append(text(x + 52, y, label, 15, "muted"))
             x += 52 + len(label) * 8 + 34
     states = {node["state"] for node in diagram["nodes"]} | ({"plan"} if "planned" in diagram else set())
     for state, (label, _) in STATES_IN[language(diagram)].items():
         if state in states:
             parts.append(state_mark(state, x + 8, y - 5, 8))
-            parts.append(text(x + 24, y, label, 16, "muted", limit=(x, width - 20)))
+            parts.append(text(x + 24, y, label, 15, "muted", limit=(x, width - 20)))
             x += 24 + len(label) * 8 + 30
     return "".join(parts)
 
@@ -498,7 +505,7 @@ def html_page(diagram):
         },
         "scenes": diagram["scenes"],
         "width": diagram["size"][0],
-        "bar": diagram["size"][1] - 158,
+        "bar": diagram["size"][1] - FOOTER,
         "labels": words,
     }
     themes = "".join(
@@ -574,17 +581,17 @@ def drawio(diagram):
                f"dashed={int(dashed)};spacingLeft=16;fontSize={size};fontColor={colors['muted']};",
                f'<font color="{colors["text"]}"><b>{escape(title)}</b></font><br>{content}')
 
-    picture("brand", (24, 30, 50, 54), data_uri("databricks.svg", ","))
-    heading("title", (90, 20, 1780, 48), diagram["title"], 34, bold=True)
-    heading("subtitle", (90, 68, 1780, 32), diagram["subtitle"], 20, "muted")
+    picture("brand", (20, 18, 46, 50), data_uri("databricks.svg", ","))
+    heading("title", (80, 10, width - 110, 40), diagram["title"], 29, bold=True)
+    heading("subtitle", (80, 46, width - 110, 28), diagram["subtitle"], 17, "muted")
     for number, group in enumerate(diagram["groups"]):
         fill = colors["inner"] if group.get("inner") else colors["panel"]
         dashed = int(bool(group.get("dashed") or group.get("inner")))
         indent = group.get("label_x", group["box"][0] + 18) - group["box"][0] - 4
         vertex(f"group-{number}", group["box"],
                f"{base}fillColor={fill};strokeColor={colors[group['tone'] if dashed else 'border']};"
-               f"dashed={dashed};verticalAlign=top;spacingLeft={indent};spacingTop=2;"
-               f"fontSize=16;fontStyle=1;fontColor={colors[group['tone']]};", escape(group["label"]))
+               f"dashed={dashed};verticalAlign=top;spacingLeft={indent};spacingTop=0;"
+               f"fontSize=15;fontStyle=1;fontColor={colors[group['tone']]};", escape(group["label"]))
     for number, strip in enumerate(diagram["strips"]):
         vertex(f"strip-{number}", strip["box"],
                f"{base}fillColor={colors['card']};strokeColor={colors['border']};spacingLeft=14;"
@@ -599,24 +606,26 @@ def drawio(diagram):
         else:
             lines = node["lines"]
         content = "<br>".join(escape(line) for line in lines)
+        size = 12 if len(lines) > 4 else font["line"]
         vertex(f"n-{node['id']}", boxes[node["id"]],
-               f"{base}verticalAlign=top;spacingLeft=12;spacingTop=8;fillColor={colors['card']};"
-               f"strokeColor={colors[node['tone']]};strokeWidth=1.6;fontSize={font['line']};"
+               f"{base}verticalAlign=top;spacingLeft=12;spacingTop=4;fillColor={colors['card']};"
+               f"strokeColor={colors[node['tone']]};strokeWidth=1.6;fontSize={size};"
                f"fontColor={colors['muted']};",
-               f'<div style="padding-left:50px"><font color="{colors["text"]}" '
+               f'<div style="padding-left:50px;white-space:nowrap"><font color="{colors["text"]}" '
                f'style="font-size:{font["title"]}px"><b>{escape(node["title"])}</b></font><br>'
-               f'<font color="{colors[node["tone"]]}"><b>{escape(node["tech"])}</b></font></div>'
+               f'<font color="{colors[node["tone"]]}" style="font-size:{font["tech"] - 2}px">'
+               f'<b>{escape(node["tech"])}</b></font></div>'
                f'<div style="padding-top:4px">{content}</div>')
         if "rows" not in node:
             # Texto do estado em objeto próprio, para continuar editável.
-            heading(f"state-{node['id']}", (x + 12, y + h - 36, w - 66, 26),
+            heading(f"state-{node['id']}", (x + 12, y + h - 31, w - 56, 26),
                     f"● {STATES[node['state']][0]}", font["chip"],
                     {"run": "ok", "impl": "accent", "off": "warn"}[node["state"]], True)
         encoded = base64.b64encode(glyph_file(node["icon"], node["tone"]).encode()).decode()
-        picture(f"icon-{node['id']}", (x + 16, y + 14, 38, 38), f"data:image/svg+xml,{encoded}")
+        picture(f"icon-{node['id']}", (x + 13, y + 12, 34, 34), f"data:image/svg+xml,{encoded}")
         if node.get("logo"):
             name, ratio, _ = LOGOS[node["logo"]]
-            picture(f"logo-{node['id']}", (x + w - 12 - 24 * ratio, y + h - 34, 24 * ratio, 24),
+            picture(f"logo-{node['id']}", (x + w - 10 - 20 * ratio, y + h - 28, 20 * ratio, 20),
                     data_uri(name, ","))
     dashes = {"data": "", "control": "dashed=1;dashPattern=1 3;", "off": "dashed=1;dashPattern=8 6;"}
     for edge in diagram["edges"]:
@@ -650,22 +659,22 @@ def drawio(diagram):
             for x, y in points[1:-1]:
                 ET.SubElement(array, "mxPoint", x=f"{x:g}", y=f"{y:g}")
     for number, panel in enumerate(diagram.get("panels", [])):
-        boxed(f"panel-{number}", panel["box"], panel["title"], panel["lines"], panel["tone"], size=18)
+        boxed(f"panel-{number}", panel["box"], panel["title"], panel["lines"], panel["tone"], size=16)
     if "controls" in diagram:
         x, y, w, h = diagram["controls"]["box"]
-        heading("controls-title", (x + 12, y, 700, 34), diagram["controls"]["label"], 16, "teal", True)
+        heading("controls-title", (x + 12, y, 700, 30), diagram["controls"]["label"], 16, "teal", True)
         items = diagram["controls"]["items"]
         step = w / len(items)
         for number, item in enumerate(items):
-            boxed(f"control-{number}", (x + number * step, y + 36, step - 12, 70), item["title"],
-                  [item["text"]], "teal", size=15)
+            boxed(f"control-{number}", (x + 8 + number * step, y + 32, step - 16, 46), item["title"],
+                  [item["text"]], "teal", size=14)
     if "planned" in diagram:
         boxed("planned", diagram["planned"]["box"], diagram["planned"]["title"],
-              diagram["planned"]["lines"], "muted", True)
-    boxed("caption", (20, height - 158, width - 40, 86), diagram["caption"][0],
-          [diagram["caption"][1]], "border", size=18)
+              diagram["planned"]["lines"], "muted", True, 15)
+    boxed("caption", (18, height - FOOTER, width - 36, 52), diagram["caption"][0],
+          [diagram["caption"][1]], "border", size=15)
     legend = "Linha cheia: dados · pontilhada: comando, registro ou consulta · tracejada: existe no código, "
-    heading("legend", (26, height - 52, width - 50, 34), legend + "desligada por padrão", 16, "muted")
+    heading("legend", (26, height - 40, width - 50, 30), legend + "desligada por padrão", 15, "muted")
     ET.indent(file)
     return ET.tostring(file, encoding="unicode") + "\n"
 
