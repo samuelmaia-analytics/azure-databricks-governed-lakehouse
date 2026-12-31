@@ -473,6 +473,6 @@ em Azure Databricks permanecem fora do escopo implementado nesta revisão.
 
 **Samuel de Andrade Maia — Data Engineer | Analytics Engineer**
 
-Atuo na **Avanade** desde **20/10/2026**, como Analyst, Data Engineering (Engenheiro de Dados Pleno). Este é um **projeto pessoal de portfólio**; suas implementações, dados e resultados não representam entregas da Avanade ou de seus clientes.
+Atuo na **Avanade** desde **20/10/2026**, como Analyst, Data Engineering (Engenheiro de Dados). Este é um **projeto pessoal de portfólio**; suas implementações, dados e resultados não representam entregas da Avanade ou de seus clientes.
 
 [LinkedIn](https://www.linkedin.com/in/samuelmaia-analytics/) · [Portfólio](https://www.samuelmaia-analytics.com.br/) · [Currículo em PDF](https://samuelmaia-analytics.github.io/samuelmaia-analytics/assets/Samuel_Maia_Curriculo.pdf)
