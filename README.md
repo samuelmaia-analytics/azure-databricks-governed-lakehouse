@@ -1,16 +1,40 @@
-# Azure Databricks Governed Lakehouse
+<h1 align="center">Azure Databricks Governed Lakehouse</h1>
 
-**Português** · [English](README.en.md) · [Portfólio](https://www.samuelmaia-analytics.com.br/)
+<p align="center"><strong>Um Lakehouse que confere as contagens antes de gravar.</strong></p>
+
+<p align="center"><strong>Português</strong> · <a href="README.en.md">English</a> · <a href="https://www.samuelmaia-analytics.com.br/">Portfólio</a></p>
 
 Um join sem granularidade definida multiplica linhas e distorce a análise sem gerar erro. Construí este Lakehouse em PySpark e Delta Lake para equipes de dados que precisam confiar nas contagens: cada camada confere os dados antes de gravar, e a publicação para quando algo não fecha.
 
 [![CI](https://github.com/samuelmaia-analytics/azure-databricks-governed-lakehouse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samuelmaia-analytics/azure-databricks-governed-lakehouse/actions/workflows/ci.yml) Em 31/12/2026, **568 testes automatizados e 43 de navegador** passaram no CI, com dados sintéticos.
 
+## Por que a contagem não infla
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/architecture/grain/grain-pt-light.svg">
+  <img src="docs/architecture/grain/grain-pt-dark.svg" alt="Três pedidos viram seis linhas no join direto. No projeto, os itens são agregados por pedido antes do join, o resultado continua com três linhas, e a Gold só é gravada depois das conferências." width="960">
+</picture>
+
+A animação usa pedidos fictícios e mostra dois exemplos, não uma execução. Uma chave repetida já é bloqueada no Publication Gate; a Gold confere de novo, porque um erro nesse ponto altera todas as contagens seguintes. O diagrama é gerado por [`generate_grain_diagram.py`](scripts/generate_grain_diagram.py).
+
+## O que o pipeline garante, e como isso é testado
+
+| Garantia | Como funciona | Teste |
+|---|---|---|
+| **Item repetido não infla o pedido** | A chave de pedido e produto é conferida antes de agregar. Repetição gera erro, sem deduplicação silenciosa. | [`test_duplicate_items_cannot_inflate_baskets`](tests/gold/test_fact_orders.py) |
+| **Cesta desconhecida não vira zero** | Pedidos sem itens informados ficam com métricas nulas. | [`test_test_basket_metrics_unknown_and_coverage_zero`](tests/gold/test_user_behavior.py) |
+| **Um dataset recusado impede todos** | O Gate avalia os seis antes da primeira escrita na Silver. | [`test_gate_refusal_prevents_all_silver_and_gold_writes`](tests/pipelines/test_execution.py) |
+| **Linhas inválidas ficam guardadas** | Vão para a quarentena antes de a publicação ser recusada. | [`test_rejected_rows_quarantined_before_gate_refusal`](tests/pipelines/test_execution.py) |
+| **A Gold não mistura execuções** | As tabelas da Silver precisam vir da mesma execução. | [`test_gold_refuses_mixed_silver_runs_before_writing`](tests/pipelines/test_gold_runs.py) |
+
+**O que ainda não é garantido:** cada tabela tem a própria transação. Se a escrita falhar no meio, parte das tabelas pode ficar na versão nova, e a [recuperação](docs/recovery.md) é manual.
+
+## Como funciona
+
 <img src="docs/architecture/executive/architecture.gif" width="900" alt="Animação do fluxo: os arquivos são recebidos, registrados e conferidos; dados aprovados seguem para os resumos; em outra execução, o Gate bloqueia a publicação e as linhas com erro vão para a quarentena">
 
 A animação mostra uma execução aprovada e outra recusada. Ela ilustra a ordem das etapas, não o tempo nem o volume. Veja também o [diagrama técnico](docs/architecture/technical/architecture.png) e as [evidências no código](docs/architecture/EVIDENCE.md).
 
-## Como funciona
 
 | Camada | O que faz |
 |---|---|
