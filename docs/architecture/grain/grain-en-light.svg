@@ -1,0 +1,282 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 800" width="960" height="800" role="img" aria-labelledby="t d"><title id="t">Lakehouse: aggregating items before the join keeps one row per order</title><desc id="d">Three orders and five items. With a direct join, the three orders become six rows. In the project, items are aggregated per order before the join, and the result still has three rows; the order with no item data gets a null count. Keys, rows, totals and products are checked before writing. If anything fails, no Gold table is written.</desc>
+<rect x="0" y="0" width="960" height="800" rx="16" fill="#ffffff"/>
+<rect x="12" y="12" width="456" height="242" rx="14" fill="#f3f6fb"/>
+<text x="28" y="38" font-size="16.5" font-weight="700" fill="#14233a" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">Orders</text>
+<text x="104" y="38" font-size="13.5" font-weight="400" fill="#4c5f7b" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">one row per order</text>
+<text x="44" y="70" font-size="12" font-weight="600" fill="#4c5f7b" font-family="ui-monospace,Consolas,Menlo,monospace">order_id</text>
+<text x="178" y="70" font-size="12" font-weight="600" fill="#4c5f7b" font-family="ui-monospace,Consolas,Menlo,monospace">eval_set</text>
+<g>
+<rect x="28" y="82" width="424" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="28" y="82" width="5" height="22" rx="2" fill="#2563c9"/>
+<text x="44" y="98" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">101</text>
+<text x="178" y="98" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">prior</text>
+</g>
+<g>
+<rect x="28" y="108" width="424" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="28" y="108" width="5" height="22" rx="2" fill="#8a5a00"/>
+<text x="44" y="124" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">102</text>
+<text x="178" y="124" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">train</text>
+</g>
+<g>
+<rect x="28" y="134" width="424" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="28" y="134" width="5" height="22" rx="2" fill="#4c5f7b"/>
+<text x="44" y="150" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">103</text>
+<text x="178" y="150" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">test</text>
+</g>
+<rect x="492" y="12" width="456" height="242" rx="14" fill="#f3f6fb"/>
+<text x="508" y="38" font-size="16.5" font-weight="700" fill="#14233a" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">Items</text>
+<text x="564" y="38" font-size="13.5" font-weight="400" fill="#4c5f7b" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">one row per product in the order</text>
+<text x="524" y="70" font-size="12" font-weight="600" fill="#4c5f7b" font-family="ui-monospace,Consolas,Menlo,monospace">order_id</text>
+<text x="658" y="70" font-size="12" font-weight="600" fill="#4c5f7b" font-family="ui-monospace,Consolas,Menlo,monospace">product_id</text>
+<g>
+<rect x="508" y="82" width="424" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="508" y="82" width="5" height="22" rx="2" fill="#2563c9"/>
+<text x="524" y="98" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">101</text>
+<text x="658" y="98" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">A</text>
+</g>
+<g>
+<rect x="508" y="108" width="424" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="508" y="108" width="5" height="22" rx="2" fill="#2563c9"/>
+<text x="524" y="124" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">101</text>
+<text x="658" y="124" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">B</text>
+</g>
+<g>
+<rect x="508" y="134" width="424" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="508" y="134" width="5" height="22" rx="2" fill="#2563c9"/>
+<text x="524" y="150" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">101</text>
+<text x="658" y="150" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">C</text>
+</g>
+<g>
+<rect x="508" y="160" width="424" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="508" y="160" width="5" height="22" rx="2" fill="#8a5a00"/>
+<text x="524" y="176" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">102</text>
+<text x="658" y="176" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">A</text>
+</g>
+<g>
+<rect x="508" y="186" width="424" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="508" y="186" width="5" height="22" rx="2" fill="#8a5a00"/>
+<text x="524" y="202" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">102</text>
+<text x="658" y="202" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">D</text>
+</g>
+<rect x="12" y="298" width="456" height="276" rx="14" fill="#f3f6fb" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="28" y="324" font-size="16.5" font-weight="700" fill="#b3261e" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">Direct join</text>
+<text x="28" y="345" font-size="13" font-weight="400" fill="#4c5f7b" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">For comparison only. The project does not do this.</text>
+<text x="28" y="560" font-size="15.5" font-weight="700" fill="#b3261e" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">3 orders become 6 rows</text>
+<rect x="492" y="298" width="456" height="276" rx="14" fill="#f3f6fb" stroke="#137a47" stroke-width="1.8"/>
+<text x="508" y="324" font-size="16.5" font-weight="700" fill="#137a47" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">What the project does</text>
+<text x="508" y="345" font-size="13" font-weight="400" fill="#4c5f7b" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">Aggregates per order, and only then joins.</text>
+<text x="508" y="560" font-size="15.5" font-weight="700" fill="#137a47" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">3 orders, 3 rows</text>
+<text x="44" y="372" font-size="12" font-weight="600" fill="#4c5f7b" font-family="ui-monospace,Consolas,Menlo,monospace">order_id</text>
+<text x="178" y="372" font-size="12" font-weight="600" fill="#4c5f7b" font-family="ui-monospace,Consolas,Menlo,monospace">product_id</text>
+<g>
+<rect x="28" y="382" width="424" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="28" y="382" width="5" height="22" rx="2" fill="#2563c9"/>
+<text x="44" y="398" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">101</text>
+<text x="178" y="398" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">A</text>
+</g>
+<g>
+<rect x="28" y="408" width="424" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="28" y="408" width="5" height="22" rx="2" fill="#2563c9"/>
+<text x="44" y="424" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">101</text>
+<text x="178" y="424" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">B</text>
+</g>
+<g>
+<rect x="28" y="434" width="424" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="28" y="434" width="5" height="22" rx="2" fill="#2563c9"/>
+<text x="44" y="450" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">101</text>
+<text x="178" y="450" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">C</text>
+</g>
+<g>
+<rect x="28" y="460" width="424" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="28" y="460" width="5" height="22" rx="2" fill="#8a5a00"/>
+<text x="44" y="476" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">102</text>
+<text x="178" y="476" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">A</text>
+</g>
+<g>
+<rect x="28" y="486" width="424" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="28" y="486" width="5" height="22" rx="2" fill="#8a5a00"/>
+<text x="44" y="502" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">102</text>
+<text x="178" y="502" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">D</text>
+</g>
+<g>
+<rect x="28" y="512" width="424" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="28" y="512" width="5" height="22" rx="2" fill="#4c5f7b"/>
+<text x="44" y="528" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">103</text>
+<text x="178" y="528" font-size="13" font-weight="600" fill="#4c5f7b" font-family="ui-monospace,Consolas,Menlo,monospace">NULL</text>
+</g>
+<text x="524" y="372" font-size="12" font-weight="600" fill="#4c5f7b" font-family="ui-monospace,Consolas,Menlo,monospace">items per order</text>
+<g>
+<rect x="508" y="393" width="152" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="508" y="393" width="5" height="22" rx="2" fill="#2563c9"/>
+<text x="524" y="409" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">101</text>
+<text x="608" y="409" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">3</text>
+</g>
+<g>
+<rect x="508" y="419" width="152" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="508" y="419" width="5" height="22" rx="2" fill="#8a5a00"/>
+<text x="524" y="435" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">102</text>
+<text x="608" y="435" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">2</text>
+</g>
+<text x="706" y="372" font-size="12" font-weight="600" fill="#4c5f7b" font-family="ui-monospace,Consolas,Menlo,monospace">order_id</text>
+<text x="800" y="372" font-size="12" font-weight="600" fill="#4c5f7b" font-family="ui-monospace,Consolas,Menlo,monospace">item_count</text>
+<g>
+<rect x="690" y="382" width="242" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="690" y="382" width="5" height="22" rx="2" fill="#2563c9"/>
+<text x="706" y="398" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">101</text>
+<text x="800" y="398" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">3</text>
+</g>
+<g>
+<rect x="690" y="408" width="242" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="690" y="408" width="5" height="22" rx="2" fill="#8a5a00"/>
+<text x="706" y="424" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">102</text>
+<text x="800" y="424" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">2</text>
+</g>
+<g>
+<rect x="690" y="434" width="242" height="22" rx="5" fill="#ffffff" stroke="#b9c8de" stroke-width="1"/>
+<rect x="690" y="434" width="5" height="22" rx="2" fill="#4c5f7b"/>
+<text x="706" y="450" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">103</text>
+<text x="800" y="450" font-size="13" font-weight="600" fill="#4c5f7b" font-family="ui-monospace,Consolas,Menlo,monospace">NULL</text>
+</g>
+<text x="690" y="482" font-size="13" font-weight="600" fill="#137a47" font-family="ui-monospace,Consolas,Menlo,monospace">fact_orders</text>
+<text x="508" y="534" font-size="14" font-weight="400" fill="#14233a" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">No item data: null, not zero</text>
+<rect x="12" y="596" width="936" height="152" rx="14" fill="#f3f6fb"/>
+<text x="28" y="620" font-size="15.5" font-weight="700" fill="#14233a" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">Check everything before writing Gold</text>
+<rect x="28" y="632" width="168" height="92" rx="10" fill="#ffffff" stroke="#b9c8de" stroke-width="1.2"/>
+<text x="41" y="656" font-size="12" font-weight="600" fill="#2563c9" font-family="ui-monospace,Consolas,Menlo,monospace">key</text>
+<text x="41" y="681" font-size="15.5" font-weight="700" fill="#14233a" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">No duplicates</text>
+<text x="41" y="704" font-size="12.5" font-weight="400" fill="#4c5f7b" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">One row per key</text>
+<rect x="212" y="632" width="168" height="92" rx="10" fill="#ffffff" stroke="#b9c8de" stroke-width="1.2"/>
+<text x="225" y="656" font-size="12" font-weight="600" fill="#2563c9" font-family="ui-monospace,Consolas,Menlo,monospace">rows</text>
+<text x="225" y="681" font-size="15.5" font-weight="700" fill="#14233a" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">3 = 3</text>
+<text x="225" y="704" font-size="12.5" font-weight="400" fill="#4c5f7b" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">Same as in Silver</text>
+<rect x="396" y="632" width="168" height="92" rx="10" fill="#ffffff" stroke="#b9c8de" stroke-width="1.2"/>
+<text x="409" y="656" font-size="12" font-weight="600" fill="#2563c9" font-family="ui-monospace,Consolas,Menlo,monospace">totals</text>
+<text x="409" y="681" font-size="15.5" font-weight="700" fill="#14233a" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">3 + 2 = 5</text>
+<text x="409" y="704" font-size="12.5" font-weight="400" fill="#4c5f7b" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">No item lost</text>
+<rect x="580" y="632" width="168" height="92" rx="10" fill="#ffffff" stroke="#b9c8de" stroke-width="1.2"/>
+<text x="593" y="656" font-size="12" font-weight="600" fill="#2563c9" font-family="ui-monospace,Consolas,Menlo,monospace">products</text>
+<text x="593" y="681" font-size="15.5" font-weight="700" fill="#14233a" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">All exist</text>
+<text x="593" y="704" font-size="12.5" font-weight="400" fill="#4c5f7b" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">In dim_product</text>
+<rect x="764" y="632" width="168" height="44" rx="9" fill="#ffffff" stroke="#137a47" stroke-width="1.8"/>
+<text x="777" y="651" font-size="14.5" font-weight="700" fill="#137a47" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">Write</text>
+<text x="777" y="668" font-size="12.5" font-weight="400" fill="#4c5f7b" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">4 Gold tables</text>
+<rect x="764" y="680" width="168" height="44" rx="9" fill="#ffffff" stroke="#b3261e" stroke-width="1.8"/>
+<text x="777" y="699" font-size="14.5" font-weight="700" fill="#b3261e" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">Stop</text>
+<text x="777" y="716" font-size="12.5" font-weight="400" fill="#4c5f7b" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">Gold is not written</text>
+<defs><marker id="arrow-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#137a47"/></marker></defs>
+<defs><marker id="arrow-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<path d="M240 275H720" stroke="#b9c8de" stroke-width="2.2"/>
+<path d="M240 254V296" fill="none" stroke="#b3261e" stroke-width="2.2" marker-end="url(#arrow-bad)"/>
+<path d="M720 254V296" fill="none" stroke="#137a47" stroke-width="2.2" marker-end="url(#arrow-ok)"/>
+<path d="M664 419H686" fill="none" stroke="#137a47" stroke-width="2.2" marker-end="url(#arrow-ok)"/>
+<path d="M720 574V594" fill="none" stroke="#137a47" stroke-width="2.2" marker-end="url(#arrow-ok)"/>
+<path d="M196 678H210" fill="none" stroke="#137a47" stroke-width="2.2" marker-end="url(#arrow-ok)"/>
+<path d="M380 678H394" fill="none" stroke="#137a47" stroke-width="2.2" marker-end="url(#arrow-ok)"/>
+<path d="M564 678H578" fill="none" stroke="#137a47" stroke-width="2.2" marker-end="url(#arrow-ok)"/>
+<path d="M748 678H756V655H762" fill="none" stroke="#137a47" stroke-width="2.2" marker-end="url(#arrow-ok)"/>
+<path d="M748 678H756V703H762" fill="none" stroke="#b3261e" stroke-width="2.2" marker-end="url(#arrow-bad)"/>
+<g class="legend">
+<text x="28" y="778" font-size="13.5" font-weight="400" fill="#4c5f7b" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">Made-up orders and products. The rules are the ones in the code.</text>
+</g>
+<g class="hidden" id="example_ok">
+<text x="28" y="778" font-size="14" font-weight="600" fill="#14233a" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">Example 1: the counts match, and Gold is written.</text>
+</g>
+<g class="hidden" id="example_bad">
+<text x="28" y="778" font-size="14" font-weight="600" fill="#14233a" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">Example 2: a repeated item reaches Gold. The key check fails, and Gold is not written.</text>
+</g>
+<rect x="28" y="382" width="424" height="22" rx="6" fill="none" stroke="#b3261e" stroke-width="3.2" class="hidden" id="direct0"/>
+<rect x="28" y="408" width="424" height="22" rx="6" fill="none" stroke="#b3261e" stroke-width="3.2" class="hidden" id="direct1"/>
+<rect x="28" y="434" width="424" height="22" rx="6" fill="none" stroke="#b3261e" stroke-width="3.2" class="hidden" id="direct2"/>
+<rect x="28" y="460" width="424" height="22" rx="6" fill="none" stroke="#b3261e" stroke-width="3.2" class="hidden" id="direct3"/>
+<rect x="28" y="486" width="424" height="22" rx="6" fill="none" stroke="#b3261e" stroke-width="3.2" class="hidden" id="direct4"/>
+<rect x="28" y="512" width="424" height="22" rx="6" fill="none" stroke="#b3261e" stroke-width="3.2" class="hidden" id="direct5"/>
+<rect x="508" y="393" width="152" height="22" rx="6" fill="none" stroke="#137a47" stroke-width="3.2" class="hidden" id="grouped0"/>
+<rect x="508" y="419" width="152" height="22" rx="6" fill="none" stroke="#137a47" stroke-width="3.2" class="hidden" id="grouped1"/>
+<rect x="690" y="382" width="242" height="22" rx="6" fill="none" stroke="#137a47" stroke-width="3.2" class="hidden" id="fact0"/>
+<rect x="690" y="408" width="242" height="22" rx="6" fill="none" stroke="#137a47" stroke-width="3.2" class="hidden" id="fact1"/>
+<rect x="690" y="434" width="242" height="22" rx="6" fill="none" stroke="#137a47" stroke-width="3.2" class="hidden" id="fact2"/>
+<rect x="28" y="632" width="168" height="92" rx="10" fill="none" stroke="#137a47" stroke-width="3.2" class="hidden" id="check0"/>
+<rect x="212" y="632" width="168" height="92" rx="10" fill="none" stroke="#137a47" stroke-width="3.2" class="hidden" id="check1"/>
+<rect x="396" y="632" width="168" height="92" rx="10" fill="none" stroke="#137a47" stroke-width="3.2" class="hidden" id="check2"/>
+<rect x="580" y="632" width="168" height="92" rx="10" fill="none" stroke="#137a47" stroke-width="3.2" class="hidden" id="check3"/>
+<rect x="28" y="632" width="168" height="92" rx="10" fill="none" stroke="#b3261e" stroke-width="3.2" class="hidden" id="key-failed"/>
+<rect x="764" y="632" width="168" height="44" rx="9" fill="none" stroke="#137a47" stroke-width="3.2" class="hidden" id="write"/>
+<rect x="764" y="680" width="168" height="44" rx="9" fill="none" stroke="#b3261e" stroke-width="3.2" class="hidden" id="stop"/>
+<g class="hidden" id="repeated">
+<rect x="508" y="212" width="424" height="22" rx="5" fill="#ffffff" stroke="#b3261e" stroke-width="1.6"/>
+<rect x="508" y="212" width="5" height="22" rx="2" fill="#b3261e"/>
+<text x="524" y="228" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">101</text>
+<text x="658" y="228" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">A</text>
+</g>
+<rect x="508" y="82" width="424" height="22" rx="6" fill="none" stroke="#b3261e" stroke-width="3.2" class="hidden" id="original"/>
+<g class="hidden" id="to-direct0">
+<rect x="508" y="82" width="64" height="22" rx="5" fill="#ffffff" stroke="#2563c9" stroke-width="1.6"/>
+<rect x="508" y="82" width="5" height="22" rx="2" fill="#2563c9"/>
+<text x="524" y="98" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">101</text>
+</g>
+<g class="hidden" id="to-group0">
+<rect x="508" y="82" width="64" height="22" rx="5" fill="#ffffff" stroke="#2563c9" stroke-width="1.6"/>
+<rect x="508" y="82" width="5" height="22" rx="2" fill="#2563c9"/>
+<text x="524" y="98" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">101</text>
+</g>
+<g class="hidden" id="to-direct1">
+<rect x="508" y="108" width="64" height="22" rx="5" fill="#ffffff" stroke="#2563c9" stroke-width="1.6"/>
+<rect x="508" y="108" width="5" height="22" rx="2" fill="#2563c9"/>
+<text x="524" y="124" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">101</text>
+</g>
+<g class="hidden" id="to-group1">
+<rect x="508" y="108" width="64" height="22" rx="5" fill="#ffffff" stroke="#2563c9" stroke-width="1.6"/>
+<rect x="508" y="108" width="5" height="22" rx="2" fill="#2563c9"/>
+<text x="524" y="124" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">101</text>
+</g>
+<g class="hidden" id="to-direct2">
+<rect x="508" y="134" width="64" height="22" rx="5" fill="#ffffff" stroke="#2563c9" stroke-width="1.6"/>
+<rect x="508" y="134" width="5" height="22" rx="2" fill="#2563c9"/>
+<text x="524" y="150" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">101</text>
+</g>
+<g class="hidden" id="to-group2">
+<rect x="508" y="134" width="64" height="22" rx="5" fill="#ffffff" stroke="#2563c9" stroke-width="1.6"/>
+<rect x="508" y="134" width="5" height="22" rx="2" fill="#2563c9"/>
+<text x="524" y="150" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">101</text>
+</g>
+<g class="hidden" id="to-direct3">
+<rect x="508" y="160" width="64" height="22" rx="5" fill="#ffffff" stroke="#8a5a00" stroke-width="1.6"/>
+<rect x="508" y="160" width="5" height="22" rx="2" fill="#8a5a00"/>
+<text x="524" y="176" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">102</text>
+</g>
+<g class="hidden" id="to-group3">
+<rect x="508" y="160" width="64" height="22" rx="5" fill="#ffffff" stroke="#8a5a00" stroke-width="1.6"/>
+<rect x="508" y="160" width="5" height="22" rx="2" fill="#8a5a00"/>
+<text x="524" y="176" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">102</text>
+</g>
+<g class="hidden" id="to-direct4">
+<rect x="508" y="186" width="64" height="22" rx="5" fill="#ffffff" stroke="#8a5a00" stroke-width="1.6"/>
+<rect x="508" y="186" width="5" height="22" rx="2" fill="#8a5a00"/>
+<text x="524" y="202" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">102</text>
+</g>
+<g class="hidden" id="to-group4">
+<rect x="508" y="186" width="64" height="22" rx="5" fill="#ffffff" stroke="#8a5a00" stroke-width="1.6"/>
+<rect x="508" y="186" width="5" height="22" rx="2" fill="#8a5a00"/>
+<text x="524" y="202" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">102</text>
+</g>
+<g class="hidden" id="to-fact0">
+<rect x="28" y="82" width="64" height="22" rx="5" fill="#ffffff" stroke="#2563c9" stroke-width="1.6"/>
+<rect x="28" y="82" width="5" height="22" rx="2" fill="#2563c9"/>
+<text x="44" y="98" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">101</text>
+</g>
+<g class="hidden" id="to-fact1">
+<rect x="28" y="108" width="64" height="22" rx="5" fill="#ffffff" stroke="#8a5a00" stroke-width="1.6"/>
+<rect x="28" y="108" width="5" height="22" rx="2" fill="#8a5a00"/>
+<text x="44" y="124" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">102</text>
+</g>
+<g class="hidden" id="to-fact2">
+<rect x="28" y="134" width="64" height="22" rx="5" fill="#ffffff" stroke="#4c5f7b" stroke-width="1.6"/>
+<rect x="28" y="134" width="5" height="22" rx="2" fill="#4c5f7b"/>
+<text x="44" y="150" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">103</text>
+</g>
+<g class="hidden" id="to-direct5">
+<rect x="28" y="134" width="64" height="22" rx="5" fill="#ffffff" stroke="#4c5f7b" stroke-width="1.6"/>
+<rect x="28" y="134" width="5" height="22" rx="2" fill="#4c5f7b"/>
+<text x="44" y="150" font-size="13" font-weight="600" fill="#14233a" font-family="ui-monospace,Consolas,Menlo,monospace">103</text>
+</g>
+<style>.hidden{opacity:0}@media (prefers-reduced-motion:no-preference){.legend{opacity:0}@keyframes k-example_ok{0%,0.00%{opacity:0}0.85%,64.41%{opacity:1}66.10%,100%{opacity:0}}#example_ok{animation:k-example_ok 29.5s linear infinite}@keyframes k-to-direct0{0%,2.03%{opacity:0;transform:translate(0,0)}2.44%{opacity:1;transform:translate(0,0)}4.88%{opacity:1;transform:translate(-480px,300px)}5.42%,100%{opacity:0;transform:translate(-480px,300px)}}#to-direct0{animation:k-to-direct0 29.5s ease-in-out infinite}@keyframes k-direct0{0%,5.08%{opacity:0}5.93%,21.02%{opacity:1}22.71%,100%{opacity:0}}#direct0{animation:k-direct0 29.5s linear infinite}@keyframes k-to-direct1{0%,3.90%{opacity:0;transform:translate(0,0)}4.31%{opacity:1;transform:translate(0,0)}6.75%{opacity:1;transform:translate(-480px,300px)}7.29%,100%{opacity:0;transform:translate(-480px,300px)}}#to-direct1{animation:k-to-direct1 29.5s ease-in-out infinite}@keyframes k-direct1{0%,6.95%{opacity:0}7.80%,21.02%{opacity:1}22.71%,100%{opacity:0}}#direct1{animation:k-direct1 29.5s linear infinite}@keyframes k-to-direct2{0%,5.76%{opacity:0;transform:translate(0,0)}6.17%{opacity:1;transform:translate(0,0)}8.61%{opacity:1;transform:translate(-480px,300px)}9.15%,100%{opacity:0;transform:translate(-480px,300px)}}#to-direct2{animation:k-to-direct2 29.5s ease-in-out infinite}@keyframes k-direct2{0%,8.81%{opacity:0}9.66%,21.02%{opacity:1}22.71%,100%{opacity:0}}#direct2{animation:k-direct2 29.5s linear infinite}@keyframes k-to-direct3{0%,7.63%{opacity:0;transform:translate(0,0)}8.03%{opacity:1;transform:translate(0,0)}10.47%{opacity:1;transform:translate(-480px,300px)}11.02%,100%{opacity:0;transform:translate(-480px,300px)}}#to-direct3{animation:k-to-direct3 29.5s ease-in-out infinite}@keyframes k-direct3{0%,10.68%{opacity:0}11.53%,21.02%{opacity:1}22.71%,100%{opacity:0}}#direct3{animation:k-direct3 29.5s linear infinite}@keyframes k-to-direct4{0%,9.49%{opacity:0;transform:translate(0,0)}9.90%{opacity:1;transform:translate(0,0)}12.34%{opacity:1;transform:translate(-480px,300px)}12.88%,100%{opacity:0;transform:translate(-480px,300px)}}#to-direct4{animation:k-to-direct4 29.5s ease-in-out infinite}@keyframes k-direct4{0%,12.54%{opacity:0}13.39%,21.02%{opacity:1}22.71%,100%{opacity:0}}#direct4{animation:k-direct4 29.5s linear infinite}@keyframes k-to-direct5{0%,11.36%{opacity:0;transform:translate(0,0)}11.76%{opacity:1;transform:translate(0,0)}14.20%{opacity:1;transform:translate(0px,378px)}14.75%,100%{opacity:0;transform:translate(0px,378px)}}#to-direct5{animation:k-to-direct5 29.5s ease-in-out infinite}@keyframes k-direct5{0%,14.41%{opacity:0}15.25%,21.02%{opacity:1}22.71%,100%{opacity:0}}#direct5{animation:k-direct5 29.5s linear infinite}@keyframes k-to-group0{0%,22.37%{opacity:0;transform:translate(0,0)}22.78%{opacity:1;transform:translate(0,0)}25.22%{opacity:1;transform:translate(0px,311px)}25.76%,100%{opacity:0;transform:translate(0px,311px)}}#to-group0{animation:k-to-group0 29.5s ease-in-out infinite}@keyframes k-to-group1{0%,23.90%{opacity:0;transform:translate(0,0)}24.31%{opacity:1;transform:translate(0,0)}26.75%{opacity:1;transform:translate(0px,285px)}27.29%,100%{opacity:0;transform:translate(0px,285px)}}#to-group1{animation:k-to-group1 29.5s ease-in-out infinite}@keyframes k-to-group2{0%,25.42%{opacity:0;transform:translate(0,0)}25.83%{opacity:1;transform:translate(0,0)}28.27%{opacity:1;transform:translate(0px,259px)}28.81%,100%{opacity:0;transform:translate(0px,259px)}}#to-group2{animation:k-to-group2 29.5s ease-in-out infinite}@keyframes k-to-group3{0%,26.95%{opacity:0;transform:translate(0,0)}27.36%{opacity:1;transform:translate(0,0)}29.80%{opacity:1;transform:translate(0px,259px)}30.34%,100%{opacity:0;transform:translate(0px,259px)}}#to-group3{animation:k-to-group3 29.5s ease-in-out infinite}@keyframes k-to-group4{0%,28.47%{opacity:0;transform:translate(0,0)}28.88%{opacity:1;transform:translate(0,0)}31.32%{opacity:1;transform:translate(0px,233px)}31.86%,100%{opacity:0;transform:translate(0px,233px)}}#to-group4{animation:k-to-group4 29.5s ease-in-out infinite}@keyframes k-grouped0{0%,28.47%{opacity:0}29.32%,64.41%{opacity:1}66.10%,100%{opacity:0}}#grouped0{animation:k-grouped0 29.5s linear infinite}@keyframes k-grouped1{0%,31.53%{opacity:0}32.37%,64.41%{opacity:1}66.10%,100%{opacity:0}}#grouped1{animation:k-grouped1 29.5s linear infinite}@keyframes k-to-fact0{0%,33.56%{opacity:0;transform:translate(0,0)}33.97%{opacity:1;transform:translate(0,0)}36.75%{opacity:1;transform:translate(662px,300px)}37.29%,100%{opacity:0;transform:translate(662px,300px)}}#to-fact0{animation:k-to-fact0 29.5s ease-in-out infinite}@keyframes k-fact0{0%,36.95%{opacity:0}37.80%,64.41%{opacity:1}66.10%,100%{opacity:0}}#fact0{animation:k-fact0 29.5s linear infinite}@keyframes k-to-fact1{0%,35.42%{opacity:0;transform:translate(0,0)}35.83%{opacity:1;transform:translate(0,0)}38.61%{opacity:1;transform:translate(662px,300px)}39.15%,100%{opacity:0;transform:translate(662px,300px)}}#to-fact1{animation:k-to-fact1 29.5s ease-in-out infinite}@keyframes k-fact1{0%,38.81%{opacity:0}39.66%,64.41%{opacity:1}66.10%,100%{opacity:0}}#fact1{animation:k-fact1 29.5s linear infinite}@keyframes k-to-fact2{0%,37.29%{opacity:0;transform:translate(0,0)}37.69%{opacity:1;transform:translate(0,0)}40.47%{opacity:1;transform:translate(662px,300px)}41.02%,100%{opacity:0;transform:translate(662px,300px)}}#to-fact2{animation:k-to-fact2 29.5s ease-in-out infinite}@keyframes k-fact2{0%,40.68%{opacity:0}41.53%,64.41%{opacity:1}66.10%,100%{opacity:0}}#fact2{animation:k-fact2 29.5s linear infinite}@keyframes k-check0{0%,42.71%{opacity:0}43.56%,64.41%{opacity:1}66.10%,100%{opacity:0}}#check0{animation:k-check0 29.5s linear infinite}@keyframes k-check1{0%,45.25%{opacity:0}46.10%,64.41%{opacity:1}66.10%,100%{opacity:0}}#check1{animation:k-check1 29.5s linear infinite}@keyframes k-check2{0%,47.80%{opacity:0}48.64%,64.41%{opacity:1}66.10%,100%{opacity:0}}#check2{animation:k-check2 29.5s linear infinite}@keyframes k-check3{0%,50.34%{opacity:0}51.19%,64.41%{opacity:1}66.10%,100%{opacity:0}}#check3{animation:k-check3 29.5s linear infinite}@keyframes k-write{0%,53.56%{opacity:0}54.41%,64.41%{opacity:1}66.10%,100%{opacity:0}}#write{animation:k-write 29.5s linear infinite}@keyframes k-example_bad{0%,67.80%{opacity:0}68.64%,96.61%{opacity:1}98.31%,100%{opacity:0}}#example_bad{animation:k-example_bad 29.5s linear infinite}@keyframes k-repeated{0%,70.51%{opacity:0}71.36%,96.61%{opacity:1}98.31%,100%{opacity:0}}#repeated{animation:k-repeated 29.5s linear infinite}@keyframes k-original{0%,73.22%{opacity:0}74.07%,96.61%{opacity:1}98.31%,100%{opacity:0}}#original{animation:k-original 29.5s linear infinite}@keyframes k-key-failed{0%,77.97%{opacity:0}78.81%,96.61%{opacity:1}98.31%,100%{opacity:0}}#key-failed{animation:k-key-failed 29.5s linear infinite}@keyframes k-stop{0%,81.36%{opacity:0}82.20%,96.61%{opacity:1}98.31%,100%{opacity:0}}#stop{animation:k-stop 29.5s linear infinite}}</style></svg>
