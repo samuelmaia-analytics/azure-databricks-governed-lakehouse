@@ -33,6 +33,15 @@ In addition, files are read with an explicit schema, and ingestion stops if a fi
 
 **What is not guaranteed yet:** each table has its own transaction. If a write fails midway, some tables may already have the new version, and [recovery](docs/recovery.md) is manual.
 
+<details>
+<summary><strong>Why stop at a repeated item instead of removing the duplicate</strong></summary>
+
+Removing the duplicate would keep the pipeline running, but someone would have to choose which row is valid. The source has no update date to guide that choice, and removing the row would hide the error at its origin. That is why the run stops.
+
+The cost is that a single duplicate prevents publication until someone investigates. If the source started resending items with a date or a version, a rule that keeps the latest one would make sense.
+
+</details>
+
 ## How it works
 
 The linked documents are in Portuguese, except for the running guide.

@@ -33,6 +33,15 @@ Além disso, a leitura usa schema explícito e para se um arquivo estiver fora d
 
 **O que ainda não é garantido:** cada tabela tem a própria transação. Se a escrita falhar no meio, parte das tabelas pode ficar na versão nova, e a [recuperação](docs/recovery.md) é manual.
 
+<details>
+<summary><strong>Por que parar diante de um item repetido, e não remover a repetição</strong></summary>
+
+Remover a repetição manteria o pipeline rodando, mas exigiria escolher qual linha vale. A base não tem data de atualização que oriente essa escolha, e a remoção esconderia o erro da origem. Por isso, a execução para.
+
+O custo é que uma única repetição impede a publicação até alguém investigar. Se a origem passasse a reenviar itens com data ou versão, uma regra para manter o mais recente faria sentido.
+
+</details>
+
 ## Como funciona
 
 <img src="docs/architecture/executive/architecture.gif" width="900" alt="Animação do fluxo: os arquivos são recebidos, registrados e conferidos; dados aprovados seguem para os resumos; em outra execução, o Gate bloqueia a publicação e as linhas com erro vão para a quarentena">
