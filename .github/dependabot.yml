@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # Workflows pin each action to a full commit, so updates only arrive here.
+  # One grouped pull request a month; security updates come separately.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    # Wait for problems in a new release to surface before proposing it.
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 1
+    # An empty list keeps Dependabot from applying its default labels.
+    labels: []
+    groups:
+      actions:
+        patterns: ["*"]
