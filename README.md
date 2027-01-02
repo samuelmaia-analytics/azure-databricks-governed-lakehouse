@@ -11,11 +11,13 @@ Um join sem granularidade definida multiplica linhas e distorce a análise sem g
 ## Por que a contagem não infla
 
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: light)" srcset="docs/architecture/grain/grain-pt-light-mobile.svg">
+  <source media="(max-width: 640px)" srcset="docs/architecture/grain/grain-pt-dark-mobile.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/architecture/grain/grain-pt-light.svg">
   <img src="docs/architecture/grain/grain-pt-dark.svg" alt="Três pedidos viram seis linhas no join direto. No projeto, os itens são agregados por pedido antes do join, o resultado continua com três linhas, e a Gold só é gravada depois das conferências." width="960">
 </picture>
 
-A animação usa pedidos fictícios e mostra dois exemplos, não uma execução. Uma chave repetida já é bloqueada no Publication Gate; a Gold confere de novo, porque um erro nesse ponto altera todas as contagens seguintes. O diagrama é gerado por [`generate_grain_diagram.py`](scripts/generate_grain_diagram.py).
+A animação usa pedidos fictícios e mostra três exemplos, não uma execução. Uma chave repetida já é bloqueada no Publication Gate; a Gold confere de novo, porque um erro nesse ponto altera todas as contagens seguintes. O diagrama é gerado por [`generate_grain_diagram.py`](scripts/generate_grain_diagram.py).
 
 ## O que o pipeline garante, e como isso é testado
 
