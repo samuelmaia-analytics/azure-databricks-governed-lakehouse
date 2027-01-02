@@ -97,7 +97,7 @@ def render_home(pages: dict) -> None:
         )
     )
 
-    proven, missing = st.columns([2, 3])
+    proven, missing = st.columns(2)
     with proven:
         st.header(tr("O que está comprovado", "What is proven"), anchor=False)
         st.markdown(
@@ -127,23 +127,15 @@ def render_home(pages: dict) -> None:
             + tr(
                 f"""
 
-- **Operar no Azure Databricks com agendamento e volume real.** Manter o ambiente ligado custaria
-  cerca de US\\$ {total_month():.0f} por mês com uma execução curta por dia. Desse valor,
-  US\\$ {network_month():.0f} são de rede, cobrados mesmo sem uso. Por isso o ambiente de teste
-  foi removido. A conta está em Arquitetura.
-- **Mostrar aqui os resultados da execução real.** Os termos da base não dizem se é
-  permitido publicar gráficos e outros resultados. Falta a autorização do Instacart. As regras
-  estão no README.
+- **Operar no Azure Databricks com agendamento e volume real.** Custaria cerca de
+  US\\$ {total_month():.0f} por mês, dos quais US\\$ {network_month():.0f} de rede. A conta está em Arquitetura.
+- **Mostrar aqui os resultados da execução real.** Depende de autorização do Instacart.
 """,
                 f"""
 
-- **Operate on Azure Databricks with scheduling and real volume.** Keeping the environment on would
-  cost about US\\$ {total_month():.0f} per month with one short run a day. Of that,
-  US\\$ {network_month():.0f} is networking, charged even when idle. That is why the test
-  environment was removed. The breakdown is in Architecture.
-- **Show the results of the real run here.** The dataset terms do not say whether
-  charts and other results may be published. Permission from Instacart is still needed. The rules
-  are in the README.
+- **Operate on Azure Databricks with scheduling and real volume.** It would cost about
+  US\\$ {total_month():.0f} per month, US\\$ {network_month():.0f} of it in networking. The breakdown is in Architecture.
+- **Show the results of the real run here.** It depends on permission from Instacart.
 """,
             ),
             unsafe_allow_html=True,

@@ -18,7 +18,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import generate_architecture_diagrams as build
-from architecture_spec import DASHBOARD, DIAGRAMS, TECHNICAL
+from architecture_spec import DASHBOARD, DIAGRAMS, EXECUTIVE_EN, TECHNICAL
 from PIL import Image, ImageChops, ImageStat
 from PIL import __version__ as pillow_version
 from playwright.sync_api import sync_playwright
@@ -27,6 +27,7 @@ ROOT, OUTPUT = build.ROOT, build.OUTPUT
 SVG_NS = "http://www.w3.org/2000/svg"
 RESULTS = []
 PAGES = {name: build.DASHBOARD_OUTPUT / name for name in build.dashboard_outputs()}
+ENGLISH_PAGE = OUTPUT / "executive" / "architecture.en.html"
 SOURCES = [*Path(__file__).parent.glob("*architecture*")]
 
 COUNTS = """
@@ -99,7 +100,7 @@ def check_model():
     check("Evidências no código", True, f"{count} referências localizadas")
 
     problems = []
-    for diagram in (*DIAGRAMS, *DASHBOARD.values()):
+    for diagram in (*DIAGRAMS, EXECUTIVE_EN, *DASHBOARD.values()):
         nodes = {node["id"] for node in diagram["nodes"]}
         edges = {edge["id"]: edge for edge in diagram["edges"]}
         problems += [e for e, edge in edges.items() if not {edge["from"], edge["to"]} <= nodes]
@@ -152,9 +153,11 @@ def check_files():
             broken.append("Draw.io com ID repetido ou ligação sem destino")
         for text in (svg, page):
             external += re.findall(r"https?://[^\s\"'<]+|@import|url\((?!#)", text.replace(SVG_NS, ""))
-    for name, content in build.dashboard_outputs().items():
-        page = PAGES[name].read_text(encoding="utf-8")
-        stale += [] if page == content else [name]
+    pages = {ENGLISH_PAGE: build.english_outputs()[ENGLISH_PAGE.name],
+             **{PAGES[name]: content for name, content in build.dashboard_outputs().items()}}
+    for path, content in pages.items():
+        page = path.read_text(encoding="utf-8")
+        stale += [] if page == content else [path.name]
         external += re.findall(r"https?://[^\s\"'<]+|@import|url\((?!#)", page.replace(SVG_NS, ""))
     if (OUTPUT / "EVIDENCE.md").read_text(encoding="utf-8") != build.evidence_report():
         stale.append("EVIDENCE.md")
@@ -237,8 +240,11 @@ def check_images():
         with Image.open(folder / "architecture.png") as png:
             check(f"PNG {diagram['id']}", png.format == "PNG" and png.size == (2 * width, 2 * height),
                   f"{png.size[0]}×{png.size[1]}")
+    for diagram, path in (*((item, OUTPUT / item["id"] / "architecture.gif") for item in DIAGRAMS),
+                          (EXECUTIVE_EN, ENGLISH_PAGE.with_suffix(".gif"))):
+        width, height = diagram["size"]
         seconds = sum(scene["seconds"] for scene in diagram["scenes"])
-        with Image.open(folder / "architecture.gif") as gif:
+        with Image.open(path) as gif:
             durations, changed, largest, previous, first = [], 0, 0, None, None
             for number in range(gif.n_frames):
                 gif.seek(number)
@@ -250,7 +256,7 @@ def check_images():
                     largest = max(largest, change)
                 previous, first = frame, first or frame
             loop = ImageStat.Stat(ImageChops.difference(first, previous)).mean[0]
-            size = (folder / "architecture.gif").stat().st_size / 1_048_576
+            size = path.stat().st_size / 1_048_576
             good = (gif.format == "GIF" and gif.info.get("loop") == 0
                     and gif.size[0] == build.GIF_WIDTH and set(durations) == {build.FRAME_MS}
                     and abs(sum(durations) / 1000 - seconds) < 0.2 and changed > 0.95 * (gif.n_frames - 1))
@@ -434,6 +440,7 @@ def main():
         browser = playwright.chromium.launch()
         for diagram in DIAGRAMS:
             check_page(browser, diagram, OUTPUT / diagram["id"] / "architecture.html")
+        check_page(browser, EXECUTIVE_EN, ENGLISH_PAGE)
         for lang, diagram in DASHBOARD.items():
             check_page(browser, diagram, PAGES[f"architecture.{lang}.html"])
         version = browser.version

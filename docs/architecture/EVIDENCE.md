@@ -36,7 +36,7 @@ Os ambientes registrados são três, todos por execução manual: Windows local 
 | C14 | Histórico | Validado em execução | `src/pipelines/history.py:75`<br>`src/pipelines/history.py:96`<br>`src/pipelines/run.py:68` |
 | C15 | Diagnóstico | Implementado e testado | `src/diagnostics/agent.py:56`<br>`src/diagnostics/pipeline_report.py:240`<br>`tests/diagnostics/test_openai_provider.py:72` |
 | C16 | OpenAI API | Desligado por padrão | `src/diagnostics/agent.py:122`<br>`src/diagnostics/openai_provider.py:94`<br>`src/diagnostics/openai_provider.py:329`<br>`tests/diagnostics/test_openai_provider.py:81` |
-| C17 | CI | Validado em execução | `.github/workflows/ci.yml:6`<br>`.github/workflows/ci.yml:33`<br>`README.md:3` |
+| C17 | CI | Validado em execução | `.github/workflows/ci.yml:6`<br>`.github/workflows/ci.yml:33`<br>`README.md:9` |
 | C18 | Rastreio | Validado em execução | `src/pipelines/trace.py:17`<br>`src/pipelines/trace.py:43`<br>`docs/lineage.md:68` |
 
 ### Ligações
@@ -126,7 +126,7 @@ Os ambientes registrados são três, todos por execução manual: Windows local 
 |---|---|
 | Comprovado | `docs/lineage.md:56`<br>`docs/databricks_execution.md:16`<br>`docs/databricks_execution.md:18` |
 | Limite atual | `docs/databricks_execution.md:55`<br>`app/services/analytics_service.py:17` |
-| Planejado | `README.md:258`<br>`README.md:260`<br>`README.md:259` |
+| Planejado | `README.md:72`<br>`README.md:74`<br>`README.md:73` |
 
 ### Roteiro da animação
 
@@ -140,4 +140,4 @@ Os ambientes registrados são três, todos por execução manual: Windows local 
 | 6 | E quando há erro? | 3 s | receive, verify | Em outra execução, a conferência encontra linhas com problema. |
 | 7 | Bloquear | 3 s | decide | Nada novo é publicado. A última versão aprovada continua disponível. |
 | 8 | Isolar e registrar | 3 s | isolate, record | As linhas com erro são guardadas, e a falha entra no histórico. |
-| 9 | Demonstrar | 2.8 s | show | O painel público usa só dados sintéticos. |
+| 9 | Demonstrar | 2.8 s | show | O painel de demonstração usa só dados sintéticos. |

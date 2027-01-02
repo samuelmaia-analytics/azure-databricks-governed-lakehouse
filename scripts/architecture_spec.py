@@ -346,7 +346,7 @@ EXECUTIVE = {
          "evidence": [LOCAL_RUN, CLOUD_RUN, (RUNS, "| Totais da Gold iguais")]},
         {"box": (545, 528, 510, 112), "icon": "alert", "tone": "warn", "title": "Limite atual",
          "lines": ["Toda execução é iniciada por uma pessoa. O painel",
-                   "público mostra só dados sintéticos e ainda não", "lê os resumos."],
+                   "de demonstração mostra só dados sintéticos e", "ainda não lê os resumos."],
          "evidence": [(RUNS, "Desempenho com volume real, Jobs agendados"),
                       ("app/services/analytics_service.py", "use_demo: bool = True")]},
         {"box": (1071, 528, 509, 112), "icon": "flag", "tone": "accent", "title": "Planejado",
@@ -452,9 +452,145 @@ EXECUTIVE = {
          "edges": {"isolate": "bad", "record": "bad"}, "pill": ("decision", "Bloqueado", "bad"),
          "text": "As linhas com erro são guardadas, e a falha entra no histórico."},
         {"title": "Demonstrar", "seconds": 2.8, "nodes": {"demo": "accent", "panel": "accent"},
-         "edges": {"show": "accent"}, "text": "O painel público usa só dados sintéticos."},
+         "edges": {"show": "accent"}, "text": "O painel de demonstração usa só dados sintéticos."},
     ],
 }
+
+
+# Vista executiva em inglês, para o README em inglês. Todo texto visível precisa estar nesta tabela.
+_ENGLISH = {
+    "Só dados conferidos chegam à análise": "Only checked data reaches the analysis",
+    EXECUTIVE["subtitle"]: "Azure Databricks Governed Lakehouse: six order datasets, one publication rule and "
+    "a traceable source",
+    "Como ler": "How to read",
+    EXECUTIVE["caption"][1]: "Follow the arrows from left to right. The decision separates what moves on from "
+    "what is held for correction.",
+    "Caminho do dado": "Data path",
+    "Comprovado": "Proven",
+    "Pipeline completo com a base real no ambiente": "Full pipeline with the real dataset on a local",
+    "local e com dados sintéticos no Azure Databricks,": "computer and with synthetic data on Azure",
+    "com os totais conferidos.": "Databricks, with the totals checked.",
+    "Limite atual": "Current limit",
+    "Toda execução é iniciada por uma pessoa. O painel": "A person starts every run. The demo dashboard",
+    "de demonstração mostra só dados sintéticos e": "shows synthetic data only and does not read",
+    "ainda não lê os resumos.": "the summaries yet.",
+    "Planejado": "Planned",
+    "Agendamento e volume real na nuvem, permissões": "Scheduling and real volume in the cloud,",
+    "por perfil, envio automático de alertas e": "role-based permissions, automatic alerts and",
+    "implantação contínua.": "continuous deployment.",
+    "Arquivos": "Files",
+    "Fontes CSV": "CSV sources",
+    "Pedidos, itens e catálogo,": "Orders, items and catalog,",
+    "sem alterar os originais": "originals left unchanged",
+    "Seis arquivos com pedidos de supermercado, itens comprados e produtos.":
+        "Six files with grocery orders, purchased items and products.",
+    "Registro": "Intake",
+    "Camada Bronze": "Bronze layer",
+    "Guarda de onde veio": "Keeps the source and",
+    "cada linha e em qual lote": "batch of every row",
+    "Os arquivos viram tabelas Delta, com origem, horário e lote em cada linha.":
+        "Files become Delta tables, with source, time and batch in every row.",
+    "Conferência": "Checking",
+    "35 regras por linha e": "35 row rules and",
+    "14 verificações": "14 checks",
+    "Procura valores impossíveis, códigos repetidos e referências a registros que não existem.":
+        "Looks for impossible values, repeated keys and references to records that do not exist.",
+    "Decisão": "Decision",
+    "Aprova, pede revisão ou": "Approves, asks for review",
+    "bloqueia por critério fixo": "or blocks by fixed criteria",
+    "Se um dos seis conjuntos não for aprovado, nenhum avança, e a versão anterior continua disponível.":
+        "If one of the six datasets is not approved, none moves on, and the previous version stays available.",
+    "Aprovados": "Approved",
+    "Silver e Gold": "Silver and Gold",
+    "Fatos e dimensão, com": "Facts and dimension, with",
+    "chaves e totais conferidos": "checked keys and totals",
+    "A Silver recebe só conjuntos aprovados. A Gold organiza produtos, itens, pedidos e comportamento de "
+    "compra.": "Silver only receives approved datasets. Gold organizes products, items, orders and buying "
+    "behavior.",
+    "Resumos": "Summaries",
+    "Serving · só local": "Serving · local only",
+    "3 agregados com garantia": "3 aggregates with an",
+    "de integridade (SHA-256)": "integrity check (SHA-256)",
+    "Um comando próprio publica os três resumos juntos. Funciona só no ambiente local.":
+        "A separate command publishes the three summaries together. It only works locally.",
+    "Onde já rodou": "Where it has run",
+    "Execuções manuais": "Manual runs",
+    "Windows local": "Local Windows",
+    "base completa": "full dataset",
+    "dados sintéticos": "synthetic data",
+    "O mesmo código rodou nos três ambientes. O workspace do Azure foi criado só para o teste e removido "
+    "depois.": "The same code ran in all three environments. The Azure workspace was created only for the "
+    "test and removed afterwards.",
+    "Quarentena": "Quarantine",
+    "Linhas inválidas": "Invalid rows",
+    "Guardadas à parte, para": "Kept apart, so the cause",
+    "investigar a causa": "can be investigated",
+    "As linhas que falham nas regras são gravadas em separado antes da recusa.":
+        "Rows that fail the rules are saved separately before the refusal.",
+    "Histórico": "History",
+    "Execuções e alertas": "Runs and alerts",
+    "Resultado e causa da": "Result and cause of each",
+    "falha, sem expor dados": "failure, no data exposed",
+    "Cada execução encerrada fica registrada. Um comando manual consulta o histórico e aponta falhas e "
+    "atrasos.": "Every finished run is recorded. A manual command reads the history and points out failures "
+    "and delays.",
+    "Sintéticos": "Synthetic",
+    "Dados fictícios": "Made-up data",
+    "Permitem mostrar o projeto": "Show the project without",
+    "sem usar a base real": "using the real dataset",
+    "Dados gerados em código, sempre iguais e sem pessoas reais.":
+        "Data generated in code, always the same and without real people.",
+    "Painel": "Dashboard",
+    "Demonstração": "Demo",
+    "Análise, qualidade e": "Analysis, quality and",
+    "decisões de publicação": "publication decisions",
+    "Aplicação Streamlit com dados sintéticos. A leitura dos resumos existe no código, mas está desligada.":
+        "Streamlit app with synthetic data. Reading the summaries exists in the code, but is turned off.",
+    "com erro": "with errors",
+    "resultado": "result",
+    "inativa": "inactive",
+    "Receber": "Receive",
+    "Os arquivos chegam e são copiados, com a origem anotada.":
+        "Files arrive and are copied, with their source recorded.",
+    "Conferir": "Check",
+    "Todas as linhas passam pelas mesmas regras.": "Every row goes through the same rules.",
+    "Decidir": "Decide",
+    "Aprovado": "Approved",
+    "Sem erros nem avisos, os seis conjuntos são aprovados.":
+        "With no errors or warnings, the six datasets are approved.",
+    "Organizar": "Organize",
+    "Os dados aprovados são organizados, e os totais são conferidos.":
+        "Approved data is organized and the totals are checked.",
+    "Publicar resumos": "Publish summaries",
+    "Um comando próprio publica três resumos de uma só vez.":
+        "A separate command publishes three summaries at once.",
+    "E quando há erro?": "What if there is an error?",
+    "Em outra execução, a conferência encontra linhas com problema.":
+        "In another run, the check finds rows with problems.",
+    "Bloquear": "Block",
+    "Bloqueado": "Blocked",
+    "Nada novo é publicado. A última versão aprovada continua disponível.":
+        "Nothing new is published. The last approved version stays available.",
+    "Isolar e registrar": "Isolate and record",
+    "As linhas com erro são guardadas, e a falha entra no histórico.":
+        "Rows with errors are kept, and the failure goes into the history.",
+    "Demonstrar": "Demonstrate",
+    "O painel de demonstração usa só dados sintéticos.": "The demo dashboard uses synthetic data only.",
+}
+
+
+def translated(value):
+    """Copia a vista com os textos em inglês; as evidências continuam apontando para os mesmos trechos."""
+    if isinstance(value, str):
+        return _ENGLISH.get(value, value)
+    if isinstance(value, dict):
+        return {key: item if key == "evidence" else translated(item) for key, item in value.items()}
+    if isinstance(value, list | tuple):
+        return type(value)(translated(item) for item in value)
+    return value
+
+
+EXECUTIVE_EN = translated(EXECUTIVE) | {"id": "executive-en", "lang": "en"}
 
 
 class Text(NamedTuple):

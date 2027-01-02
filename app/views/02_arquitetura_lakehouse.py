@@ -22,6 +22,10 @@ from app.services import azure_cost
 lang = st.session_state.get("lang", "pt_BR")
 labels = get_labels(lang)
 
+def dollars(value: float) -> str:
+    return f"US$ {format_number(value, lang, 2)}"
+
+
 render_page_intro(
     labels["nav_architecture"],
     tr(
@@ -36,101 +40,107 @@ render_page_intro(
     ),
 )
 
-st.header(tr("Qual é o caminho do dado?", "What path does the data take?"), anchor=False)
-render_architecture(lang)
-st.markdown(
-    tr(
-        "Este dashboard não lê essas camadas. Ele gera dados sintéticos ao abrir e, em Execuções, "
-        "lê um registro gravado.",
-        "This dashboard does not read these layers. It generates synthetic data on load and, in Runs, "
-        "reads a saved record.",
-    )
-)
-
-done = ("ok", tr("Implementado", "Implemented"))
-planned = ("warn", tr("Planejado", "Planned"))
-st.header(tr("O que existe e o que é plano?", "What exists and what is planned?"), anchor=False)
-render_table(
-    [tr("Parte", "Part"), tr("Situação", "Status"), tr("Onde ver", "Where to look")],
+flow, status, cost, choices = st.tabs(
     [
-        [tr("Ingestão Bronze com origem e lote", "Bronze ingestion with source and batch"), done, "src/bronze"],
-        [tr("35 regras de linha e 14 checks de conjunto", "35 row rules and 14 dataset checks"), done, "src/quality"],
-        [tr("Publication Gate e quarentena", "Publication Gate and quarantine"), done, "src/pipelines/stages.py"],
-        [tr("Gold com totais reconciliados", "Gold with reconciled totals"), done, "src/gold"],
-        [tr("Leitura de agregados com SHA-256", "Aggregate reads with SHA-256"), done, "src/serving_layer.py"],
-        [
-            tr("Execução no Azure Databricks, com dados sintéticos", "Execution on Azure Databricks, with synthetic data"),
-            done,
-            "notebooks/validacao_databricks.py",
-        ],
-        [
-            tr("Lineage por tabela, da Serving aos arquivos", "Table lineage, from Serving to the files"),
-            done,
-            "src/pipelines/trace.py",
-        ],
-        [
-            tr("Histórico das execuções, com duração e falhas", "Run history, with duration and failures"),
-            done,
-            "src/pipelines/history.py",
-        ],
-        [
-            tr("Verificação de falha, atraso e lentidão", "Failure, delay and slowness checks"),
-            done,
-            "src/pipelines/alerts.py",
-        ],
-        [
-            tr("Operação contínua no Azure Databricks", "Continuous operation on Azure Databricks"),
-            planned,
-            tr("Hoje: execução manual, sem agendamento nem volume real", "Today: manual run, no schedule or real volume"),
-        ],
-        [
-            tr("Envio automático dos alertas", "Automatic alert delivery"),
-            planned,
-            tr("Hoje: um comando mostra os alertas quando executado", "Today: a command shows the alerts when run"),
-        ],
-    ],
+        tr("Fluxo", "Flow"),
+        tr("O que existe", "What exists"),
+        tr("Custo no Azure", "Azure cost"),
+        tr("Escolhas técnicas", "Technical choices"),
+    ]
 )
 
-st.header(
-    tr("Quanto custaria manter agendado no Azure?", "What would scheduling on Azure cost?"),
-    anchor=False,
-)
-
-
-def dollars(value: float) -> str:
-    return f"US$ {format_number(value, lang, 2)}"
-
-
-render_table(
-    [tr("Parte", "Part"), tr("Por mês", "Per month"), tr("Quando é cobrado", "When it is charged")],
-    [
-        [
-            tr("Máquina e Databricks", "Machine and Databricks"),
-            dollars(azure_cost.compute_month()),
-            tr("Só enquanto o Job roda", "Only while the Job runs"),
-        ],
-        [
-            tr("Rede do workspace", "Workspace networking"),
-            dollars(azure_cost.network_month()),
-            tr("O tempo todo, mesmo sem execução", "All the time, even with no runs"),
-        ],
-        [
-            tr("Total estimado", "Estimated total"),
-            dollars(azure_cost.total_month()),
-            tr("Com uma execução de 13 minutos por dia", "With one 13-minute run a day"),
-        ],
-    ],
-)
-st.caption(
-    tr(
-        "Estimativa com preços públicos de East US em 27/12/2026, sem impostos, armazenamento, disco "
-        "e tráfego. Usa o tempo do teste com dados sintéticos; um volume maior aumenta a parte da máquina.",
-        "Estimate with public East US prices on 12/27/2026, excluding taxes, storage, disk and traffic. "
-        "It uses the time of the synthetic data test; more volume increases the machine part.",
+with flow:
+    st.header(tr("Qual é o caminho do dado?", "What path does the data take?"), anchor=False)
+    render_architecture(lang)
+    st.markdown(
+        tr(
+            "Este dashboard não lê essas camadas. Ele gera dados sintéticos ao abrir e, em Execuções, "
+            "lê um registro gravado.",
+            "This dashboard does not read these layers. It generates synthetic data on load and, in Runs, "
+            "reads a saved record.",
+        )
     )
-)
 
-with st.expander(tr("Ver as escolhas técnicas", "See the technical choices")):
+with status:
+    done = ("ok", tr("Implementado", "Implemented"))
+    planned = ("warn", tr("Planejado", "Planned"))
+    st.header(tr("O que existe e o que é plano?", "What exists and what is planned?"), anchor=False)
+    render_table(
+        [tr("Parte", "Part"), tr("Situação", "Status"), tr("Onde ver", "Where to look")],
+        [
+            [tr("Ingestão Bronze com origem e lote", "Bronze ingestion with source and batch"), done, "src/bronze"],
+            [tr("35 regras de linha e 14 checks de conjunto", "35 row rules and 14 dataset checks"), done, "src/quality"],
+            [tr("Publication Gate e quarentena", "Publication Gate and quarantine"), done, "src/pipelines/stages.py"],
+            [tr("Gold com totais reconciliados", "Gold with reconciled totals"), done, "src/gold"],
+            [tr("Leitura de agregados com SHA-256", "Aggregate reads with SHA-256"), done, "src/serving_layer.py"],
+            [
+                tr("Execução no Azure Databricks, com dados sintéticos", "Execution on Azure Databricks, with synthetic data"),
+                done,
+                "notebooks/validacao_databricks.py",
+            ],
+            [
+                tr("Lineage por tabela, da Serving aos arquivos", "Table lineage, from Serving to the files"),
+                done,
+                "src/pipelines/trace.py",
+            ],
+            [
+                tr("Histórico das execuções, com duração e falhas", "Run history, with duration and failures"),
+                done,
+                "src/pipelines/history.py",
+            ],
+            [
+                tr("Verificação de falha, atraso e lentidão", "Failure, delay and slowness checks"),
+                done,
+                "src/pipelines/alerts.py",
+            ],
+            [
+                tr("Operação contínua no Azure Databricks", "Continuous operation on Azure Databricks"),
+                planned,
+                tr("Hoje: execução manual, sem agendamento nem volume real", "Today: manual run, no schedule or real volume"),
+            ],
+            [
+                tr("Envio automático dos alertas", "Automatic alert delivery"),
+                planned,
+                tr("Hoje: um comando mostra os alertas quando executado", "Today: a command shows the alerts when run"),
+            ],
+        ],
+    )
+
+with cost:
+    st.header(
+        tr("Quanto custaria manter agendado no Azure?", "What would scheduling on Azure cost?"),
+        anchor=False,
+    )
+    render_table(
+        [tr("Parte", "Part"), tr("Por mês", "Per month"), tr("Quando é cobrado", "When it is charged")],
+        [
+            [
+                tr("Máquina e Databricks", "Machine and Databricks"),
+                dollars(azure_cost.compute_month()),
+                tr("Só enquanto o Job roda", "Only while the Job runs"),
+            ],
+            [
+                tr("Rede do workspace", "Workspace networking"),
+                dollars(azure_cost.network_month()),
+                tr("O tempo todo, mesmo sem execução", "All the time, even with no runs"),
+            ],
+            [
+                tr("Total estimado", "Estimated total"),
+                dollars(azure_cost.total_month()),
+                tr("Com uma execução de 13 minutos por dia", "With one 13-minute run a day"),
+            ],
+        ],
+    )
+    st.caption(
+        tr(
+            "Estimativa com preços públicos de East US em 27/12/2026, sem impostos, armazenamento, disco "
+            "e tráfego. Usa o tempo do teste com dados sintéticos; um volume maior aumenta a parte da máquina.",
+            "Estimate with public East US prices on 12/27/2026, excluding taxes, storage, disk and traffic. "
+            "It uses the time of the synthetic data test; more volume increases the machine part.",
+        )
+    )
+
+with choices:
     st.markdown(
         tr(
             """
