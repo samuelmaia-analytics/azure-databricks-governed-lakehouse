@@ -1,398 +1,592 @@
-"""Gera o diagrama animado de granularidade dos READMEs, em dois idiomas e dois temas.
+"""Gera o diagrama animado dos READMEs: dois idiomas, dois temas, computador e celular.
 
 Na raiz do repositório:
 
     python scripts/generate_grain_diagram.py
 
-As regras desenhadas vêm de src/gold/fact_orders.py e de run_gold, em src/pipelines/stages.py.
-Os pedidos são fictícios. A animação ilustra dois exemplos, não uma execução. Usa só a
-biblioteca padrão, e o SVG não tem scripts nem recursos externos.
+Os pedidos são fictícios; as regras de agregação e as quatro conferências são as do código da Gold.
+Usa só a biblioteca padrão. O SVG não tem scripts nem rede, e fica parado com prefers-reduced-motion.
 """
 
 from html import escape
 from pathlib import Path
 
 OUTPUT = Path(__file__).resolve().parents[1] / "docs" / "architecture" / "grain"
-
-WIDTH, HEIGHT = 960, 800
-SANS = "-apple-system,Segoe UI,Helvetica,Arial,sans-serif"
-MONO = "ui-monospace,Consolas,Menlo,monospace"
-
+FONT = "Segoe UI,-apple-system,Helvetica,Arial,sans-serif"
 THEMES = {
     "dark": {
-        "background": "#0d1626",
-        "band": "#121f33",
-        "card": "#1a2b45",
-        "line": "#35507a",
-        "text": "#f2f6fc",
-        "muted": "#a9bad3",
-        "flow": "#7fb2ff",
-        "ok": "#4cd08d",
-        "warn": "#f0bf4f",
-        "bad": "#ff8a80",
+        "text": "#f4f7fd",
+        "muted": "#a8b8d3",
+        "flow": "#6ea8ff",
+        "ok": "#3ddc97",
+        "warn": "#ffc24d",
+        "bad": "#ff7a70",
+        "bg": ("#0b1730", "#0d1f3f", "#0a2a3c"),
+        "hero": "#0d1b36",
+        "pip": "#14284c",
+        "seen": "#5f7aa8",
+        "ink": "#08152c",
+        "shade": ".55",
+        "stop": "#3a1f2b",
     },
     "light": {
-        "background": "#ffffff",
-        "band": "#f3f6fb",
-        "card": "#ffffff",
-        "line": "#b9c8de",
-        "text": "#14233a",
-        "muted": "#4c5f7b",
+        "text": "#12213a",
+        "muted": "#4a5d7a",
         "flow": "#2563c9",
-        "ok": "#137a47",
+        "ok": "#0b7a4b",
         "warn": "#8a5a00",
-        "bad": "#b3261e",
+        "bad": "#bf2f26",
+        "bg": ("#f4f8ff", "#eef4fe", "#eaf7f3"),
+        "hero": "#ffffff",
+        "pip": "#ffffff",
+        "seen": "#7c90b0",
+        "ink": "#ffffff",
+        "shade": ".16",
+        "stop": "#fdecea",
     },
 }
+# Ícones próprios, em grade de 24 x 24.
+ICONS = {
+    "db": "M5 6c0-4 14-4 14 0v12c0 4-14 4-14 0zM5 6c0 4 14 4 14 0M5 12c0 4 14 4 14 0",
+    "stop": "M6 6l12 12M18 6L6 18",
+    "shield": "M12 3l8 3v6c0 5-4 8-8 9.5C8 20 4 17 4 12V6zM8.5 12l2.5 2.5l4.5-5",
+}
+ROW_COLORS = {"1": "#2f6fe0", "2": "#e3a008", "3": "#7b8aa5"}
 
-ORDERS = [("101", "prior"), ("102", "train"), ("103", "test")]
-ITEMS = [("101", "A"), ("101", "B"), ("101", "C"), ("102", "A"), ("102", "D")]
-DIRECT_JOIN = [*ITEMS, ("103", "NULL")]
-ITEMS_PER_ORDER = [("101", "3"), ("102", "2")]
-FACT_ORDERS = [*ITEMS_PER_ORDER, ("103", "NULL")]
-ORDER_COLORS = {"101": "flow", "102": "warn", "103": "muted"}
-
-LEFT, RIGHT, FACT_X = 28, 508, 690
-SOURCE_Y, RESULT_Y, GROUPED_Y, CHECK_Y = 82, 382, 393, 632
-ROW_STEP, ROW_H = 26, 22
-TABLE_W, GROUPED_W, FACT_W = 424, 152, 242
-CHECK_X = [28 + index * 184 for index in range(4)]
-CHECK_W, CHECK_H = 168, 92
-END_X, END_H = 764, 44
-
-ARROWS = [
-    ("M240 254V296", "bad"),
-    ("M720 254V296", "ok"),
-    ("M664 419H686", "ok"),
-    ("M720 574V594", "ok"),
-    ("M196 678H210", "ok"),
-    ("M380 678H394", "ok"),
-    ("M564 678H578", "ok"),
-    ("M748 678H756V655H762", "ok"),
-    ("M748 678H756V703H762", "bad"),
-]
-
-TEXTS = {
-    "pt": {
-        "title": "Lakehouse: agregar os itens antes do join mantém uma linha por pedido",
-        "description": (
-            "Três pedidos e cinco itens. No join direto, os três pedidos viram seis linhas. "
-            "No projeto, os itens são agregados por pedido antes do join, e o resultado "
-            "continua com três linhas; o pedido sem itens informados fica com contagem nula. "
-            "Chaves, linhas, totais e produtos são conferidos antes da gravação. Se algo "
-            "falha, nenhuma tabela Gold é gravada."
+# Os textos em par são (português, inglês). Cada caso de "runs" lista os passos da animação.
+DATA = {
+    "title": (
+        "Lakehouse: juntar sem multiplicar linhas",
+        "Lakehouse: join without multiplying rows",
+    ),
+    "pill": (("Exemplo fictício, regras do código", "Made-up sample, rules from the code"), "flow"),
+    "foot": 690,
+    "desc": (
+        (
+            "Três pedidos e cinco itens. No join direto, os três pedidos viram seis linhas. No projeto, os itens são agregados por pedido antes do "
+            "join, e o resultado continua com três linhas. Chaves, linhas, totais e produtos são conferidos antes da gravação. Se algo falha, nenhuma "
+            "tabela Gold é gravada."
         ),
-        "orders": ("Pedidos", "uma linha por pedido", 76),
-        "items": ("Itens", "uma linha por produto no pedido", 56),
-        "direct": (
-            "Join direto",
-            "Só para comparação. O projeto não faz isso.",
-            "3 pedidos viram 6 linhas",
+        (
+            "Three orders and five items. A direct join turns three orders into six rows. The project aggregates items by order before the join, and "
+            "the result keeps three rows. Keys, rows, totals and products are checked before writing. If anything fails, no Gold table is written."
         ),
-        "project": (
-            "O que o projeto faz",
-            "Agrega por pedido e só depois junta.",
-            "3 pedidos, 3 linhas",
-        ),
-        "unknown": "Sem itens informados: nulo, não zero",
-        "grouped": "itens por pedido",
-        "checks_title": "Conferir tudo antes de gravar a Gold",
-        "checks": [
-            ("chave", "Sem repetição", "Uma linha por chave"),
-            ("linhas", "3 = 3", "Iguais às da Silver"),
-            ("totais", "3 + 2 = 5", "Nenhum item perdido"),
-            ("produtos", "Todos existem", "Na dim_product"),
-        ],
-        "write": ("Gravar", "4 tabelas Gold"),
-        "stop": ("Parar", "Gold não é gravada"),
-        "legend": "Pedidos e produtos fictícios. As regras são as do código.",
-        "example_ok": "Exemplo 1: as contagens fecham, e a Gold é gravada.",
-        "example_bad": (
-            "Exemplo 2: um item repetido chega à Gold. A chave falha, e a Gold não é gravada."
-        ),
+    ),
+    "zones": {
+        "in": (("O que o projeto faz", "What the project does"), "flow", 235, 130, 430, 330),
+        "no": (("O que ele evita", "What it avoids"), "bad", 235, 480, 430, 190),
     },
-    "en": {
-        "title": "Lakehouse: aggregating items before the join keeps one row per order",
-        "description": (
-            "Three orders and five items. With a direct join, the three orders become six "
-            "rows. In the project, items are aggregated per order before the join, and the "
-            "result still has three rows; the order with no item data gets a null count. "
-            "Keys, rows, totals and products are checked before writing. If anything fails, "
-            "no Gold table is written."
-        ),
-        "orders": ("Orders", "one row per order", 76),
-        "items": ("Items", "one row per product in the order", 56),
-        "direct": (
-            "Direct join",
-            "For comparison only. The project does not do this.",
-            "3 orders become 6 rows",
-        ),
-        "project": (
-            "What the project does",
-            "Aggregates per order, and only then joins.",
-            "3 orders, 3 rows",
-        ),
-        "unknown": "No item data: null, not zero",
-        "grouped": "items per order",
-        "checks_title": "Check everything before writing Gold",
-        "checks": [
-            ("key", "No duplicates", "One row per key"),
-            ("rows", "3 = 3", "Same as in Silver"),
-            ("totals", "3 + 2 = 5", "No item lost"),
-            ("products", "All exist", "In dim_product"),
-        ],
-        "write": ("Write", "4 Gold tables"),
-        "stop": ("Stop", "Gold is not written"),
-        "legend": "Made-up orders and products. The rules are the ones in the code.",
-        "example_ok": "Example 1: the counts match, and Gold is written.",
-        "example_bad": (
-            "Example 2: a repeated item reaches Gold. The key check fails, and Gold is not written."
-        ),
+    "nodes": {
+        "ped": {
+            "at": (110, 220),
+            "icon": "rows:123",
+            "name": ("Pedidos", "Orders"),
+            "role": ("3 linhas", "3 rows"),
+            "kind": "tile",
+        },
+        "ite": {
+            "at": (110, 420),
+            "icon": "rows:11122",
+            "name": ("Itens", "Items"),
+            "role": ("5 linhas", "5 rows"),
+            "kind": "tile",
+        },
+        "agr": {
+            "at": (340, 340),
+            "icon": "rows:12",
+            "name": ("Agregar", "Aggregate"),
+            "role": ("Itens por pedido", "Items per order"),
+            "kind": "tile",
+        },
+        "jun": {
+            "at": (560, 260),
+            "icon": "rows:123",
+            "name": ("Juntar", "Join"),
+            "role": ("3 pedidos, 3 linhas", "3 orders, 3 rows"),
+            "kind": "tile",
+        },
+        "dir": {
+            "at": (450, 560),
+            "icon": "rows:111223",
+            "name": ("Join direto", "Direct join"),
+            "role": ("3 pedidos viram 6 linhas", "3 orders become 6 rows"),
+            "kind": "tile",
+        },
+        "gate": {
+            "at": (840, 300),
+            "icon": "shield",
+            "name": (["Conferir antes", "de gravar"], ["Check before", "writing"]),
+            "badge": ("Tudo ou nada", "All or nothing"),
+            "asks": [
+                (("Chave sem repetição", "No repeated key"), "bad"),
+                (("Linhas: 3 = 3", "Rows: 3 = 3"), "bad"),
+                (("Itens: 3 + 2 = 5", "Items: 3 + 2 = 5"), "bad"),
+                (("Todo produto existe", "Every product exists"), "ok"),
+            ],
+            "rest": ("Quatro conferências", "Four checks"),
+            "note": None,
+            "kind": "hero",
+        },
+        "gold": {
+            "at": (1090, 205),
+            "icon": "db",
+            "name": ("Gold gravada", "Gold written"),
+            "role": ("4 tabelas", "4 tables"),
+            "kind": "tile",
+        },
+        "stop": {
+            "at": (1090, 465),
+            "icon": "stop",
+            "name": ("Execução encerrada", "Run stopped"),
+            "role": ("Gold não é gravada", "Gold is not written"),
+            "kind": "stop",
+        },
     },
+    "edges": {
+        "d": ("ite", "dir", "bad", "M110 522C110 575 250 560 406 560"),
+        "i": ("ite", "agr", "flow"),
+        "p": ("ped", "jun", "flow", "M150 220C300 200 400 215 516 245"),
+        "j": ("agr", "jun", "flow"),
+        "go": ("jun", "gate", "flow"),
+        "ok": ("gate", "gold", "ok"),
+        "bad": ("gate", "stop", "bad"),
+    },
+    "mobile": [
+        "ped",
+        "ite",
+        "zone:no",
+        "dir",
+        "zone:in",
+        "agr",
+        "jun",
+        "zone:",
+        "gate",
+        "stop",
+        "gold",
+    ],
+    "runs": [
+        (("Join direto: 3 pedidos viram 6 linhas.", "Direct join: 3 orders become 6 rows."), ["d"]),
+        (
+            ("Agrega antes: 3 pedidos, 3 linhas.", "Aggregate first: 3 orders, 3 rows."),
+            ["i", "j", "p", "go", "?0", "?1", "?2", "!3", "ok"],
+        ),
+        (
+            ("Um item se perde: nada é gravado.", "An item is lost: nothing is written."),
+            ["i", "j", "p", "go", "?0", "?1", "!2", "bad"],
+        ),
+    ],
 }
 
 
-class Canvas:
-    """Reúne os elementos SVG de um tema."""
+def wrap(value, width, size):
+    lines = [""]
+    for word in value.split():
+        joined = f"{lines[-1]} {word}".strip()
+        if len(joined) * size * 0.53 > width and lines[-1]:
+            lines.append(word)
+        else:
+            lines[-1] = joined
+    return lines
 
-    def __init__(self, colors):
-        self.colors = colors
-        self.parts = []
+
+class Drawing:
+    def __init__(self, data, language, theme, mobile):
+        self.d, self.lang, self.c, self.m = (
+            data,
+            0 if language == "pt" else 1,
+            THEMES[theme],
+            mobile,
+        )
+        self.parts, self.css, self.windows, self.moves, self.spots, self.paths, self.asked = (
+            [],
+            [],
+            [],
+            [],
+            {},
+            {},
+            [],
+        )
+
+    def t(self, value):
+        return value[self.lang] if isinstance(value, tuple) else value
 
     def add(self, markup):
         self.parts.append(markup)
 
-    def text(self, x, y, value, size, color="text", weight=400, font=SANS):
+    def text(self, x, y, value, size, color="text", weight=400, anchor="middle"):
         self.add(
-            f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" '
-            f'fill="{self.colors[color]}" font-family="{font}">{escape(value)}</text>'
+            f'<text x="{x:g}" y="{y:g}" font-size="{size}" font-weight="{weight}" fill="{self.c.get(color, color)}" text-anchor="{anchor}" '
+            f'font-family="{FONT}">{escape(self.t(value))}</text>'
         )
 
-    def box(self, x, y, width, height, fill, stroke=None, stroke_width=1.2, radius=10, extra=""):
-        paint = "none" if fill == "none" else self.colors[fill]
-        border = f' stroke="{self.colors[stroke]}" stroke-width="{stroke_width}"' if stroke else ""
-        self.add(
-            f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="{radius}" '
-            f'fill="{paint}"{border}{extra}/>'
-        )
-
-    def header(self, x, labels):
-        y = 70 if x[1] == SOURCE_Y else 372
-        for offset, label in labels:
-            self.text(x[0] + offset, y, label, 12, "muted", 600, MONO)
-
-    def row(self, x, y, width, cells, color, hidden_id=None):
-        """Linha de tabela; com hidden_id, só aparece durante a animação."""
-        attributes = f' class="hidden" id="{hidden_id}"' if hidden_id else ""
-        self.add(f"<g{attributes}>")
-        border, thickness = (color, 1.6) if hidden_id else ("line", 1)
-        self.box(x, y, width, ROW_H, "card", border, thickness, 5)
-        self.box(x, y, 5, ROW_H, color, radius=2)
-        for offset, value in cells:
-            tone = "muted" if value == "NULL" else "text"
-            self.text(x + offset, y + 16, value, 13, tone, 600, MONO)
-        self.add("</g>")
-
-    def table(self, x, y, width, rows, second_column):
-        for index, (order, value) in enumerate(rows):
-            cells = [(16, order), (second_column, value)]
-            self.row(x, y + index * ROW_STEP, width, cells, ORDER_COLORS[order])
-
-    def outline(self, name, x, y, width, height, color, radius=6):
-        extra = f' class="hidden" id="{name}"'
-        self.box(x, y, width, height, "none", color, 3.2, radius, extra)
-
-
-def draw_sources(canvas, text):
-    for x, key, column, rows in (
-        (LEFT, "orders", "eval_set", ORDERS),
-        (RIGHT, "items", "product_id", ITEMS),
-    ):
-        heading, grain, offset = text[key]
-        canvas.box(x - 16, 12, 456, 242, "band", radius=14)
-        canvas.text(x, 38, heading, 16.5, weight=700)
-        canvas.text(x + offset, 38, grain, 13.5, "muted")
-        canvas.header((x, SOURCE_Y), [(16, "order_id"), (150, column)])
-        canvas.table(x, SOURCE_Y, TABLE_W, rows, 150)
-
-
-def draw_joins(canvas, text):
-    dashed = ' stroke-dasharray="6 4"'
-    for x, key, color, extra in ((LEFT, "direct", "bad", dashed), (RIGHT, "project", "ok", "")):
-        heading, detail, result = text[key]
-        canvas.box(x - 16, 298, 456, 276, "band", color, 1.8, 14, extra)
-        canvas.text(x, 324, heading, 16.5, color, 700)
-        canvas.text(x, 345, detail, 13, "muted")
-        canvas.text(x, 560, result, 15.5, color, 700)
-    canvas.header((LEFT, RESULT_Y), [(16, "order_id"), (150, "product_id")])
-    canvas.table(LEFT, RESULT_Y, TABLE_W, DIRECT_JOIN, 150)
-    canvas.header((RIGHT, RESULT_Y), [(16, text["grouped"])])
-    canvas.table(RIGHT, GROUPED_Y, GROUPED_W, ITEMS_PER_ORDER, 100)
-    canvas.header((FACT_X, RESULT_Y), [(16, "order_id"), (110, "item_count")])
-    canvas.table(FACT_X, RESULT_Y, FACT_W, FACT_ORDERS, 110)
-    canvas.text(FACT_X, 482, "fact_orders", 13, "ok", 600, MONO)
-    canvas.text(RIGHT, 534, text["unknown"], 14)
-
-
-def draw_checks(canvas, text):
-    canvas.box(12, 596, 936, 152, "band", radius=14)
-    canvas.text(LEFT, 620, text["checks_title"], 15.5, weight=700)
-    for x, (name, heading, detail) in zip(CHECK_X, text["checks"], strict=True):
-        canvas.box(x, CHECK_Y, CHECK_W, CHECK_H, "card", "line")
-        canvas.text(x + 13, CHECK_Y + 24, name, 12, "flow", 600, MONO)
-        canvas.text(x + 13, CHECK_Y + 49, heading, 15.5, weight=700)
-        canvas.text(x + 13, CHECK_Y + 72, detail, 12.5, "muted")
-    for y, key, color in ((CHECK_Y, "write", "ok"), (CHECK_Y + 48, "stop", "bad")):
-        heading, detail = text[key]
-        canvas.box(END_X, y, CHECK_W, END_H, "card", color, 1.8, 9)
-        canvas.text(END_X + 13, y + 19, heading, 14.5, color, 700)
-        canvas.text(END_X + 13, y + 36, detail, 12.5, "muted")
-
-
-def draw_arrows(canvas):
-    for color in ("ok", "bad"):
-        canvas.add(
-            f'<defs><marker id="arrow-{color}" viewBox="0 0 10 10" refX="9" refY="5" '
-            f'markerWidth="7" markerHeight="7" orient="auto">'
-            f'<path d="M0 0L10 5L0 10z" fill="{canvas.colors[color]}"/></marker></defs>'
-        )
-    canvas.add(f'<path d="M240 275H720" stroke="{canvas.colors["line"]}" stroke-width="2.2"/>')
-    for path, color in ARROWS:
-        canvas.add(
-            f'<path d="{path}" fill="none" stroke="{canvas.colors[color]}" stroke-width="2.2" '
-            f'marker-end="url(#arrow-{color})"/>'
-        )
-
-
-def draw_highlights(canvas, text):
-    """Camada visível só durante a animação."""
-    canvas.add('<g class="legend">')
-    canvas.text(LEFT, 778, text["legend"], 13.5, "muted")
-    canvas.add("</g>")
-    for name in ("example_ok", "example_bad"):
-        canvas.add(f'<g class="hidden" id="{name}">')
-        canvas.text(LEFT, 778, text[name], 14, weight=600)
-        canvas.add("</g>")
-    for name, x, y, width, count, color in (
-        ("direct", LEFT, RESULT_Y, TABLE_W, 6, "bad"),
-        ("grouped", RIGHT, GROUPED_Y, GROUPED_W, 2, "ok"),
-        ("fact", FACT_X, RESULT_Y, FACT_W, 3, "ok"),
-    ):
-        for index in range(count):
-            canvas.outline(f"{name}{index}", x, y + index * ROW_STEP, width, ROW_H, color)
-    for index, x in enumerate(CHECK_X):
-        canvas.outline(f"check{index}", x, CHECK_Y, CHECK_W, CHECK_H, "ok", 10)
-    canvas.outline("key-failed", CHECK_X[0], CHECK_Y, CHECK_W, CHECK_H, "bad", 10)
-    canvas.outline("write", END_X, CHECK_Y, CHECK_W, END_H, "ok", 9)
-    canvas.outline("stop", END_X, CHECK_Y + 48, CHECK_W, END_H, "bad", 9)
-    repeated = [(16, "101"), (150, "A")]
-    canvas.row(RIGHT, SOURCE_Y + 5 * ROW_STEP, TABLE_W, repeated, "bad", "repeated")
-    canvas.outline("original", RIGHT, SOURCE_Y, TABLE_W, ROW_H, "bad")
-
-
-def moving_rows():
-    """Devolve {id: (pedido, origem, destino)} das linhas que se deslocam."""
-    moves = {}
-    for index, (order, _product) in enumerate(ITEMS):
-        source = (RIGHT, SOURCE_Y + index * ROW_STEP)
-        group = [grouped for grouped, _count in ITEMS_PER_ORDER].index(order)
-        moves[f"to-direct{index}"] = (order, source, (LEFT, RESULT_Y + index * ROW_STEP))
-        moves[f"to-group{index}"] = (order, source, (RIGHT, GROUPED_Y + group * ROW_STEP))
-    for index, (order, _eval_set) in enumerate(ORDERS):
-        source = (LEFT, SOURCE_Y + index * ROW_STEP)
-        moves[f"to-fact{index}"] = (order, source, (FACT_X, RESULT_Y + index * ROW_STEP))
-    last_order = (LEFT, SOURCE_Y + 2 * ROW_STEP)
-    moves["to-direct5"] = ("103", last_order, (LEFT, RESULT_Y + 5 * ROW_STEP))
-    return moves
-
-
-def timeline():
-    """Devolve (id, início, fim), em segundos, e a duração do ciclo."""
-    first_end, second, second_end = 19.0, 20.0, 28.5
-    steps = [("example_ok", 0, first_end)]
-    for index in range(6):
-        start = 0.6 + index * 0.55
-        steps.append((f"to-direct{index}", start, start + 0.9))
-        steps.append((f"direct{index}", start + 0.9, 6.2))
-    for index in range(5):
-        start = 6.6 + index * 0.45
-        steps.append((f"to-group{index}", start, start + 0.9))
-    steps += [("grouped0", 8.4, first_end), ("grouped1", 9.3, first_end)]
-    for index in range(3):
-        start = 9.9 + index * 0.55
-        steps.append((f"to-fact{index}", start, start + 1))
-        steps.append((f"fact{index}", start + 1, first_end))
-    steps += [(f"check{index}", 12.6 + index * 0.75, first_end) for index in range(4)]
-    steps.append(("write", 15.8, first_end))
-    for name, delay in (
-        ("example_bad", 0),
-        ("repeated", 0.8),
-        ("original", 1.6),
-        ("key-failed", 3),
-        ("stop", 4),
-    ):
-        steps.append((name, second + delay, second_end))
-    return steps, second_end + 1
-
-
-def animation_css(moves):
-    steps, total = timeline()
-
-    def at(moment):
-        return f"{min(100.0, moment / total * 100):.2f}%"
-
-    rules = [".legend{opacity:0}"]
-    for name, start, end in steps:
-        if name in moves:
-            _order, (x0, y0), (x1, y1) = moves[name]
-            there = f"transform:translate({x1 - x0}px,{y1 - y0}px)"
-            here = "transform:translate(0,0)"
-            keys = (
-                f"0%,{at(start)}{{opacity:0;{here}}}{at(start + 0.12)}{{opacity:1;{here}}}"
-                f"{at(end - 0.06)}{{opacity:1;{there}}}{at(end + 0.1)},100%{{opacity:0;{there}}}"
+    def icon(self, x, y, size, name, color="#2563c9"):
+        if name.startswith("rows:"):
+            keys = name[5:]
+            step = min(11, 54 / len(keys))
+            for index, key in enumerate(keys):
+                self.add(
+                    f'<rect x="{x - 24}" y="{y - len(keys) * step / 2 + index * step:.1f}" width="48" height="{step - 3:.1f}" rx="2.500" fill="{ROW_COLORS[key]}"/>'
+                )
+        elif name == "shield" and color == "url(#gt)":
+            scale = size / 24
+            self.add(
+                f'<g transform="translate({x - size / 2:g} {y - size / 2:g}) scale({scale:g})"><path d="M12 1.500l9 3.300v7c0 6-4.200 9.400-9 11.200c-4.800-1.800-9-5.200-9-11.200v-7z" fill="{color}"/>'
+                f'<path d="M8.200 12l2.800 2.800l5-5.800" fill="none" stroke="{self.c["ink"]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>'
             )
-            timing = "ease-in-out"
         else:
-            keys = (
-                f"0%,{at(start)}{{opacity:0}}{at(start + 0.25)},{at(end)}{{opacity:1}}"
-                f"{at(end + 0.5)},100%{{opacity:0}}"
+            scale = size / 24
+            self.add(
+                f'<path transform="translate({x - size / 2:g} {y - size / 2:g}) scale({scale:g})" d="{ICONS[name]}" fill="none" stroke="{color}" '
+                f'stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/>'
             )
-            timing = "linear"
-        rules.append(
-            f"@keyframes k-{name}{{{keys}}}#{name}{{animation:k-{name} {total}s {timing} infinite}}"
+
+    def halo(self, key, color):
+        """Brilho em volta de uma etapa; aparece quando o ponto chega."""
+        x, y, radius = self.spots[key]
+        self.halos.setdefault(
+            (key, color),
+            f'<circle class="hid" id="h-{key}-{color}" cx="{x:g}" cy="{y:g}" r="{radius * 1.5:g}" fill="url(#g-{color})"/>',
         )
-    motion = "".join(rules)
-    return f".hidden{{opacity:0}}@media (prefers-reduced-motion:no-preference){{{motion}}}"
+        return f"h-{key}-{color}"
 
+    def node(self, key, x, y):
+        item = self.d["nodes"][key]
+        kind = item.get("kind", "tile")
+        self.spots[key] = (x, y, 42)
+        if kind == "hero":
+            return self.hero(key, x, y)
+        half = 36 if self.m else 40
+        if kind == "stop":
+            self.add(
+                f'<rect x="{x - half}" y="{y - half}" width="{half * 2}" height="{half * 2}" rx="21" fill="{self.c["stop"]}" stroke="{self.c["bad"]}" stroke-width="2"/>'
+            )
+            self.icon(x, y, 44, item.get("icon", "stop"), self.c["bad"])
+        elif kind == "ghost":
+            self.add(
+                f'<rect x="{x - half}" y="{y - half}" width="{half * 2}" height="{half * 2}" rx="21" fill="{self.c["hero"]}" stroke="{self.c["muted"]}" stroke-width="2" stroke-dasharray="6 6"/>'
+            )
+            self.icon(x, y, 44, item["icon"], self.c["muted"])
+        else:
+            self.add(
+                f'<rect x="{x - half}" y="{y - half}" width="{half * 2}" height="{half * 2}" rx="21" fill="#fff" filter="url(#sh)"/>'
+            )
+            self.icon(x, y, 46, item["icon"])
+        if self.m:
+            self.text(x + 54, y - 3, item["name"], 17.5, weight=650, anchor="start")
+            self.text(x + 54, y + 20, item["role"], 15.5, "muted", anchor="start")
+        else:
+            self.text(x, y + 68, item["name"], 18, weight=650)
+            self.text(x, y + 91, item["role"], 15.5, "muted")
 
-def render(text, colors):
-    canvas = Canvas(colors)
-    canvas.add(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" '
-        f'width="{WIDTH}" height="{HEIGHT}" role="img" aria-labelledby="t d">'
-        f'<title id="t">{escape(text["title"])}</title>'
-        f'<desc id="d">{escape(text["description"])}</desc>'
-    )
-    canvas.box(0, 0, WIDTH, HEIGHT, "background", radius=16)
-    draw_sources(canvas, text)
-    draw_joins(canvas, text)
-    draw_checks(canvas, text)
-    draw_arrows(canvas)
-    draw_highlights(canvas, text)
-    moves = moving_rows()
-    for name, (order, (x, y), _target) in moves.items():
-        canvas.row(x, y, 64, [(16, order)], ORDER_COLORS[order], name)
-    canvas.add(f"<style>{animation_css(moves)}</style></svg>")
-    return "\n".join(canvas.parts) + "\n"
+    def hero(self, key, x, y):
+        item, c = self.d["nodes"][key], self.c
+        radius = 40 if self.m else 86
+        self.spots[key] = (x, y, radius)
+        self.add(
+            f'<circle cx="{x}" cy="{y}" r="{radius}" fill="{c["hero"]}" stroke="url(#gt)" stroke-width="{4 if self.m else 6}" filter="url(#sh)"/>'
+        )
+        names = self.t(item["name"])
+        if self.m:
+            self.icon(x, y, 46, item["icon"], "url(#gt)")
+            self.text(x + 54, y - 3, " ".join(names), 19, weight=700, anchor="start")
+            self.text(x + 54, y + 20, item["badge"], 15.5, "ok", 600, "start")
+            left, level, anchor, start = x + 54, y + 50, "start", x + 66
+        else:
+            self.icon(x, y - 24, 70, item["icon"], "url(#gt)")
+            for index, line in enumerate(names):
+                self.text(
+                    x, y + (40 if len(names) > 1 else 50) + index * 18, line, 15.5, weight=700
+                )
+            width = len(self.t(item["badge"])) * 7.6 + 30
+            self.add(
+                f'<rect x="{x - width / 2:g}" y="{y - 132}" width="{width:g}" height="28" rx="14" fill="{c["ok"]}" fill-opacity=".14"/>'
+            )
+            self.text(x, y - 113, item["badge"], 14.5, "ok", 600)
+            left, level, anchor, start = x, y + 118, "middle", x - (len(item["asks"]) - 1) * 16
+        below = level + (34 if self.m else 38)
+        if not item["asks"]:
+            below = y + (44 if self.m else 110)
+        for index, (question, color) in enumerate(item["asks"]):
+            px = start + index * 32
+            mark = f'<text x="{px:g}" y="{level + 5:g}" font-size="13.500" font-weight="700" text-anchor="middle" font-family="{FONT}" fill="'
+            self.add(
+                f'<circle cx="{px:g}" cy="{level:g}" r="12" fill="{c["pip"]}" stroke="{c[color]}" stroke-width="2"/>{mark}{c["text"]}">{index + 1}</text>'
+            )
+            self.add(
+                f'<g class="hid" id="d{index}"><circle cx="{px:g}" cy="{level:g}" r="13" fill="{c[color]}"/>{mark}{c["ink"]}">{index + 1}</text></g>'
+            )
+            self.add(
+                f'<g class="hid" id="k{index}"><circle cx="{px:g}" cy="{level:g}" r="13" fill="{c["seen"]}"/><path d="M{px - 5:g} {level:g}l4 4l7-8" stroke="#fff" stroke-width="2.400" fill="none"/></g>'
+            )
+            self.add(f'<g class="hid" id="q{index}">')
+            self.text(left, below, question, 16, weight=600, anchor=anchor)
+            self.add("</g>")
+        self.add('<g class="base">')
+        self.text(left, below, item["rest"], 16, "muted", anchor=anchor)
+        self.add("</g>")
+        if item.get("note"):
+            self.text(left, below + 23, item["note"], 15, "muted", anchor=anchor)
+
+    def line(self, key):
+        """Caminho entre duas etapas; no celular, quem não é vizinho passa pela lateral."""
+        edge = self.d["edges"][key]
+        (x1, y1, r1), (x2, y2, r2) = self.spots[edge[0]], self.spots[edge[1]]
+        if self.m:
+            order = [item for item in self.d["mobile"] if not item.startswith("zone:")]
+            if order.index(edge[1]) - order.index(edge[0]) == 1:
+                hero = self.d["nodes"][edge[0]].get("kind") == "hero"
+                return f"M{x1} {y1 + 44}V{y2 - 46}" if not hero else f"M{x1} {y1 + 46}V{y2 - 46}"
+            turn, lane = 12 if y2 > y1 else -12, {"bad": 9, "flow": 15, "ok": 21}.get(edge[2], 15)
+            return f"M{x1 - 42} {y1}H{lane + 12}Q{lane} {y1} {lane} {y1 + turn}V{y2 - turn}Q{lane} {y2} {lane + 12} {y2}H{x2 - 44}"
+        if len(edge) > 3:
+            return edge[3]
+        if x1 == x2:
+            return f"M{x1} {y1 + 102}V{y2 - 44}"
+        a, b = x1 + r1 + (2 if r1 > 50 else -2), x2 - r2 - (4 if r2 > 50 else 0)
+        if y1 == y2:
+            return f"M{a} {y1}H{b}"
+        if r1 > 50:
+            turn = 30 if y2 > y1 else -30
+            return f"M{x1 + 82} {y1 + turn}C{x1 + 82 + (b - a) * 0.6:g} {y1 + turn * 1.700:g} {b - (b - a) * 0.7:g} {y2} {b} {y2}"
+        end = y2 + ((24 if y1 > y2 else -24) if r2 > 50 else 0)
+        return f"M{a} {y1}C{(a + b) / 2:g} {y1} {(a + b) / 2:g} {end} {b} {end}"
+
+    def build(self):
+        d, c, mobile = self.d, self.c, self.m
+        self.halos = {}
+        self.title = wrap(self.t(d["title"]), 360, 22) if mobile else [self.t(d["title"])]
+        self.shift = 27 * (len(self.title) - 1)
+        places, zones = {}, []
+        if mobile:
+            width, y, opened = 420, 184 + self.shift, None
+            for index, item in enumerate(d["mobile"]):
+                if item.startswith("zone:"):
+                    if opened:
+                        zones.append((*opened, y - opened[1] - 62))
+                        y += 8
+                    opened = None
+                    if item != "zone:":
+                        opened = (item[5:], y - 44)
+                        y += 38
+                    continue
+                places[item] = (76, y)
+                y += (
+                    196
+                    if d["nodes"][item].get("kind") == "hero" and d["nodes"][item].get("note")
+                    else 170
+                    if d["nodes"][item].get("kind") == "hero"
+                    else 112
+                )
+            if opened:
+                zones.append((*opened, y - opened[1] - 62))
+            foot = y - 28
+        else:
+            width, foot = 1280, d.get("foot", 710)
+            places = {key: item["at"] for key, item in d["nodes"].items()}
+        for key, x_y in places.items():
+            self.spots[key] = (
+                *x_y,
+                (40 if mobile else 86) if d["nodes"][key].get("kind") == "hero" else 42,
+            )
+        self.paths = {key: self.line(key) for key in d["edges"]}
+        body = self.parts
+        for zone in zones:
+            name, tone = d["zones"][zone[0]][:2]
+            body.append(
+                f'<rect x="24" y="{zone[1]}" width="384" height="{zone[2]}" rx="28" fill="{c[tone]}" fill-opacity=".08"/>'
+            )
+            self.text(100, zone[1] + 27, name, 16, tone, 650, "start")
+        if not mobile:
+            for name, tone, x, y, w, h in d.get("zones", {}).values():
+                body.append(
+                    f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="34" fill="{c[tone]}" fill-opacity=".08"/>'
+                )
+                self.text(x + 24, y + 33, name, 16, tone, 650, "start")
+        for key, edge in d["edges"].items():
+            tone = edge[2]
+            self.add(
+                f'<path d="{self.paths[key]}" fill="none" stroke="{c[tone]}" stroke-opacity=".3" stroke-width="3"/><path class="run" d="{self.paths[key]}" fill="none" '
+                f'stroke="{c[tone]}" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 12" marker-end="url(#a-{tone})"/>'
+            )
+        mark = len(self.parts)
+        for key, place in places.items():
+            self.node(key, *place)
+        if not mobile:
+            for x, y, value, tone in d.get("labels", []):
+                size = len(self.t(value)) * 8.2 + 30
+                self.add(
+                    f'<rect x="{x - size / 2:g}" y="{y - 17}" width="{size:g}" height="34" rx="17" fill="{c["bg"][1]}"/>'
+                )
+                self.text(x, y + 6, value, 16, tone, 600)
+        height = self.footer(width, foot)
+        self.timeline(width)
+        self.parts[mark:mark] = self.halos.values()
+        return self.finish(width, height)
+
+    def footer(self, width, y):
+        foot = self.d.get("footer")
+        if not foot:
+            return y + (20 if self.m else 50)
+        title, items = foot
+        if self.m:
+            self.text(28, y, title, 16, "muted", anchor="start")
+            columns = 2
+            spots = [
+                (46 + (i % columns) * 192, y + 40 + (i // columns) * 56) for i in range(len(items))
+            ]
+            bottom = spots[-1][1] + 42
+        else:
+            self.text(40, y + 5, title, 16, "muted", anchor="start")
+            left = 40 + len(self.t(title)) * 8 + 44
+            spots = [(left + i * (1250 - left) / len(items), y) for i in range(len(items))]
+            bottom = y + 50
+        for (name, label), (x, level) in zip(items, spots, strict=True):
+            self.add(
+                f'<rect x="{x - 19:g}" y="{level - 19:g}" width="38" height="38" rx="11" fill="#fff" filter="url(#sh)"/>'
+            )
+            self.icon(x, level, 23, name)
+            self.text(x + 29, level + 6, label, 15.5, weight=500, anchor="start")
+        return bottom
+
+    def timeline(self, width):
+        """Cada caso é uma lista de passos: 'aresta', 'aresta:cor', '?n' (pergunta), '!n' (decisão) ou 'etapa=cor'."""
+        now, hero = (
+            0.0,
+            next((k for k, v in self.d["nodes"].items() if v.get("kind") == "hero"), None),
+        )
+        for run, (caption, steps) in enumerate(self.d["runs"]):
+            start, lit, asked = now, [], []
+            now += 0.5
+            lit.append((self.halo(self.d["edges"][steps[0].split(":")[0]][0], "flow"), now - 0.2))
+            for step in steps:
+                if step[0] in "?!":
+                    asked.append((f"q{step[1:]}", now, now + 0.8))
+                    lit.append((("d" if step[0] == "!" else "k") + step[1:], now + 0.1))
+                    now += 0.85
+                    if step[0] == "!":
+                        tone = self.d["nodes"][hero]["asks"][int(step[1:])][1]
+                        lit.append((self.halo(hero, tone), now - 0.3))
+                        now += 0.25
+                elif "=" in step:
+                    key, tone = step.split("=")
+                    lit.append((self.halo(key, tone), now))
+                    now += 0.4
+                else:
+                    key, _, tone = step.partition(":")
+                    edge = self.d["edges"][key]
+                    tone = tone or edge[2]
+                    length = 1.8 if len(edge) > 4 else 0.7
+                    self.moves.append((key, tone, now, now + length))
+                    now += length
+                    if self.d["nodes"][edge[1]].get("kind") != "hero":
+                        lit.append((self.halo(edge[1], tone), now))
+                    now += 0.25
+            end = now + 1.9
+            self.windows.append((f"c{run}", start + 0.1, end))
+            self.windows += [(key, begin, end) for key, begin in lit]
+            if asked:
+                asked[-1] = (*asked[-1][:2], end)
+                self.asked.append((asked[0][1], end))
+            self.windows += asked
+            self.add(f'<g class="hid" id="c{run}">')
+            if self.m:
+                for index, line in enumerate(wrap(self.t(caption), 376, 16)):
+                    self.text(
+                        22, 104 + self.shift + index * 20, line, 16, weight=600, anchor="start"
+                    )
+            else:
+                self.text(width - 40, 52, caption, 18, weight=600, anchor="end")
+            self.add("</g>")
+            now = end + 0.5
+        self.total = now
+
+    def finish(self, width, height):
+        d, c, total = self.d, self.c, self.total
+
+        def at(moment):
+            return f"{max(0, min(100, moment / total * 100)):.2f}%"
+
+        groups = {}
+        for key, begin, end in self.windows:
+            groups.setdefault(key, []).append((begin, end))
+        for key, spans in groups.items():
+            frames = "".join(
+                f"{at(b)}{{opacity:0}}{at(b + 0.25)},{at(e - 0.25)}{{opacity:1}}{at(e)}{{opacity:0}}"
+                for b, e in sorted(spans)
+            )
+            self.css.append(
+                f"@keyframes w{key}{{0%{{opacity:0}}{frames}100%{{opacity:0}}}}#{key}{{animation:w{key} {total:.2f}s linear infinite}}"
+            )
+        for index, (key, tone, begin, end) in enumerate(self.moves):
+            self.add(
+                f'<g class="hid" id="m{index}" style="offset-path:path(\'{self.paths[key]}\');offset-rotate:0deg"><circle r="20" fill="url(#g-{tone})"/>'
+                f'<circle r="7.500" fill="#fff" stroke="{c[tone]}" stroke-width="2.500"/></g>'
+            )
+            self.css.append(
+                f"@keyframes v{index}{{0%,{at(begin - 0.02)}{{opacity:0;offset-distance:0%}}{at(begin)}{{opacity:1;offset-distance:0%;animation-timing-function:ease-in-out}}"
+                f"{at(end)}{{opacity:1;offset-distance:100%}}{at(end + 0.12)},100%{{opacity:0;offset-distance:100%}}}}#m{index}{{animation:v{index} {total:.2f}s linear infinite}}"
+            )
+        if self.asked:
+            frames = "".join(
+                f"{at(b - 0.05)}{{opacity:1}}{at(b)},{at(e)}{{opacity:0}}{at(e + 0.05)}{{opacity:1}}"
+                for b, e in self.asked
+            )
+            self.css.append(
+                f"@keyframes b{{0%{{opacity:1}}{frames}100%{{opacity:1}}}}.base{{animation:b {total:.2f}s linear infinite}}"
+            )
+        tones = "".join(
+            f'<radialGradient id="g-{k}"><stop offset=".45" stop-color="{c[k]}" stop-opacity=".65"/><stop offset="1" stop-color="{c[k]}" stop-opacity="0"/></radialGradient>'
+            f'<marker id="a-{k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="{c[k]}" '
+            f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>'
+            for k in ("flow", "ok", "warn", "bad")
+        )
+        size, left, top = (22, 22, 42) if self.m else (28, 40, 52)
+        pill, tone = d["pill"]
+        wide = len(self.t(pill)) * 7.6 + 28
+        head = [
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height:g}" width="{width}" height="{height:g}" role="img" aria-labelledby="t d">'
+            f'<title id="t">{escape(self.t(d["title"]))}</title><desc id="d">{escape(self.t(d["desc"]))}</desc><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">'
+            + "".join(
+                f'<stop offset="{o}" stop-color="{v}"/>'
+                for o, v in zip((0, 0.55, 1), c["bg"], strict=True)
+            )
+            + f'</linearGradient><linearGradient id="gt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f83ff"/><stop offset="1" stop-color="#22c493"/></linearGradient>'
+            f'<filter id="sh" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#020814" flood-opacity="{c["shade"]}"/></filter>{tones}</defs>'
+            f'<rect width="{width}" height="{height:g}" rx="24" fill="url(#bg)"/>'
+        ]
+        body, self.parts = self.parts, head
+        for line in self.title:
+            self.text(left, top, line, size, weight=700, anchor="start")
+            top += 27
+        top -= 27
+        self.add(
+            f'<rect x="{left}" y="{top + 14}" width="{wide:g}" height="28" rx="14" fill="{c[tone]}" fill-opacity=".15"/>'
+        )
+        self.text(left + wide / 2, top + 33, pill, 14.5, tone, 600)
+        rules = "".join(self.css)
+        return (
+            "\n".join(
+                [
+                    *self.parts,
+                    *body,
+                    (
+                        f"<style>.hid{{opacity:0}}@media (prefers-reduced-motion:no-preference){{.run{{animation:f 1.4s linear infinite}}"
+                        f"@keyframes f{{to{{stroke-dashoffset:-28}}}}{rules}}}</style></svg>"
+                    ),
+                ]
+            )
+            + "\n"
+        )
 
 
 def main():
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    for language, text in TEXTS.items():
-        for theme, colors in THEMES.items():
-            target = OUTPUT / f"grain-{language}-{theme}.svg"
-            target.write_text(render(text, colors), encoding="utf-8", newline="\n")
-            print(target.name)
+    for language in ("pt", "en"):
+        for theme in THEMES:
+            for suffix in ("", "-mobile"):
+                target = OUTPUT / f"grain-{language}-{theme}{suffix}.svg"
+                svg = Drawing(DATA, language, theme, bool(suffix)).build()
+                target.write_text(svg, encoding="utf-8", newline="\n")
+                print(target.name)
 
 
 if __name__ == "__main__":
