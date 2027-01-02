@@ -102,6 +102,15 @@ def choose(page, label, option):
     page.get_by_role("option", name=option).click()
 
 
+def brightness(locator, prop):
+    """Média dos canais RGB de uma cor calculada, de 0 a 255."""
+    return locator.evaluate(
+        "(node, prop) => { const c = getComputedStyle(node)[prop].match(/[\\d.]+/g).map(Number);"
+        " return (c[0] + c[1] + c[2]) / 3; }",
+        prop,
+    )
+
+
 def wait_for_light_theme(page):
     """O título aparece antes da cor: espera o tema claro e falha se ele não vier em 5 s."""
     page.wait_for_function(
@@ -241,6 +250,21 @@ class TestNavigation:
         overview.wait_for()
         page.wait_for_url("**/visao_executiva?lang=en&theme=light")
         wait_for_light_theme(page)
+
+    @pytest.mark.parametrize("query,dark", [("", True), ("?theme=light", False)])
+    def test_tabs_and_options_follow_the_theme(self, page, query, dark):
+        """O estilo depende do HTML do Streamlit, que pode mudar a cada versão."""
+        page.goto(f"{STREAMLIT_URL}/arquitetura_lakehouse{query}")
+        tab = page.get_by_role("tab", selected=False).first.locator("p")
+        tab.wait_for()
+        if not dark:
+            wait_for_light_theme(page)
+        assert (brightness(tab, "color") > 128) is dark
+        page.get_by_test_id("stSelectbox").last.get_by_role("combobox").click()
+        option = page.get_by_role("option").first
+        option.wait_for()
+        assert (brightness(option, "color") > 128) is dark
+        assert (brightness(option, "backgroundColor") < 128) is dark
 
     def test_unknown_preference_in_address_is_ignored(self, page):
         page.goto(f"{STREAMLIT_URL}/visao_executiva?lang=fr&theme=neon")

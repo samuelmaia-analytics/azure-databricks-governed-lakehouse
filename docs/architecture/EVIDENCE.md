@@ -126,7 +126,7 @@ Os ambientes registrados são três, todos por execução manual: Windows local 
 |---|---|
 | Comprovado | `docs/lineage.md:56`<br>`docs/databricks_execution.md:16`<br>`docs/databricks_execution.md:18` |
 | Limite atual | `docs/databricks_execution.md:55`<br>`app/services/analytics_service.py:17` |
-| Planejado | `README.md:72`<br>`README.md:74`<br>`README.md:73` |
+| Planejado | `README.md:83`<br>`README.md:85`<br>`README.md:84` |
 
 ### Roteiro da animação
 
