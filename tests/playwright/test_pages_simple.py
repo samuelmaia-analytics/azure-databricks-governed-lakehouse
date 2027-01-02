@@ -155,7 +155,8 @@ class TestFirstAccess:
 class TestRuns:
     def test_choosing_a_refused_run_explains_it(self, page):
         page.goto(PAGES["execucoes"])
-        page.get_by_test_id("stMain").get_by_label("Execução").click()
+        page.get_by_role("tab", name="Detalhe de uma execução").click()
+        page.get_by_test_id("stMain").get_by_role("combobox").click()
         page.get_by_role("option", name="3 · Bronze à Gold · Recusada").click()
         page.get_by_role("heading", name="Por que o Gate recusou?").wait_for()
         assert page.get_by_role("row", name="Hora entre 0 e 23").count() == 1

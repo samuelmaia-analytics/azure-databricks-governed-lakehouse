@@ -59,37 +59,47 @@ before publication, using the public Instacart dataset as the case.
     )
 )
 
-st.header(tr("Dados usados", "Data used"), anchor=False)
-st.markdown(
-    tr(
-        f"""
-**Neste dashboard**, dados sintéticos, sempre iguais e sem dados pessoais:
+shown, executed = st.columns(2, gap="large")
+with shown:
+    st.header(tr("Dados neste dashboard", "Data in this dashboard"), anchor=False)
+    st.markdown(
+        tr(
+            f"""
+Sintéticos, sempre iguais e sem dados pessoais:
 - {number(summary["total_orders"])} pedidos com itens
 - {number(summary["total_users"])} usuários distintos
 - {number(summary["total_items"])} itens em pedidos
 - {number(summary["total_products"])} produtos no catálogo
 - {number(departments)} departamentos
-
-**Na execução local, fora deste dashboard**, a base do Instacart: 3.421.083 pedidos e 33.819.106
-itens. São pedidos reais, publicados sem identificar os clientes. Os resultados estão no README.
-
-**No Azure Databricks**, só dados sintéticos: 500 pedidos e 6.459 itens.
 """,
-        f"""
-**In this dashboard**, synthetic data, always the same and with no personal data:
+            f"""
+Synthetic, always the same and with no personal data:
 - {number(summary["total_orders"])} orders with items
 - {number(summary["total_users"])} distinct users
 - {number(summary["total_items"])} items in orders
 - {number(summary["total_products"])} products in the catalog
 - {number(departments)} departments
-
-**In the local run, outside this dashboard**, the Instacart dataset: 3,421,083 orders and 33,819,106
-items. These are real orders, published without identifying customers. The results are in the README.
-
-**On Azure Databricks**, synthetic data only: 500 orders and 6,459 items.
 """,
+        )
     )
-)
+with executed:
+    st.header(tr("Dados das execuções", "Data in the runs"), anchor=False)
+    st.markdown(
+        tr(
+            """
+**Local:** a base do Instacart, com 3.421.083 pedidos e 33.819.106 itens. São pedidos reais,
+publicados sem identificar os clientes. Os resultados estão no README.
+
+**Azure Databricks:** só dados sintéticos, com 500 pedidos e 6.459 itens.
+""",
+            """
+**Local:** the Instacart dataset, with 3,421,083 orders and 33,819,106 items. These are real orders,
+published without identifying customers. The results are in the README.
+
+**Azure Databricks:** synthetic data only, with 500 orders and 6,459 items.
+""",
+        )
+    )
 
 decisions, limits = st.columns(2, gap="large")
 with decisions:

@@ -53,9 +53,7 @@ COLORS_DARK: dict[str, str] = {
 # ============================================================================
 
 LABELS_PT_BR: dict[str, str] = {
-    "nav_analysis": "Análise",
     "nav_trust": "Confiança nos dados",
-    "nav_platform": "Plataforma",
     "nav_project": "Projeto",
     "nav_home": "Início",
     "nav_overview": "Visão Executiva",
@@ -72,9 +70,7 @@ LABELS_PT_BR: dict[str, str] = {
 }
 
 LABELS_EN: dict[str, str] = {
-    "nav_analysis": "Analysis",
     "nav_trust": "Data trust",
-    "nav_platform": "Platform",
     "nav_project": "Project",
     "nav_home": "Home",
     "nav_overview": "Executive Overview",
@@ -185,6 +181,14 @@ div[data-baseweb="select"] svg {{ fill: var(--text); }}
 .stApp :focus-visible {{ outline: 2px solid var(--accent); outline-offset: -2px; }}
 div[data-baseweb="select"]:focus-within {{ outline: 2px solid var(--accent); border-radius: 8px; }}
 
+/* Abas: dividem as páginas longas; a escolhida é marcada por cor, peso e linha */
+.stApp [data-baseweb="tab-list"] {{ gap: 1.5rem; }}
+.stApp [data-baseweb="tab"] p {{ color: var(--text-muted); font-size: 1rem; }}
+.stApp [data-baseweb="tab"][aria-selected="true"] p {{ color: var(--accent); font-weight: 650; }}
+.stApp [data-baseweb="tab-highlight"] {{ background: var(--accent); }}
+.stApp [data-baseweb="tab-border"] {{ background: var(--border); }}
+.stApp [data-baseweb="tab-panel"] h2 {{ padding-top: .5rem; }}
+
 /* Campos e botões */
 .stApp [data-baseweb="input"], .stApp [data-baseweb="base-input"], .stApp input {{ background: var(--surface); color: var(--text); }}
 .stApp [data-baseweb="input"] {{ border-color: var(--border); }}
@@ -223,6 +227,7 @@ div[data-baseweb="select"]:focus-within {{ outline: 2px solid var(--accent); bor
 @media (max-width: 1000px) {{
   .stApp ol.app-flow {{ flex-direction: column; width: 100%; }}
   .stApp ol.app-flow li {{ box-sizing: border-box; width: 100%; }}
+  .stApp ol.app-flow li::before {{ float: left; margin: 0 .75rem 0 0; }}
   [data-testid="stPageLink-NavLink"] {{ min-height: 0; }}
   .stApp ol.app-flow li:not(:last-child)::after {{ content: "↓"; right: auto; left: 1rem; top: auto; bottom: -1.75rem; transform: none; }}
 }}

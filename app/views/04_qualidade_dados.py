@@ -87,8 +87,8 @@ render_metrics(
     ]
 )
 
-st.header(tr("Quais verificações falharam?", "Which checks failed?"), anchor=False)
 if failures:
+    st.header(tr("Quais verificações falharam?", "Which checks failed?"), anchor=False)
     render_table(
         [tr("Verificação", "Check"), tr("Conjunto", "Dataset"), tr("Linhas com falha", "Failed rows")],
         [
@@ -100,8 +100,6 @@ if failures:
             for item in failures
         ],
     )
-else:
-    st.markdown(tr("Nenhuma, nos dados desta demonstração.", "None, in the data of this demo."))
 
 st.header(tr("Resultado por conjunto", "Result by dataset"), anchor=False)
 render_table(
@@ -146,21 +144,21 @@ with st.expander(
         ],
     )
 
-st.header(tr("O que esta página não mede", "What this page does not measure"), anchor=False)
-st.markdown(
-    tr(
-        """
+with st.expander(tr("O que esta página não mede", "What this page does not measure")):
+    st.markdown(
+        tr(
+            """
 - **Dados reais:** o resultado da execução local com o Instacart está no README.
 - **Motor PySpark:** aqui as mesmas condições rodam no DuckDB, sem sessão Spark.
 - **Databricks:** o pipeline rodou no Azure com dados sintéticos; o resultado está na documentação.
 """,
-        """
+            """
 - **Real data:** the results of the local run on Instacart data are in the README.
 - **PySpark engine:** here the same conditions run on DuckDB, without a Spark session.
 - **Databricks:** the pipeline ran on Azure with synthetic data; the result is in the documentation.
 """,
+        )
     )
-)
 
 render_source(
     tr(

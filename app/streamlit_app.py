@@ -45,15 +45,17 @@ home = st.Page(lambda: render_home(pages), title=labels["nav_home"], url_path="i
 
 current = st.navigation(
     {
-        "": [home],
-        labels["nav_analysis"]: [pages["01_visao_executiva"]],
+        "": [home, pages["01_visao_executiva"]],
         labels["nav_trust"]: [
             pages["04_qualidade_dados"],
             pages["06_publication_gate"],
             pages["07_execucoes"],
         ],
-        labels["nav_platform"]: [pages["02_arquitetura_lakehouse"], pages["03_catalogo_dados"]],
-        labels["nav_project"]: [pages["05_sobre"]],
+        labels["nav_project"]: [
+            pages["02_arquitetura_lakehouse"],
+            pages["03_catalogo_dados"],
+            pages["05_sobre"],
+        ],
     }
 )
 
