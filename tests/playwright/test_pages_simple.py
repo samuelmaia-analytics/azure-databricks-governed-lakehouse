@@ -257,6 +257,8 @@ class TestNavigation:
         page.goto(f"{STREAMLIT_URL}/arquitetura_lakehouse{query}")
         tab = page.get_by_role("tab", selected=False).first.locator("p")
         tab.wait_for()
+        if not dark:
+            wait_for_light_theme(page)
         assert (brightness(tab, "color") > 128) is dark
         page.get_by_test_id("stSelectbox").last.get_by_role("combobox").click()
         option = page.get_by_role("option").first
