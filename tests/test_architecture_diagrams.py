@@ -18,9 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import generate_architecture_diagrams as generator  # noqa: E402
-from architecture_spec import DASHBOARD, DIAGRAMS, TECHNICAL  # noqa: E402
+from architecture_spec import DASHBOARD, DIAGRAMS, EXECUTIVE, EXECUTIVE_EN, TECHNICAL  # noqa: E402
 
-EVERY = (*DIAGRAMS, *DASHBOARD.values())
+EVERY = (*DIAGRAMS, EXECUTIVE_EN, *DASHBOARD.values())
 NODES = {
     node["id"]: " ".join([node["tech"], *node["lines"], node["detail"]]) for node in TECHNICAL["nodes"]
 }
@@ -31,6 +31,38 @@ def test_published_files_match_the_generator(diagram):
     for name, content in generator.text_outputs(diagram).items():
         published = generator.OUTPUT / diagram["id"] / name
         assert published.read_text(encoding="utf-8") == content, f"Regenere {published}"
+
+
+def test_english_page_matches_the_generator():
+    for name, content in generator.english_outputs().items():
+        published = generator.OUTPUT / "executive" / name
+        assert published.read_text(encoding="utf-8") == content, f"Regenere {published}"
+
+
+def test_english_view_translates_every_visible_text():
+    same = {"Data Quality", "Publication Gate", "Azure Databricks", "Free Edition"}
+    visible = {"title", "subtitle", "caption", "label", "lines", "tech", "detail", "text", "rows", "pill"}
+
+    def texts(value, shown=False):
+        """Textos visíveis, na ordem do modelo."""
+        if isinstance(value, str):
+            return [value] if shown else []
+        if isinstance(value, dict):
+            return [found for key, item in value.items() if key != "evidence"
+                    for found in texts(item, key in visible)]
+        if isinstance(value, list | tuple):
+            return [found for item in value for found in texts(item, shown)]
+        return []
+
+    identifiers = {node["id"] for node in EXECUTIVE["nodes"]} | {"ok", "bad", "windows", "databricks"}
+    pairs = list(zip(texts(EXECUTIVE), texts(EXECUTIVE_EN), strict=True))
+    assert len(pairs) > 80
+    assert not [pt for pt, en in pairs if pt == en and pt not in same | identifiers]
+    page = generator.html_page(EXECUTIVE_EN)
+    assert not [name for name, _ in generator.STATES.values() if name in page]
+    assert not [name for name in generator.KINDS.values() if f">{name}<" in page]
+    for left, right in zip(EXECUTIVE["nodes"], EXECUTIVE_EN["nodes"], strict=True):
+        assert (left["id"], left["at"], left["evidence"]) == (right["id"], right["at"], right["evidence"])
 
 
 def test_dashboard_files_match_the_generator():

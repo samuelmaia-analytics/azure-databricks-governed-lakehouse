@@ -24,6 +24,7 @@ from architecture_spec import (  # noqa: E402
     DASHBOARD,
     DIAGRAMS,
     ENVIRONMENTS,
+    EXECUTIVE_EN,
     KINDS,
     KINDS_EN,
     STATES,
@@ -268,7 +269,7 @@ def state_mark(state, x, y, r=7):
             'stroke-width="1.8" stroke-dasharray="3 2"/>')
 
 
-def node_svg(node, box, font, compact=False):
+def node_svg(node, box, font, states, compact=False):
     x, y, w, h = box
     tone = node["tone"]
     limit = (x + 12, x + w - 10)
@@ -308,7 +309,7 @@ def node_svg(node, box, font, compact=False):
     parts.append(state_mark(node["state"], x + 22, base))
     end = limit[1] - (42 if node.get("logo") == "spark" else 28 if node.get("logo") else 0)
     if not compact:  # No cartão estreito, a legenda explica o símbolo.
-        parts.append(text(x + 34, base + 4.5, STATES[node["state"]][0], font["chip"], "text", 600,
+        parts.append(text(x + 34, base + 4.5, states[node["state"]][0], font["chip"], "text", 600,
                           limit=(x + 30, end)))
     if node.get("logo"):
         parts.append(logo(node["logo"], x + w - 8, y + h - 6, 26))
@@ -409,7 +410,8 @@ def build_svg(diagram):
         f'<rect x="{x:g}" y="{y + 3:g}" width="{w:g}" height="{h:g}" rx="12" fill="var(--line)" '
         'fill-opacity=".2"/>' for x, y, w, h in boxes.values()
     ]
-    parts += [node_svg(node, boxes[node["id"]], diagram["font"], embed) for node in diagram["nodes"]]
+    states = STATES_IN[language(diagram)]
+    parts += [node_svg(node, boxes[node["id"]], diagram["font"], states, embed) for node in diagram["nodes"]]
     parts += labels
     parts += [panel_svg(panel) for panel in diagram.get("panels", [])]
     if "controls" in diagram:
@@ -799,6 +801,11 @@ def text_outputs(diagram):
     }
 
 
+def english_outputs():
+    """Vista executiva em inglês, na mesma pasta da versão em português."""
+    return {"architecture.en.html": html_page(EXECUTIVE_EN)}
+
+
 def dashboard_outputs():
     return {f"architecture.{lang}.html": html_page(item) for lang, item in DASHBOARD.items()}
 
@@ -833,13 +840,11 @@ def save_gif(frames, path):
         stream.write(b";")
 
 
-def render_images(diagram, folder):
-    """PNG a partir do SVG; GIF quadro a quadro, com o mesmo desenho e tempo do HTML."""
-    from PIL import Image
+def render_png(diagram, folder):
+    """PNG a partir do SVG."""
     from playwright.sync_api import sync_playwright
 
     width, height = diagram["size"]
-    gif_height = round(height * GIF_WIDTH / width)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         context = browser.new_context(viewport={"width": width, "height": height},
@@ -847,11 +852,22 @@ def render_images(diagram, folder):
         page = context.new_page()
         page.goto((folder / "architecture.svg").as_uri())
         page.screenshot(path=str(folder / "architecture.png"))
+        browser.close()
 
+
+def render_gif(diagram, html):
+    """GIF quadro a quadro, com o mesmo desenho e tempo do HTML."""
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+
+    width, height = diagram["size"]
+    gif_height = round(height * GIF_WIDTH / width)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
         # O desenho é ampliado pelo navegador, e não a imagem, para o texto do GIF ficar nítido.
         context = browser.new_context(viewport={"width": GIF_WIDTH, "height": gif_height}, offline=True)
         page = context.new_page()
-        page.goto((folder / "architecture.html").as_uri())
+        page.goto(html.as_uri())
         page.evaluate("diagram.prepareExport('dark')")
 
         def shot(second):
@@ -877,7 +893,7 @@ def render_images(diagram, folder):
             for number in range(round(start * 1000 / FRAME_MS))
         ]
         browser.close()
-    save_gif(frames, folder / "architecture.gif")
+    save_gif(frames, html.with_suffix(".gif"))
 
 
 def main():
@@ -897,10 +913,14 @@ def main():
             continue
         folder = OUTPUT / diagram["id"]
         folder.mkdir(parents=True, exist_ok=True)
-        for name, content in text_outputs(diagram).items():
+        outputs = text_outputs(diagram) | (english_outputs() if diagram["id"] == "executive" else {})
+        for name, content in outputs.items():
             (folder / name).write_text(content, encoding="utf-8", newline="\n")
         if not args.text_only:
-            render_images(diagram, folder)
+            render_png(diagram, folder)
+            render_gif(diagram, folder / "architecture.html")
+            if diagram["id"] == "executive":
+                render_gif(EXECUTIVE_EN, folder / "architecture.en.html")
         print(f"Gerado: {folder.relative_to(ROOT).as_posix()}")
 
 

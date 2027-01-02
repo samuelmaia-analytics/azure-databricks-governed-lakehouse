@@ -11,6 +11,7 @@ Duas vistas do projeto, geradas de um único modelo e ligadas a trechos do códi
 |---|---|
 | `architecture.html` | Versão interativa; abre com dois cliques, sem internet |
 | `architecture.gif` | Animação contínua, em tema escuro |
+| `architecture.en.html` e `architecture.en.gif` | Vista executiva em inglês, usada no `README.en.md` |
 | `architecture.svg` e `architecture.png` | Imagem parada, em tema claro; alternativa acessível ao GIF |
 | `architecture.drawio` | Edição visual, com o mesmo posicionamento |
 | `architecture.d2` | Edição em texto; o D2 posiciona os componentes por conta própria |

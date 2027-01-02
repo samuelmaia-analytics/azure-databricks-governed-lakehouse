@@ -21,22 +21,23 @@ The animation uses made-up orders and shows two examples, not a run. The Publica
 
 | Guarantee | How it works | Test |
 |---|---|---|
-| **A repeated item does not inflate the order** | The order and product key is checked before aggregating. A duplicate raises an error, with no silent deduplication. | [`test_duplicate_items_cannot_inflate_baskets`](tests/gold/test_fact_orders.py) |
-| **An unknown basket does not become zero** | Orders with no item data keep null metrics. | [`test_test_basket_metrics_unknown_and_coverage_zero`](tests/gold/test_user_behavior.py) |
+| **A repeated item does not inflate the order** | The order and product key is checked before aggregating. A duplicate raises an error, with no silent deduplication. Orders and items stay in separate facts. | [`test_duplicate_items_cannot_inflate_baskets`](tests/gold/test_fact_orders.py) |
+| **An unknown basket does not become zero** | In the source, 75,000 orders do not list their items. Their basket metrics stay null. | [`test_test_basket_metrics_unknown_and_coverage_zero`](tests/gold/test_user_behavior.py) |
 | **One refused dataset stops them all** | The Gate evaluates all six before the first Silver write. | [`test_gate_refusal_prevents_all_silver_and_gold_writes`](tests/pipelines/test_execution.py) |
 | **Invalid rows are kept** | They go to quarantine before publication is refused. | [`test_rejected_rows_quarantined_before_gate_refusal`](tests/pipelines/test_execution.py) |
 | **Gold does not mix runs** | The Silver tables must come from the same run. | [`test_gold_refuses_mixed_silver_runs_before_writing`](tests/pipelines/test_gold_runs.py) |
+
+In addition, files are read with an explicit schema, and ingestion stops if a file is in the wrong format. Each run records the versions it read, and the origin can be [traced back to the CSV files](docs/lineage.md).
 
 **What is not guaranteed yet:** each table has its own transaction. If a write fails midway, some tables may already have the new version, and [recovery](docs/recovery.md) is manual.
 
 ## How it works
 
-The linked documents and this animation are in Portuguese.
+The linked documents are in Portuguese, except for the running guide.
 
-<img src="docs/architecture/executive/architecture.gif" width="900" alt="Animated flow: files are received, recorded and checked; approved data moves on to the summaries; in another run, the Gate blocks publication and the rows with errors go to quarantine">
+<img src="docs/architecture/executive/architecture.en.gif" width="900" alt="Animated flow: files are received, recorded and checked; approved data moves on to the summaries; in another run, the Gate blocks publication and the rows with errors go to quarantine">
 
 The animation shows one approved run and one refused run. It illustrates the order of the steps, not time or volume. See also the [technical diagram](docs/architecture/technical/architecture.png) and the [evidence in the code](docs/architecture/EVIDENCE.md).
-
 
 | Layer | What it does |
 |---|---|
@@ -48,14 +49,6 @@ The animation shows one approved run and one refused run. It illustrates the ord
 | Gold | A product dimension, item and order facts, and a summary by user |
 
 An integrity or uniqueness error blocks publication, and so do more than 1% of invalid rows. Below that, the dataset is held for review. The main runner stores the invalid rows in quarantine before refusing publication. [Full rules](docs/data_quality.md).
-
-## Technical decisions
-
-- **Orders and items in separate facts:** items are aggregated by order before the join, so orders are not multiplied. A duplicate key raises an error, with no silent deduplication.
-- **Unknown content does not become zero:** 75,000 orders in the source do not list their items. Their basket metrics stay null instead of looking like empty baskets.
-- **Explicit schema and reads that fail:** types are not inferred, and a file in the wrong format stops ingestion.
-- **Gates evaluated before the first write:** one refused dataset prevents the others from being published. Each table has its own transaction, so there is no atomicity across tables. See [failure recovery](docs/recovery.md).
-- **Lineage by table:** each run records the versions it read, and the origin can be traced back to the CSV files. [How to query it](docs/lineage.md).
 
 ## What was validated
 
@@ -85,65 +78,24 @@ An occurrence is one product in one order, not the quantity sold. Details: [Silv
 
 ## How to run
 
-Requirements: Python 3.11 and Java 17, with `JAVA_HOME` set. In PowerShell, from the project root:
+With Python 3.11, in PowerShell, from the project root, these commands open the dashboard with synthetic data:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-On Windows, Spark also needs the Hadoop utilities (`winutils.exe` and `hadoop.dll`), here in `C:\hadoop\bin`:
-
-```powershell
-$env:HADOOP_HOME = "C:\hadoop"
-$env:PATH = "C:\hadoop\bin;$env:PATH"
-```
-
-Dashboard with synthetic data:
-
-```powershell
 .\.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py
 ```
 
-Lint and tests, without the real dataset:
-
-```powershell
-.\.venv\Scripts\python.exe -m ruff check .
-.\.venv\Scripts\python.exe -m pytest -q --ignore=tests/playwright
-```
-
-To run the tests without querying Maven, set `LAKEHOUSE_TEST_DELTA_JARS` to the paths of the Delta JARs, separated by commas. The browser tests need `pytest-playwright`, Chromium and the dashboard open on port 8504:
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q tests/playwright/test_pages_simple.py --browser chromium
-```
-
-Full pipeline with the real dataset: copy the six CSV files to `data/raw/` and use 8 GiB of memory, because the default setting failed in the Silver step. Without the two path variables, the command replaces the tables in `data/`:
-
-```powershell
-$env:PYSPARK_SUBMIT_ARGS = "--driver-memory 8g pyspark-shell"
-$env:DATA_BASE_PATH = "F:/lakehouse-instacart"
-$env:RAW_PATH = "data/raw"
-.\.venv\Scripts\python.exe -c "from src.common.spark import get_spark_session; from src.pipelines.run import run_pipeline; spark = get_spark_session('Instacart'); spark.conf.set('spark.sql.shuffle.partitions', '64'); print(run_pipeline('full', spark=spark)); spark.stop()"
-```
-
-To repeat it on Databricks, follow the [step-by-step guide](docs/databricks_execution.md#como-repetir).
+The tests also need Java 17 and, on Windows, the Hadoop utilities. The [running guide](docs/how-to-run.md) explains that setup, the tests, the full pipeline and how to repeat it on Databricks.
 
 ## Data
 
-- **Instacart Market Basket Analysis:** real orders with no customer identification, available on [Kaggle](https://www.kaggle.com/c/instacart-market-basket-analysis). Used only in the local run.
+- **Instacart Market Basket Analysis:** real orders with no customer identification, used only in the local run. The dataset is not distributed here, and its Kaggle page no longer opened on January 1, 2027 (error 404). The terms allow non-commercial use only and forbid sharing: [terms of use](docs/how-to-run.md#terms-of-use-of-the-instacart-dataset).
 - **Synthetic data:** generated by `src/demo_data.py`, used in the tests, the dashboard and Databricks.
 
-### Terms of use of the Instacart dataset
+## License
 
-Summary of the [terms of May 15, 2017](https://gist.github.com/jeremystan/582eba13d6ee27ed465c43dc78934700), read on December 27, 2026 in a copy on GitHub. The official page did not open (error 404), and the Kaggle competition rules were not read.
-
-| Topic | What the terms say | How the project handles it |
-|---|---|---|
-| Purpose | Non-commercial use only | Personal study project |
-| Sharing | The dataset may not be given to third parties | CSV files and tables stay out of GitHub and the cloud |
-| Identification | Trying to identify people is forbidden | The project does not do it |
-| Publishing results | Not mentioned | Only counts and validation indicators already published remain; new results depend on authorization from Instacart |
+[CC BY-NC 4.0](LICENSE): non-commercial use, with attribution. The license covers the code, texts and diagrams made for this project. It does not cover the Instacart dataset, which follows its own terms, or the [third-party icons and trademarks](docs/architecture/README.md#ícones-e-licenças).
 
 ## Author
 
