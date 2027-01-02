@@ -162,10 +162,12 @@ _BASE_CSS = """
 @media (width: 768px) {{ [data-testid="stMain"] {{ position: static; }} }}
 
 /* Seletores: a lista aberta fica fora de .stApp */
-div[data-baseweb="select"] > div {{ background: var(--surface); border-color: var(--border); color: var(--text); }}
-div[data-baseweb="select"] svg {{ fill: var(--text); }}
-[data-baseweb="popover"] ul, [data-baseweb="popover"] li {{ background: var(--card); color: var(--text); }}
-[data-baseweb="popover"] li:hover, [data-baseweb="popover"] li[aria-selected="true"] {{ background: var(--surface); }}
+[data-testid="stSelectbox"] [role="group"] {{ background: var(--surface); border-color: var(--border); color: var(--text); }}
+.stApp [data-testid="stSelectbox"] input {{ background: transparent; }}
+[data-testid="stSelectbox"] svg {{ color: var(--text); }}
+[data-testid="stSidebarCollapseButton"] :is(button, span) {{ color: var(--text); }}
+[data-testid="stSelectboxVirtualDropdown"], [role="listbox"], [role="option"] {{ background: var(--card); color: var(--text); }}
+[role="option"]:hover, [role="option"][aria-selected="true"] {{ background: var(--surface); }}
 
 /* Links e foco */
 .stApp [data-testid="stMarkdownContainer"] a {{ color: var(--accent); text-decoration: underline; }}
@@ -179,19 +181,19 @@ div[data-baseweb="select"] svg {{ fill: var(--text); }}
 [data-testid="stPageLink-NavLink"] p {{ color: var(--text-muted); line-height: 1.45; }}
 [data-testid="stPageLink-NavLink"] strong {{ display: block; color: var(--accent); font-size: 1.05rem; }}
 .stApp :focus-visible {{ outline: 2px solid var(--accent); outline-offset: -2px; }}
-div[data-baseweb="select"]:focus-within {{ outline: 2px solid var(--accent); border-radius: 8px; }}
+[data-testid="stSelectbox"] [role="group"]:focus-within {{ outline: 2px solid var(--accent); border-radius: 8px; }}
+.stApp [data-testid="stSelectbox"] input:focus-visible {{ outline: none; }}
 
 /* Abas: dividem as páginas longas; a escolhida é marcada por cor, peso e linha */
-.stApp [data-baseweb="tab-list"] {{ gap: 1.5rem; }}
-.stApp [data-baseweb="tab"] p {{ color: var(--text-muted); font-size: 1rem; }}
-.stApp [data-baseweb="tab"][aria-selected="true"] p {{ color: var(--accent); font-weight: 650; }}
-.stApp [data-baseweb="tab-highlight"] {{ background: var(--accent); }}
-.stApp [data-baseweb="tab-border"] {{ background: var(--border); }}
-.stApp [data-baseweb="tab-panel"] h2 {{ padding-top: .5rem; }}
+.stApp [role="tablist"] {{ gap: 1.5rem; border-color: var(--border); }}
+.stApp [data-testid="stTab"] p {{ color: var(--text-muted); font-size: 1rem; }}
+.stApp [data-testid="stTab"][aria-selected="true"] p {{ color: var(--accent); font-weight: 650; }}
+.stApp [data-testid="stTab"] .react-aria-SelectionIndicator {{ background: var(--accent); }}
+.stApp [role="tabpanel"] h2 {{ padding-top: .5rem; }}
 
 /* Campos e botões */
-.stApp [data-baseweb="input"], .stApp [data-baseweb="base-input"], .stApp input {{ background: var(--surface); color: var(--text); }}
-.stApp [data-baseweb="input"] {{ border-color: var(--border); }}
+.stApp [data-testid="stTextInputRootElement"], .stApp input {{ background: var(--surface); color: var(--text); }}
+.stApp [data-testid="stTextInputRootElement"] {{ border-color: var(--border); }}
 .stApp input::placeholder {{ color: var(--text-muted); opacity: 1; }}
 .stApp [data-testid="stBaseButton-secondary"] {{ background: var(--surface); border-color: var(--border); color: var(--text); }}
 .stApp [data-testid="stMarkdownContainer"] code {{ background: var(--surface); color: var(--text); overflow-wrap: anywhere; white-space: normal; }}
@@ -429,5 +431,5 @@ def render_bar_chart(
         else:
             fig.add_hline(y=value, annotation_position="top left", **style)
     st.plotly_chart(
-        fig, use_container_width=True, theme=None, key=key, config={"displayModeBar": False}
+        fig, width="stretch", theme=None, key=key, config={"displayModeBar": False}
     )

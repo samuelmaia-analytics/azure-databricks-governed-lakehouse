@@ -13,7 +13,7 @@
         <mxCell id="subtitle" value="Arquitetura técnica: contratos, controles e registros de cada etapa, do CSV aos agregados" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=17;fontStyle=0;fontColor=#475667;" vertex="1" parent="1">
           <mxGeometry x="80" y="46" width="1650" height="28" as="geometry" />
         </mxCell>
-        <mxCell id="group-0" value="Processamento · PySpark 3.5.7 e Delta Lake 3.3.2" style="rounded=1;html=1;whiteSpace=wrap;align=left;fontFamily=Segoe UI;absoluteArcSize=1;arcSize=24;fillColor=#E9EFF6;strokeColor=#C3CFDB;dashed=0;verticalAlign=top;spacingLeft=14;spacingTop=0;fontSize=15;fontStyle=1;fontColor=#0B5CAD;" vertex="1" parent="1">
+        <mxCell id="group-0" value="Processamento · PySpark 3.5.8 e Delta Lake 3.3.2" style="rounded=1;html=1;whiteSpace=wrap;align=left;fontFamily=Segoe UI;absoluteArcSize=1;arcSize=24;fillColor=#E9EFF6;strokeColor=#C3CFDB;dashed=0;verticalAlign=top;spacingLeft=14;spacingTop=0;fontSize=15;fontStyle=1;fontColor=#0B5CAD;" vertex="1" parent="1">
           <mxGeometry x="314" y="88" width="1428" height="248" as="geometry" />
         </mxCell>
         <mxCell id="group-1" value="Fronteira de publicação" style="rounded=1;html=1;whiteSpace=wrap;align=left;fontFamily=Segoe UI;absoluteArcSize=1;arcSize=24;fillColor=#DFEDEC;strokeColor=#166534;dashed=1;verticalAlign=top;spacingLeft=14;spacingTop=0;fontSize=15;fontStyle=1;fontColor=#166534;" vertex="1" parent="1">

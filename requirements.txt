@@ -1,9 +1,9 @@
-pyspark==3.5.7
+pyspark==3.5.8
 delta-spark==3.3.2
-pytest==8.4.2
+pytest==9.2.0
 ruff==0.13.0
 pandas==2.2.3
-streamlit==1.39.0
+streamlit==1.69.0
 openai==2.8.1
 duckdb==1.5.6
 plotly==6.9.0

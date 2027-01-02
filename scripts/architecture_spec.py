@@ -49,7 +49,7 @@ TECHNICAL = {
     "columns": (30, 326, 622, 918, 1214, 1510),
     "rows": (158, 398, 642),
     "groups": [
-        {"box": (314, 88, 1428, 248), "label": "Processamento · PySpark 3.5.7 e Delta Lake 3.3.2",
+        {"box": (314, 88, 1428, 248), "label": "Processamento · PySpark 3.5.8 e Delta Lake 3.3.2",
          "tone": "accent"},
         {"box": (612, 126, 536, 200), "label": "Fronteira de publicação", "tone": "ok", "inner": True},
         {"box": (18, 366, 836, 202), "label": "Execução e isolamento", "tone": "accent"},
